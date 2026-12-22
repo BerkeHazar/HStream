@@ -74,8 +74,6 @@ jobs:
         run: |
           cp build/app/outputs/flutter-apk/app-release.apk HStream.apk
           sha256sum HStream.apk | awk '{print $1 "  HStream.apk"}' > HStream.apk.sha256
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          cp HStream.apk "HStream-${TAG#v}.apk"
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2

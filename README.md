@@ -187,7 +187,7 @@ $env:GITHUB_TOKEN = "ghp_..."   # repo yetkili token
 .\tool\publish-release.ps1 -Tag v2.0.0 -ApkPath output\HStream-2.0.0.apk
 ```
 
-Betik `HStream.apk`, `HStream.apk.sha256` ve `HStream-2.0.0.apk` dosyalarını yayına yükler.
+Betik `HStream.apk` ve `HStream.apk.sha256` dosyalarını yayına yükler.
 
 ## GitHub Pages
 

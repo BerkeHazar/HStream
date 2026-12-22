@@ -14,7 +14,7 @@
   Betik:
     1. APK'yı ve SHA-256 dosyasını hazırlar,
     2. GitHub'da taslak olmayan yeni bir yayın oluşturur,
-    3. HStream.apk, HStream.apk.sha256 ve HStream-<sürüm>.apk dosyalarını yükler.
+    3. HStream.apk ve HStream.apk.sha256 dosyalarını yükler.
 
   Gerekli ortam değişkeni:
     GITHUB_TOKEN  (repo: public_repo kapsamı yeterli)
@@ -109,10 +109,6 @@ try {
     $shaPath = Join-Path $tempDir "$AssetName.sha256"
     [System.IO.File]::WriteAllText($shaPath, "$hash  $AssetName`n", (New-Object System.Text.UTF8Encoding($false)))
     Upload-Asset -Path $shaPath -Name "$AssetName.sha256"
-
-    $versionedPath = Join-Path $tempDir "HStream-$version.apk"
-    Copy-Item $ApkPath $versionedPath
-    Upload-Asset -Path $versionedPath -Name "HStream-$version.apk"
 } finally {
     Remove-Item -Recurse -Force $tempDir -ErrorAction SilentlyContinue
 }
