@@ -251,6 +251,13 @@ class MediaKitPlayerEngine implements PlayerEngine {
     }
 
     await set('hwdec', _config.hardwareDecode ? 'auto-safe' : 'no');
+    // Android'de media_kit ses çıkışını `opensles`e sabitler; OpenSL ES bazı
+    // cihazlarda sesi görüntünün önüne alır ve dudak senkronu kayar. Önce
+    // `audiotrack` denenir; çalışmazsa `opensles`a, o da olmazsa otomatik
+    // seçime düşülür (sondaki virgül yedek sürücülere izin verir).
+    await set('ao', 'audiotrack,opensles,');
+    // Ses ana zaman kaynağıdır; görüntü her zaman sese göre hizalanır.
+    await set('video-sync', 'audio');
     // Tampon profili: düşük gecikme hızlı kanal geçişi, yüksek tampon
     // dalgalı bağlantılarda kesintisiz oynatma için.
     //
@@ -265,7 +272,9 @@ class MediaKitPlayerEngine implements PlayerEngine {
         await set('demuxer-max-back-bytes', '16777216');
         await set('cache-secs', '3');
         await set('network-timeout', '15');
-        await set('framedrop', 'no');
+        // Geç kalan kareler düşürülür; `no` seçiliyken yavaş cihazlarda
+        // görüntü sesten geri kalır ve ses kayması zamanla büyür.
+        await set('framedrop', 'vo');
       case BufferMode.balanced:
         await set('demuxer-readahead-secs', '1');
         await set('demuxer-max-bytes', '100663296');

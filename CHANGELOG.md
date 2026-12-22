@@ -1,399 +1,399 @@
-# HStream — Sohbet ve Değişiklik Günlüğü
-
-Bu dosya, 21–22 Aralık 2026 tarihli oturumda HStream 2.0.0 üzerine konuşulanları ve yapılan işleri sırayla kaydeder. Kullanıcı istekleri kısaltılmadan, olduğu gibi yazılmıştır.
-
-## 1. Önceki oturumun devralınması
-
-**Kullanıcı:** `C:\VocaStride\session-e1ae3631-76ca-4a6c-9080-daa91303a499.md`
-
-**Kullanıcı:** "işin özü bıraktığım transiklript dosyasını okuduysan ve anladıysan kısaca söyle ne olduğunu ve ordaki gibi kalan işleri bitirene kadar benden onay isteme kendin bitir"
-
-**Yapılanlar:**
-- Önceki oturumun transkript dosyası okundu. Özet: HStream IPTV uygulaması Flutter/Dart ile sıfırdan yazılıyordu; tema, veritabanı, parser'lar, oynatıcı, kaynak ekleme sihirbazı ve ana sayfa yarım kalmıştı.
-- Kalan işler tamamlandı: uygulama girişi, yönlendirici (router), uyarlanabilir kabuk (telefon alt menüsü / tablet dar menü / TV yan menüsü), canlı TV, filmler, diziler, dizi ayrıntı, arama, rehber ve ayarlar ekranları; Android TV manifest, ikon ve açılış görselleri; testler ve README.
-- Uygulama derlendi ve açılış testleri eklendi.
-
-## 2. Derleme hataları
-
-**Kullanıcı:** "sürekli derleme hatası çıkartma ama lütfen"
-
-**Yapılanlar:**
-- Çalışan derlemenin durumu kontrol edildi, kalan derleme hataları giderildi.
-- Debug APK derlendi (`app-debug.apk`). Tüm testler, yeni açılış testleriyle birlikte çalıştırıldı.
-
-## 3. Ana sayfa rafları, giriş ekranı, kumanda, akıcılık, film/dizi hatası
-
-**Kullanıcı:** "kafadaki eksikler şunlar ana ekranda film dizi vs. göremiyorum giriş kısmında o 3 seçenekten niye biri parlıyor seçme babındaydı o kumanda desteği iyi yapmışmısın anlamadım uygulama çok kasıyor hızlandırman gerek animasyonlar çok kütük ikisi önemli hem animasonlar çok akıcı hem uygulama çok seri olsun o aralığı yakala ha birde filme diziye girince hata veriyor"
-
-**Yapılanlar:**
-- Ana sayfaya "Filmler" ve "Diziler" rafları eklendi; "Tümünü gör" ilgili sekmeye gidiyor.
-- Giriş ekranındaki kaynak seçeneklerinden hiçbiri artık baştan seçili/parlak değil; seçilince onay işareti geliyor.
-- Uygulamanın kasmasının ana nedeni bulundu: kurulan APK debug yapıydı. Release (AOT) imzalı APK üretildi.
-- Animasyon süreleri 160–220 ms aralığına çekildi.
-- Kontroller `flutter analyze` (temiz) ve testlerle doğrulandı.
-
-## 4. İmza, giriş ekranı ve tablet arayüzü, taşan isimler, Türkçe karakterler
-
-**Kullanıcı:** "birkaç eksik daha söyliyim debug apkyı eski sürümün üstüne kuramadım kurulamıyor dedi bunun harici giriş kısmında ciddi sıkıntı var butonun konumu vs.de çok sırıtmış istersen giriş kısmını benzer şekilde ancak baştan aşağı ele alabilirsin daha iyi durması için ha birde tablet özel arayüz yapman gerek ve film ve dizi butonlarında ara sıra sığmayabiliyor filmin ismi nasıl çözersin bilemiyorum artık"
-
-**Kullanıcı:** "çok böldüm ama son olarakta bazı türkçe karakterlerde sorun var uygulamada onuda çözersen kafanda kurduysan öncelik sıralamasını devam et bakalım"
-
-**Kullanıcı:** "C:\Users\Berke\Downloads\keys keyler burda bunu yine klasöre al bunla yap napcaksan"
-
-**Yapılanlar:**
-- **Kurulum ve imza:** Debug APK eski sürümün üstüne kurulamaz; çünkü debug anahtarıyla imzalanmıştı. Eski 1.x anahtarı `C:\Users\Berke\Downloads\keys` klasöründen `.secrets/` altına alındı (`hstream-release.jks`, `key.properties`; `storeFile` yolu proje içine göre güncellendi, parolalara dokunulmadı). `.secrets/` git tarafından yok sayılır. Release APK bu anahtarla imzalanır oldu; sertifika SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x APK ile aynı). Daha önce üretilen yedek anahtar `.secrets/generated-backup/` altında duruyor.
-- **Giriş ekranı:** Baştan tasarlandı. Butonlar sabit alt çubukta; tüm butonlara ikon eklendi. Tabletde ortalanmış kart paneli kullanılır. Hiçbir kaynak türü baştan seçili değil.
-- **Tablet ve TV arayüzü:** Tabletde dar simge menüsü, TV'de başlıklı geniş yan menü var. TV algısı `hstream/device` yerel kanalından gelir. Geniş ekranda ana sayfa iki sütun olur.
-- **Taşan isimler:** Poster başlıkları sabit yükseklikte, en fazla 2 satır ve ölçek sınırlı. Alt menü ve yan menü etiketleri otomatik küçülür. Tabletde logo taşması giderildi.
-- **Türkçe karakterler:** UTF-8 olmayan M3U/XMLTV dosyaları Windows-1254 olarak okunuyor. "Dizi" rozeti artık "DİZİ" yazıyor. Bu davranış için birim testi eklendi (`test/text_encoding_test.dart`).
-- **Film/dizi akışı:** Ana sayfa rafları → Filmler/Diziler sekmesi → film detayı → dizi detayı akışı telefon ve tablet boyutunda widget testlerinde hatasız geçti. Cihazdaki hata burada yeniden üretilemedi.
-- **README:** Yeni imza, tablet/TV düzeni ve testlerle güncellendi.
-- **Kontroller:** `flutter analyze` temiz, 40 testin tamamı geçti. APK bilgisi: paket `io.github.berkehazar.hstream`, sürüm 2.0.0, versionCode 3, dosya `output/HStream-2.0.0.apk`.
-- **Not:** Eski 1.x verileri (kaynaklar, geçmiş) yeni sürüme taşınmıyor; kurulum eski uygulamayı kaldırmadan yapılabilir, uygulama ilk açılışta kaynağı yeniden ister.
-
-## 5. Ana ekranda büyük logo
-
-**Kullanıcı:** "ha birde son şu var ana ekranda uygulama logosu kocaman duruyor onu çözüver sana zahmet "
-
-**Yapılanlar:**
-- Ana sayfa başlığı: logo işareti 30 → 23 dp, yazı 23 → 17 dp.
-- Yan menü: 26 / 20 dp. Açılış ekranındaki logo: 78 / 46 → 58 / 34 dp.
-- Release APK eski anahtarla yeniden derlendi ve `output/HStream-2.0.0.apk` güncellendi. `flutter analyze` temiz, ilgili 4 widget testi geçti.
-
-## 6. Logo, başlangıç ekranı, basma efekti, "?" sorunu, gri katman, ikonlar, dil/tema listesi
-
-**Kullanıcı:** "ana ekranda hala büyük gözüküoyr ikon başlangıç kısmını iyi düşünmüşsün ama adım sayılarını kaldıralım birde butonlara basınca butonlara bastığımızı anlayalım ve giriş kısmında herşey tavana veya dibe çok yapışık birbirinede bazı kelimeler hala soru işaretli ha birde film dizi canlı yayına basınca ekranı kaplayan bir grilik çıkıyor birde ikon kullanımı çok arttır çok ruhsuz ve dili tema gibi seçmeyelim bir listeden seçelim ha birde cihaz diline göre varsayılan gelsin onu söylemem gerek bile yok ba?lant? yazıyor mesela hadi bakalım bunlarıda düzeltiver "
-
-**Yapılanlar:**
-- **Logo / ikon:** Ana sayfa başlığındaki logo 19/14 dp'ye, açılış ekranı 46/28 dp'ye küçültüldü. Android uygulama ikonu ve açılış logosu yeniden üretildi; ikondaki H artık tuvalin %40'ında.
-- **Soru işaretleri:** Türkçe metinlerdeki 10 bozuk kayıt düzeltildi ("Bağlantı", "Bağlan", "Şifreyi göster", "Başa dön", "Sürüm notları", "Profil değiştir" vb.). Dosyalarda bozuk metin kalmadı.
-- **Başlangıç ekranı:** Adım sayıları kaldırıldı. Kenar, üst ve alt boşluklar artırıldı; karşılama içeriği dikeyde ortalandı. Karşılama ekranına Filmler / Canlı / Diziler rozetleri, tüm butonlara ikon eklendi.
-- **Basma geri bildirimi:** Kartlar ve butonlar basılınca yüzey rengi ve kenarlık değişiyor; bu tüm özel kartlarda ve Material butonlarda çalışıyor.
-- **İkon kullanımı:** Ana sayfa ve ayarlar bölüm başlıkları, dizi bölüm başlığı, arama filtreleri, canlı sekmeleri, kategori "Tümü" çipi ve ayar seçenekleri ikon kazandı.
-- **Dil ve tema:** Çip yerine radio tarzı liste. Dil listesinin ilk seçeneği "Cihaz dili" ve yanında cihazın dili yazıyor (Türkçe/English). Cihaz dili Türkçeyse uygulama Türkçe, değilse İngilizce açılıyor.
-- **Grilik:** Film/dizi/kanal açılınca ekranı kaplayan koyu karartma yumuşatıldı; poster yer tutucuları düz gri blok yerine içerik türü ikonunu gösteriyor. Griliğin asıl kaynağı cihazda doğrulanamadı.
-- **Kontroller:** `flutter analyze` temiz, 40 test geçti. APK yeniden derlendi ve aynı anahtarla imzalandı; APK SHA-256 `a67b817f5978dbab3ba4b2c32e8c07092516671e5b712caca22aad62ac0ddf6a`.
-
-## 7. Oynatıcı gelmiyor
-
-**Kullanıcı:** "oynatıcı gelmiyor direkt sorun orda diziye basınca boşluk var"
-
-**Yapılanlar:**
-- **Asıl hata:** `player_screen.dart` içindeki `_l10n` alanı `late final` idi ve her çizimde yeniden atanıyordu. İkinci çizimde `LateInitializationError` oluşuyordu; release sürümü bu hatada ekranı gri gösteriyordu. Bu yüzden film, dizi ve canlıda oynatıcı hiç gelmiyordu. Alan `late` yapıldı.
-- **Ek düzeltme:** Telefonda oynatıcının alt kontrol düğmeleri satıra sığmıyordu (249 px taşma). Yazılı ses/altyazı/hız düğmeleri ikon yapıldı; dar ekranda kontroller iki satıra bölünüyor.
-- **Test:** Dizi bölümüne basınca oynatıcının açıldığını doğrulayan test eklendi (`test/player_flow_test.dart`).
-- **Kontroller:** `flutter analyze` temiz, 41 test geçti. APK eski anahtarla imzalandı; `output/HStream-2.0.0.apk` 49.159.450 bayt, SHA-256 `acd07c3f…f4db5`.
-
-## 8. Player, açıklamalar, giriş logosu, arama, çentik, Temizle, titreşim, indirme, kaldığın dakika, favori
-
-**Kullanıcı (sırayla):**
-- "player hiçbir yayını açamıyor hiçbir filmin dizinin açıklaması özükmüor hep açıklama yok yazıyor birde player yayınları açmamamasının yanı sıra arayüzüde çok kötü dikeyde kocaman olmasın player altında açıklama bölümler arası geçiş vs. olsun dikey kısımda tarzı attığım fotodaki gibi olabilir aynısı olmasın sen farklılaştır dikeyde böyle gözüksün adını koyamadım sadece playerın neye benzeyebiliceğinide koydum girişte saliseliğine hstream yazıyor logo geldikten sonra o biraz garip olmuş yani gözükmeyecekse kaldır abi girişte gözüken logo kalsın sadece birde anasayfadanda arama yapabilelim"
-- "ek olarak şuda var bir diziye (yada film herneyse) basınca aşağıdan gelen pop upta hani asılmak için konulan çentik varya ondan 2 tane var birde izleme geçmişini temizleye basınca gelen popupta temizle butonu kocaman oluyor bunlarıda düzeltme kuyruğuna ekle"
-- "devam et bide uygulamaya haptic ekle butonlara dokununca falan ayarlardan kapatıp açabilelim sonradan bikaç film açtım güncellemediğinde ama hiç stabil değil"
-- "hepsini kuyruğa aldıysan kuyruğun sırasını yaz birde dizi film indirme özelliğide getir ana ekranda indirilenler olsun sana zahmet ve son izlenenlerde izlediğimiz bölümün kaldığımız dakkasınıda görelim birde bir diziyi favori yapıp çıkardığımızda ana ekranda kalmaya devam ediyor bunlarıda ekle kuyruğa"
-- "şuan bana yapıcaklarını söyle çabuk"
-
-**Kuyruk (uygulanan son hâli):**
-1. Oynatma düzeltmeleri
-2. Açıklamalar
-3. Yeni player arayüzü
-4. İlk giriş animasyonu logosu
-5. Ana sayfada arama ve İndirilenler
-6. Son izlenenlerde kaldığın dakika
-7. Favori hatası
-8. Çift çentik ve "Temizle" düğmesi
-9. Titreşim (haptic) ayarı
-10. İndirme özelliği
-11. Analyze, testler ve imzalı APK
-
-**Kullanıcı onayı:** "Kuyruğun tamamını uygula: oynatma düzeltmeleri, açıklamalar, yeni player arayüzü, giriş logosu, ana sayfa arama ve İndirilenler, kaldığın dakika, favori hatası, çift çentik, Temizle düğmesi, titreşim ayarı ve indirme özelliği. Sonra analyze, testler ve imzalı APK derlemesini yap ve output/HStream-2.0.0.apk dosyasını güncelle. (giriş ekranından kasıt ilk giriş animasyonu)"
-
-**Yapılanlar:**
-
-### Oynatma düzeltmeleri
-- `stream.error` artık ölümcül hata sayılmıyor; mpv'nin önemsiz günlük satırları yayını kesmiyor. Gerçek hata ilk kare gelmeyince veya akış sona erince bildiriliyor (`lib/features/player/data/media_kit_engine.dart`).
-- Canlı yayında yüzey yeniden bağlanınca yapılan `seek` engellendi; `media_kit_video` yerel kopyası yamandı (`third_party/media_kit_video/.../android_video_controller/real.dart`, `pubspec.yaml` `dependency_overrides`).
-- `EnableImpeller=false` Android manifest'e eklendi.
-
-### Açıklamalar
-- Filmde açıklama boşsa Xtream `get_vod_info` çağrılıp açıklama, süre, kapak, puan yazılıyor; film sayfasında yükleniyor durumu var.
-- Dizide açıklama boşsa `get_series_info` çağrılıp dizi kaydı güncelleniyor.
-- "Açıklama yok" artık yalnızca gerçekten açıklama yoksa görünüyor.
-
-### Player arayüzü (yeniden yazıldı)
-- **Dikey:** başlık + 16:9 video (altında ince kontroller: oynat, ±10, süre, tam ekran) + kaydırılabilir panel: etiketler, kaldığın yer, İzlendi / Önceki / Sonraki / Beğen, araç çipleri (ses, altyazı, hız, oran, uyku, istatistik, PiP), açıklama, sezon çipleri ve bölüm listesi.
-- **Yatay:** tam ekran, dairesel kontroller: üstte geri/başlık ve sağda butonlar, süre + çubuk, ortada önceki/−10/oynat/+10/sonraki, altta kilit/PiP ve oran/ekranı döndür, kilit durumu.
-
-### Diğer istekler
-- İlk giriş animasyonundaki logo kaldırıldı; yalnızca sistem açılış logosu kaldı.
-- Ana sayfa başlığına arama düğmesi eklendi.
-- "Son izlenenler" kartlarında kaldığın dakika (▶ 12:34) ve ilerleme çubuğu görünüyor.
-- Favori/geçmiş değişimi artık sayaçlı akışla her seferinde tazeleniyor.
-- Film ve rehber alt sayfalarındaki çift çentik kaldırıldı.
-- Onay penceresindeki "Temizle" düğmesi normale döndü.
-- Ayarlar > Görünüm altına "Dokunsal geri bildirim" anahtarı eklendi; dokunuşlarda titreşim veriyor (`lib/core/platform/hstream_haptics.dart`).
-- **İndirme:** Veritabanı şeması 2'ye çıktı (`downloads` tablosu), dosyalar `downloads/` klasörüne iniyor. Film sayfası ve bölüm satırlarında indir/iptal/sil düğmesi var. Ana sayfada "İndirilenler" rafı eklendi (tamamlanan oynar, başarısız yeniden dener, uzun basma siler). İndirilen içerik yerel dosyadan oynatılıyor.
-
-**Kontroller:**
-- `flutter analyze`: temiz.
-- `flutter test`: 41 testin tamamı geçti (son iki küçük düzenlemeden sonra ilgili 3 test dosyası tekrar geçti).
-- Release APK: `output/HStream-2.0.0.apk`, 49.280.350 bayt, SHA-256 `40bca0824a528d93da6ca2159d01718c73bc9998bdaf95dcebf67b4d4b612fa8`.
-- İmza sertifikası: CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski anahtarla aynı).
-- **Doğrulanamayanlar:** Bağlı cihaz/emülatör yok. Yayın açma, yeni player görünümü, titreşim ve indirme akışı cihazda denenmedi.
-
-## 9. Günlük sorusu ve bu dosya
-
-**Kullanıcı:** "yaptığın herşeyi logladınmı"
-**Yanıt:** Ayrı bir işlem günlüğü dosyası tutulmadı; değişiklikler kodda ve sohbetteydi. Sürüm sürüm bir `CHANGELOG.md` eklenebileceği söylendi.
-
-**Kullanıcı:** "Bu sohbette konuştuğumuz herşeyi bir dosyaya loglarmısın"
-**Yapılan:** Bu dosya (`CHANGELOG.md`) oluşturuldu.
-
-## APK sürüm geçmişi (bu oturum)
-
-| Sıra | Dosya | Boyut | SHA-256 | İmza |
-| --- | --- | --- | --- | --- |
-| 1 | debug APK | — | — | debug anahtarı |
-| 2 | `output/HStream-2.0.0.apk` | 46,9 MB | — | önce geçici anahtar, sonra eski 1.x anahtarı |
-| 3 | `output/HStream-2.0.0.apk` | 49.167.790 bayt | — | eski 1.x anahtarı |
-| 4 | `output/HStream-2.0.0.apk` | 49.167.766 bayt | `9a8e0359…` | eski 1.x anahtarı |
-| 5 | `output/HStream-2.0.0.apk` | 49.158.642 bayt | `a67b817f5978dbab3ba4b2c32e8c07092516671e5b712caca22aad62ac0ddf6a` | eski 1.x anahtarı |
-| 6 | `output/HStream-2.0.0.apk` | 49.159.450 bayt | `acd07c3f…f4db5` | eski 1.x anahtarı |
-| 7 | `output/HStream-2.0.0.apk` | 49.280.350 bayt | `40bca0824a528d93da6ca2159d01718c73bc9998bdaf95dcebf67b4d4b612fa8` | eski 1.x anahtarı |
-| 8 | `output/HStream-2.0.0.apk` | 49.374.186 bayt | `69baf758c35a6ff47594de7901e32131445f0ae173ddb29103bc35e4d6a319c6` | eski 1.x anahtarı |
-| 9 | `output/HStream-2.0.0.apk` | 49.455.662 bayt | `05c9cf4893fe7209900bc95c7f5da5467b83772a1f51ddf3451bb09526cd0bbb` | eski 1.x anahtarı |
-
-Paket: `io.github.berkehazar.hstream` · Sürüm: 2.0.0 (versionCode 3) · Kotlin namespace: `com.hstream.app` · İmza sertifikası SHA-256: `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9`.
-
-## Bilinen açık noktalar
-
-- Bağlı Android cihaz veya emülatör yoktu. Cihazda oynatma, yeni player arayüzü, titreşim, indirme ve görsel düzenlemeler denenmedi.
-- Eski 1.x kullanıcı verileri yeni sürüme taşınmıyor.
-- "Ekranı kaplayan grilik" şikâyetinin asıl kaynağı cihazda doğrulanamadı.
-
-## 10. Oynatıcı yeniden tasarımı, indirilenler sayfası, TV odağı ve eksik düzeltmeleri
-
-**Kullanıcı isteği (özet):** Oynatıcıyı ekteki konsept görseline göre yeniden tasarla; dikeyde video + poster/başlık/işlemler/açıklama/bölümler paneli, yatayda tam ekran kontroller (üstte geri/başlık ve "Ses ve Altyazı / 1.0x / 4K / ayarlar" hapları, ortada önceki/±10 sn/oynat/+10/sonraki, altta ilerleme çubuğu, kilit ve sonraki bölüm). "Ama film izlerken kısımlar olmasın" (bölüm/sezon bölümü yalnızca dizilerde). Ayrıca: başlık düğmelerinin orantısız boyutu, "izleme geçmişini sil" onayında düğmelerin alt alta yığılması, Android TV'de klavye kapanınca metin kutusunun odağı kaybetmesi ve Back/Next alanlarına ulaşılamaması, genel D-pad gezinmesi, ayrı indirilenler sayfası (yüzde, bildirim, kolay silme/iptal), son izlenenlerde uzun basıp kaldırma, tema ve dil için liste seçici, koyu kırmızı/lacivert gibi ek temalar, ayarlardan düzenlenebilen hızlı erişim (İndirilenler dahil) ve "film dizi canlı bölümündeki son izlenenler kategorisinin ekrana sığmaması". "Eksik bulursan düzeltirsin."
-
-**Yapılanlar:**
-
-### Oynatıcı (yeni tasarım)
-- Dikey düzen: koyu başlık çubuğu (geri, canlı rozeti, altyazı, PiP) + 16:9 video (dokunma, kilit, canlıda dikey kaydırma ile kanal geçişi, ±10 sn ve oynat/duraklat kaplaması) + kaydırılabilir panel: poster, başlık, meta etiketleri, kaldığın yer çubuğu, ana işlem hapları (oynat/duraklat, favori, indirme, hız) ve araçlar (izlendi, önceki/sonraki, ses, altyazı, oran, uyku, istatistik, PiP), açıklama kartı, bölüm listesi.
-- Filmlerde bölüm/sezon bölümü hiç çizilmez; yalnızca `episodeNumber` olan dizilerde görünür.
-- Yatay düzen: tüm ekran koyu oynatıcı paletiyle kaplanır; üstte geri + başlık/altyazı + "Ses ve Altyazı" (ses ve altyazıyı tek sayfada toplayan yeni sayfa), hız, kalite (4K/1080p/720p…), ayarlar (ses, altyazı, hız, oran, uyku, istatistik, PiP, ekran döndürme) hapları; dar ekranlarda ikon düğmelere düşer. Ortada önceki/±10 sn/oynat/+10/sonraki; altta süre + çubuk, kilit, PiP, sonraki bölüm/kanal, oran ve ekran döndürme.
-- Kilit durumunda ekrana dokununca kilit açma düğmesi görünür; PiP, uyku, istatistik, otomatik sonraki bölüm, klavye ile rakam girişi ve geçmiş kaydetme korunur.
-
-### Düzeltmeler
-- `HStreamIconButton` sabit 44×44 dp; ana sayfa başlığındaki indirilenler, arama ve profil düğmeleri aynı 44 px yükseklikte hizalanır.
-- `showHStreamConfirmDialog` düğmeleri her genişlikte yan yana kalır (iki `Expanded`, tek satır, taşmada üç nokta); "İzleme geçmişini sil" ve diğer onaylar artık alt alta yığılmaz.
-- Android TV klavyesi: yeni `HStreamInputFocusNode` / `HStreamTextField` (`lib/core/widgets/hstream_text_field.dart`). `EditableText` klavye kapanınca odak düşürmeye çalışsa da odak metin kutusunda kalır; OK/Enter klavyeyi yeniden açar; klavye kapalıyken yön tuşları odak gezdirir, Android'de yukarı/aşağı her zaman metin kutusundan çıkarır. Tüm formlar (arama, kaynak sihirbazı, kaynak düzenleme, profiller, PIN ve ebeveyn PIN) bu düğümü kullanır.
-- Tema ve dil satır içi radyo listeleri yerine D-pad uyumlu alt sayfa seçici (`SettingsMenuTile`); tema seçenekleri sistem, açık, koyu, koyu kırmızı, koyu lacivert, koyu zümrüt. Yeni koyu paletlerin kenarlığı %8 opaklığa çekildi.
-- Yeni `AppThemeMode` değerleri adlarıyla kaydedilir; bilinmeyen değer sisteme düşer (`paletteFor`).
-- Ayarlara "Hızlı erişim" çoklu seçim bölümü eklendi (`SettingsMultiChips`); ana sayfa kısayolları bu tercihe göre çizilir, İndirilenler varsayılanlara eklendi.
-- Son izlenenlerde uzun basma onaylı kaldırma: `deleteHistoryEntry` DAO/Repository/Drift uygulaması, ana sayfa "İzlemeye devam et" ve canlı ekranı "Son izlenenler" listesine bağlandı.
-- Canlı ve film/dizi üstündeki tür/çip şeritleri yatay kaydırılabilir yapıldı; çip etiketleri 220 px'te üç noktayla sınırlandı; "son izlenenler" kategorisi taşmaz.
-- Yeni indirilenler sayfası (`/downloads`): devam edenlerde yüzde + ilerleme çubuğu + iptal, başarısız/iptal edilenlerde yeniden dene/sil, tamamlananlarda oynat/sil; boş, yükleniyor ve hata durumları. Girişler: ana sayfa başlığı, hızlı erişim, ayarlar.
-- İndirme bildirimleri: Android `POST_NOTIFICATIONS` izni istenir; izin verildiyse `hstream_downloads` kanalında ilerleme (yüzde, yalnızca değişince) ve tamamlanma bildirimi gösterilir, iptal/silmede kaldırılır; izin yoksa veya Android dışı ortamda sessizce atlanır.
-- İndirme düğmesi oynatıcı bilgi panelinde de var: başlat, ilerleme yüzdesi/iptal, yeniden dene, tamamlandıysa sil.
-
-**Kontroller:**
-- `flutter analyze`: temiz.
-- `flutter test`: 52 testin tamamı geçti (41 mevcut + yeni `preferences_test.dart`, `hstream_text_field_test.dart`, `ui_fixes_test.dart` ve `theme_test.dart` / `repository_test.dart` içindeki yeni vakalar).
-- Release APK: `output/HStream-2.0.0.apk`, 49.374.186 bayt, SHA-256 `69baf758c35a6ff47594de7901e32131445f0ae173ddb29103bc35e4d6a319c6`.
-- İmza: `apksigner` doğruladı (v2 şeması), CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x anahtarı). Paket `io.github.berkehazar.hstream`, sürüm 2.0.0 (versionCode 3).
-- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok. Yeni oynatıcı görünümü, gerçek TV klavyesi/kumanda davranışı, indirme bildirimleri ve izin akışı, dikey/yatay geçişler cihazda denenmedi; bunlar widget/birim testleri ve derleme ile doğrulandı.
-
-## 11. Player, ses/altyazı dilleri, tema/tampon ayarları, açıklama kısaltma ve kod taraması
-
-**Kullanıcı (sırayla):**
-- "tasarımlara isim bul dilden dile birde filme basınca açıklama geliyor kocaman oluyor belirli bir kısmı gelsin birde yapabiliceğin tüm stabilizasyonları yap codec konusunda en iyi şekilde çalışsın buffer ayarlama koy ayarlara herşeyde soru işareti var player tasarımı gerçekten çok kötü ve koyduğun butonlar ayrı gayrı herşeyi böyle seçmeli koy altyazılarda tur falan yazıyor türkçe almanca vs. tüm dilleri görelim ve türkçe karakterlerin tamamı ? uygulama genelinde birde tamponlanıyor vs. yazmışsın ya player designında monospace kullanma ve gereksiz buton kullanımından uzak dur dikey modda player çerçevesi dışında herşey güzel attığım fotoğrafa benzet yüklenyirken tamponlanıyor yazmasın altyazı varsaılan kapalı gelsin ama bir diziyi izlerken seçilirse şayet o zaman o dizide o dublaj ve o altyazı ayarı aynı kalsın onun harici altyazı kapalı dublaj ise uygulama diline göre gelsin birde tüm uygulama kodlarını baştan aşağı tara düşün sıkıntılı yerleri teker teker düzelt"
-- "devam etmeden şunuda söyliyim şuanda seçilecek şeyleri buşekilde geniş geniş yayman ve player tasarımın hiç hoşuma gitmedi biraz daha eli yüzü düzgün olmalı gerçekten hoş durmuyor özellikle player attığım fotodakine benzesin devam et"
-- "kaldığın yer dikey player kısmında yazmasın onuda yapıver sana zahmet devam"
-
-**Yapılanlar:**
-
-### Tema ve ayarlar
-- Tema adları iki dile ayrıldı: TR Sistem / Gece / Gündüz / Bordo / Okyanus / Zümrüt; EN System / Midnight / Daylight / Burgundy / Ocean / Emerald. Her temanın kısa açıklaması var; tema ve dil alt sayfa listesinden seçiliyor.
-- Oynatma ayarlarına **Tampon ayarı** eklendi (`BufferMode`: düşük gecikme, dengeli, yüksek tampon). `PlayerSettings` içinde kalıcı tutuluyor; motor her profilde okuma öncesi tamponu, önbellek süresini, ağ zaman aşımını ve kare düşürmeyi ayrı ayarlıyor. Ayar satırları açıklamalı ve ikonlu seçim listesi (`SettingsMenuTile`) oldu.
-- Hızlı erişim ayarı satır içi çipleri yerine çoklu seçimli alt sayfa (`SettingsMultiMenuTile`) kullanıyor; özet "x / y seçili" biçiminde.
-
-### Açıklamalar
-- Yeni `HStreamExpandableText`: film ayrıntısı, dizi ayrıntısı ve oyuncu bilgi kartında açıklama en fazla 4 satır gösterilir, taşarsa "Devamını oku / Daha az" düğmesi çıkar.
-
-### Player
-- **Dikey:** Ayrı başlık çubuğu kaldırıldı. Video ekranın en üstünde; geri, canlı rozeti, altyazı ve PiP düğmeleri video üzerindeki üst satırda. Ortada kanal/bölüm ve ±10 sn, büyük oynat/duraklat; altta süre/çubuk ve tam ekran. Alttaki panelde poster, başlık, etiketler, ilerleme çubuğu, işlemler, açıklama ve bölümler var. "Kaldığın yer" yazısı kaldırıldı; ilerleme çubuğu kalıyor.
-- **İşlemler:** Ayrı ayrı yayılan araç düğmeleri tek sıraya toplandı (Oynat, Favori, İndir, Hız, Seçenekler). Ses, altyazı, izlendi, oran, uyku, kilit, istatistik, PiP ve ekran döndürme tek "Seçenekler" sayfasında.
-- **Yatay:** Üstte geri/başlık ve "Ses ve Altyazı / hız / kalite / ayarlar" hapları; ortada kanal/bölüm ve ±10 sn, oynat/duraklat; altta yalnızca kilit ve sonraki bölüm/kanal kaldı. PiP, oran ve döndürme Seçenekler sayfasına taşındı.
-- Player arayüzünden monospace yazı tipi kaldırıldı; süre ve istatistik değerleri tablo hizalamalı normal yazı tipiyle çiziliyor.
-- Yükleme sırasında "Tamponlanıyor / Yayın açılıyor" metni yazılmıyor; yalnızca üçgen yükleyici görünüyor.
-
-### Ses, altyazı ve diller
-- `track_language.dart`: 90+ dil için kod/eş ad çözümlemesi ve iki dilde tam adlar (ör. `tur` → Türkçe, `ger` → Almanca / German). Parça listeleri artık ham kod yerine tam dil adı ve kodek/başlık ayrıntısı gösteriyor.
-- Altyazı listesinde "Otomatik" seçeneği kaldırıldı; varsayılan kapalı. Ses listesinde "Otomatik" satırı uygulama dilini açıklıyor.
-- Altyazı varsayılan olarak kapalı (`sid=no`); ses, uygulama diline göre otomatik seçiliyor (`preferredAudioLanguage`, `slang`).
-- Dizi bölümlerinde seçilen ses ve altyazı tercihi `SharedPreferences` içinde `hs.trackPref.*` olarak saklanıyor; sonraki bölümde dil/başlık/kodek imzasıyla eşleştiriliyor. Film ve canlı yayında tercih kalıcı tutulmuyor. Seçim sayfasında "Seçimin bu dizi için hatırlanır." bilgisi var.
-
-### Stabilizasyon ve düzeltmeler
-- `PlayerScreen`, `PooledPlayerService`'e parça tercihi deposunu ve uygulama dilini aktarmıyordu; bağlantı eklendi.
-- Parça beklerken kurulan 40 ms'lik zamanlayıcılar oynatıcı kapanınca kalmıyor; servis dispose'ta iptal ediyor (testte görülen "pending timer" sızıntısı giderildi).
-- Ayarlar ekranındaki derleme hataları düzeltildi (`BufferMode` içe aktarımı, `setQuickAccessItems` liste dönüşümü, kullanılmayan içe aktarım).
-- **Kod taraması:** `lib`, `test`, `android/app/src/main`, `README.md` ve `CHANGELOG.md` UTF-8, değiştirme karakteri ve mojibake için tarandı; bulgu yok. ARB'de bozuk kalan iki kayıt (`quickAccessSelected`, `playerTracksHint`) düzeltildi. TR/EN 391 anahtar ve yer tutucular birebir eşleşiyor; üretilen l10n yenilendi. Kalan `?` işaretleri gerçek soru cümleleri.
-
-**Kontroller:**
-- `flutter analyze`: temiz.
-- `flutter test`: 66 testin tamamı geçti (52 mevcut + yeni `track_language_test.dart`, `track_preferences_test.dart`, `preferences_test.dart` tampon vakası ve `ui_fixes_test.dart` açıklama/çoklu seçim vakaları).
-- Release APK: `output/HStream-2.0.0.apk`, 49.455.662 bayt, SHA-256 `05c9cf4893fe7209900bc95c7f5da5467b83772a1f51ddf3451bb09526cd0bbb`.
-- İmza: `apksigner` doğruladı, CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x anahtarı). Paket `io.github.berkehazar.hstream`, sürüm 2.0.0 (versionCode 3).
-- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok. Yeni player görünümü, gerçek yayında ses/altyazı dili seçimi ve dizi tercihinin hatırlanması, tampon profilleri ve ayar sayfaları cihazda denenmedi; derleme, birim ve widget testleriyle doğrulandı.
-
-## 12. Player saydamlığı, yatay seçim paneli, zıplama ve indirme hızı
-
-**Kullanıcı:** "player hala çok iyi değil saydam olması gerekirdi buton arkaplanlarının ha birde altyazı vs. birşey seçerken yatay ekranda o seçenekler ekranın yarısını kaplıyor buna bir çözüm bul birde alt barda bişeye basınca hafif zıplıyor gibi birde indirme yavaş gibi onada bak ve yatay yapınca butonlar fazla büyük kalıyor yüklenirkjende ortaaki butonlar kalmasın"
-
-**Yapılanlar:**
-- Oynatıcı kaplama düğmeleri (`_PlayerButton`, `_PlayerPill`) artık saydam: arka plan ve kenarlık yalnızca basılınca, seçilince veya odaklanınca çizilir. Zemin rengi koyu `playerSurface` yerine şeffaf; vurgu rengi yalnızca oynat/duraklat ve seçili düğmede kalır.
-- Alt/üst çubuktaki zıplama giderildi: kaplama düğmelerinde `liftOnFocus` kapatıldı (dokununca 3 px yukarı kayma yok).
-- Yatay ekranda seçim sayfaları artık alttan yarım ekran yerine sağ kenarda dar bir panel (`_showSideSheet`, genişlik 280–340 px, tüm yükseklikte kaydırılır) olarak açılır; dikeyde alt sayfa aynı kalır. `_sheetOptions` yatayda tüm panel yüksekliğini kullanır, dikeyde 360 px sınırı korunur.
-- Yatay oynatıcı düğmeleri küçültüldü: normal 44→40 px, büyük oynat 56→48 px, küçük 38→32 px; haplar 44→36 px yükseklik ve dar yastıklama; orta sıra boşluğu 16→12 px, üst/alt çubuk boşlukları daraltıldı.
-- Yükleme sırasında (açılıyor, tamponluyor, yeniden bağlanıyor) ve hata durumunda ortadaki oynat/atla düğmeleri gizlenir (`_showCenterControls`); yalnızca yükleyici veya hata paneli görünür.
-- İndirme hızı: ilerleme her parçada veritabanına yazılmıyor; en fazla 500 ms'de bir yazılıyor (hata yönetimiyle). Kuyruk sırayla tek dosya yerine en fazla iki dosyayı eşzamanlı indirir (`_maxConcurrent = 2`, `_drainQueue`).
-
-**Kontroller:**
-- `flutter analyze`: temiz.
-- `flutter test`: 66 testin tamamı geçti.
-- Release APK: `output/HStream-2.0.0.apk`, 49.456.342 bayt, SHA-256 `f067827cf6422dbe1f718bb16887341d9e7acfa5dc5b2a5a849be0c3537b6873`.
-- İmza: `apksigner` doğruladı, CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x anahtarı). Paket `io.github.berkehazar.hstream`, sürüm 2.0.0 (versionCode 3).
-- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok. Saydam düğmeler, yatay sağ panel, zıplama düzeltmesi, yükleme sırasındaki gizleme ve indirme hızı cihazda görülmedi; derleme, analiz ve testlerle doğrulandı.
-
-## 13. Geri tuşu, oynatıcı jestleri, favori kalbi, tema/Ayarlar akıcılığı, animasyon ayarı ve liste görünümü
-
-**Kullanıcı:** "geri tuşu çoğu zaman uygulamayı kapatıyor işlevi artsın jestlerle beraber sağdan yukarı aşağı doğru parmakla kaydırılınca ses açılıp kısılsın sağdan yapınca parlaklık listede canlı film dizi vs. listesinde kalp çok küçük kalıyor tema haptic etkisini biraz daha göstersin birde tema değiştirirken biraz kasıyor ve animasyon sayılarını sırıtmayacak şekilde arttırmanı istiorum geçişlerde vs. hep animasyon olsun ama uygulama hiç kasmasın ayarlardan animasyonları kapatabilelim hızlı ayarlardan yine film dizi canlı liste görünümünü değiştirebilelim"
-**Kullanıcı (ek):** "şu var bi şalteri çekince mesela seçeneği açıp kaparkende kasıyor", "ayar seçerken genel olarak kasıyormuş oralara bi bak devam et"
-
-**Yapılanlar:**
-- **Ayarlar / tema kasması:** `HStreamTheme` artık tema nesnelerini her çağrıda yeniden kurmuyor; paletler bir kez oluşturulup paylaşılıyor (`static final`). Böylece şalter/ayar değişince MaterialApp tema değişti sanıp tüm ağacı yeniden kurmuyor; tema geçişi de yumuşak `themeAnimationDuration`/`themeAnimationCurve` ile yapılıyor.
-- **Animasyon ayarı:** Ayarlar > Görünüm'e "Animasyonlar" anahtarı eklendi (`hs.animations`, varsayılan açık). Kapatılınca `MediaQuery.disableAnimations` tüm ağaca uygulanır; geçişler, tema animasyonu, kart hareketleri ve oynatıcı geçişleri anında olur.
-- **Animasyon süreleri:** `fast` 140 ms, `standard` 200 ms, `slow` 280 ms, tema 260 ms, oynatıcı kaplaması 200 ms, açılış geçişi 300 ms; eğri `Curves.easeOutCubic`. Sayfa geçişi 280 ms easeOutCubic + fade.
-- **Geri tuşu:** Kabukta `BackButtonListener` eklendi. Ana Sayfa dışındaki sekmelerde geri tuşu önce Ana Sayfa'ya döner; yalnızca Ana Sayfa'dayken uygulamadan çıkar. Alt sayfalar ve oynatıcı eskisi gibi geri döner.
-- **Oynatıcı jestleri:** Video üzerinde sağ kenardan dikey kaydırma sesi, sol kenardan dikey kaydırma parlaklığı değiştirir; üstte ikon, yüzde ve çubuk gösteren kısa bir gösterge (OSD) çıkar. Orta bölgedeki dikey kaydırma canlı yayında kanal değiştirmeye devam eder. Ses `PlayerEngine.setVolume` (media_kit `setVolume`), parlaklık `hstream/device` kanalındaki `setBrightness`/`getBrightness` ile pencere parlaklığı olarak uygulanır; oynatıcıdan çıkınca sistem parlaklığına dönülür.
-- **Favori kalbi:** `HStreamIconButton`'a `iconSize` ve `size` eklendi. Canlı kanal satırı ve arama sonucu satırındaki kalp 20→26 px, hedef alan 44→48 px oldu.
-- **Liste görünümü:** Canlı, Filmler ve Diziler başlığındaki düğmeyle ızgara/liste görünümü değiştirilir; tercih tür başına saklanır (`hs.liveLayout`, `hs.movieLayout`, `hs.seriesLayout`). Canlı ızgarasında karta dokununca kanal kuyruğu birlikte açılır.
-- **Dokunsal geri bildirim:** `tap` `lightImpact`, `medium` `mediumImpact` oldu (daha belirgin); tema seçilince ayrıca `medium` titreşim verilir.
-- Yeni metinler: `animations`, `animationsDesc`, `gridView`, `listView`, `volume`, `brightness` (TR/EN).
-
-**Kontroller:**
-- `flutter gen-l10n`, `flutter analyze`: temiz.
-- `flutter test`: 66 testin tamamı geçti.
-- Release APK: `output/HStream-2.0.0.apk`, 49.487.330 bayt, SHA-256 `390d0febd70f3c37c69160e2b3e0c662e3bc69e5d1bb51a10e57f7223ac06d74`.
-- İmza: `apksigner` doğruladı, CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x anahtarı). Paket `io.github.berkehazar.hstream`, sürüm 2.0.0 (versionCode 3).
-- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok. Geri tuşu davranışı, ses/parlaklık jestleri ve OSD, parlaklık köprüsü, kalp boyutu, ayar akıcılığı ve animasyon ayarı cihazda görülmedi; analiz, birim/widget testleri ve derleme ile doğrulandı.
-
-## 14. Tema kasması, oynatıcı sadeleşmesi, kategori seçici, hızlı erişim, yükleme/hata, görsel ve yayın hızı
-
-**Kullanıcı:** "tema ayarlarken hala kasıyor ve playerda çok büyük kutu gibi duruyor yüklenme kutusu olmasın yayın açılamayıncada gelen uyarı küçük ekrana sığmıyor ve arkaplanlaı butonlar komple kalksın herşey arkaplansız olsun buton olarak playerda (birşeye basınca çıkan popuplar hariç tabi) birde kategoriyi yanyana dizmek yerine tek bir seçenekten seçelim yine ya bide şunlar çok öze batıyor işte indirilenler butonu hızlı erişimde İndirilenl-er die aşağı satıra iniyor bunu çöz birde dikey playerda aşağıdaki butonlarda oynat butonunu kaldır oradan onun yerine pip olsun orada ama geride olsun en başta oynat butonun yerinde favorilere ekle duracak yani birde giriş kısmında iptv eklerken yukarıdaki çarpı fazla yakın ya böyle yakınlıklar olmasın genel olarak herşey düzenli nizamlı olsun birde indirmeler biraz yavaş sanki iice kontrol et senden kaynaklı olmadığından eminsen belirt birde bu yaptığın işlerden sonra bu uygulamayı %100 aynı şekilde github pageste yayınlayabilirmiyim teyit et"
-**Kullanıcı (ek):** "devam ederken şunuda diyim dizi film thumbnailleri baya geç yükleniyor gibi ve yayınlarda yavaş açılıyor gibi sen bu sıkıntılara güzelce bir bak devam et"
-
-**Yapılanlar:**
-- **Tema kasması:** Tema geçiş animasyonu kapatıldı (`themeAnimationDuration: Duration.zero`); renkler kare kare karıştırılmıyor. `HStreamFocusCard` artık renkleri canlandırmıyor; yalnızca odak/basma kayması canlandırılıyor. Tema değişince yüzlerce kartın ayrı ayrı renk animasyonu başlatması ortadan kalktı.
-- **Oynatıcı sadeleşti:** Yükleme kutusu kaldırıldı, yalnızca yükleyici üçgeni görünüyor. Hata uyarısı kutusuz ve küçüldü; `FittedBox` ile 16:9 video alanına sığacak biçimde ölçekleniyor. Oynatıcıdaki tüm düğmeler, işlem satırı, açıklama, bölüm satırları, jest ve kanal numarası göstergeleri, uyku rozeti ve yatay kontrollerin karartma şeritleri arka plansız/çerçevesiz (seçim sayfaları ve popuplar hariç).
-- **Kategori seçimi:** Canlı, Filmler ve Dizilerde kategoriler yan yana çizilmiyor. Tek satırlık seçici seçili kategoriyi gösteriyor; dokununca açılan listeden tek kategori seçiliyor. Kilitli kategoriler kilit simgesiyle görünüyor ve PIN soruluyor. Yeni metin: `categoryTitle` (Kategori).
-- **Hızlı erişim:** Kart etiketi tek satırda kalıyor; sığmazsa hafifçe küçülüyor ("İndirilenler" alt satıra inmiyor). Gereksiz ok simgesi kaldırıldı.
-- **Dikey oynatıcı düğmeleri:** Oynat düğmesi kaldırıldı; ilk sırada favori, en sonda PiP var.
-- **IPTV ekleme başlığı:** Sağ üstteki kapatma (çarpı) düğmesi üstten ve alttan boşluk aldı; ilerleme çubuğuyla arası açıldı.
-- **Görseller:** `HStreamNetworkImage` disk önbelleğini de kart boyutunda tutuyor (`maxWidthDiskCache` / `maxHeightDiskCache`); tam boy posterlerin yeniden çözülmesi azaldı.
-- **Yayın açma:** mpv `demuxer-readahead-secs` ağ akışında ilk kareyi bekletiyordu (dengeli 8 sn, yüksek 20 sn). Değerler düşürüldü (1 / 1 / 2 sn); kesintisizlik `cache-secs` ve tampon boyutuyla sağlanıyor. Özellikler aynı motor için iki kez uygulanmıyor; zaten seçili ses/altyazı yeniden seçilmiyor; parça bekleme süresi 900→300 ms.
-- **İndirmeler:** Kodda yapay yavaşlatma yok. İndirme kaynak sunucudan doğrudan tek HTTP bağlantısıyla yapılır; veritabanına en fazla 500 ms'de bir yazılır, kuyruk en fazla 2 dosyayı eşzamanlı indirir. Hız büyük ölçüde IPTV sunucusuna ve bağlantıya bağlıdır.
-- **GitHub Pages:** Uygulama Android'e özel (Kotlin kanalı, PiP, bildirimler, media_kit, SQLite, dosya indirme). GitHub Pages yalnızca statik web dosyası yayınlar; uygulama %100 aynı biçimde orada çalışmaz. Sayfada yalnızca tanıtım sayfası veya APK indirme bağlantısı yayınlanabilir.
-
-**Kontroller:**
-- `flutter gen-l10n`, `flutter analyze`: temiz.
-- `flutter test`: 66 testin tamamı geçti.
-- Release APK: `output/HStream-2.0.0.apk`, 49.517.538 bayt, SHA-256 `6290219ba21ad4d6ae1cdcdddd5d522362934e12703faaf327357eda47c7b6fc`.
-- İmza: `apksigner` doğruladı, CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x anahtarı). Paket `io.github.berkehazar.hstream`, sürüm 2.0.0 (versionCode 3).
-- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok. Tema akıcılığı, oynatıcı görünümü, hata uyarısının küçük ekrana sığması, kategori listesi, hızlı erişim etiketi, görsel ve yayın açılma hızı, indirme hızı cihazda ölçülmedi.
-
-## 15. Küçük oynatıcı düzeltmeleri, dikey bilgi alanı, başlık tekrarı ve optimizasyon
-
-**Kullanıcı:** "küçük oynatıcıda yükleme işareti orantısız duruyor ve ortadakiler gereksiz fazla küçük olmuş bide bunun harici yine optimizasyon taraması yap"
-**Kullanıcı (ek):** "arkaplansız olsun derken dikey modda player dışındaki butonları ve açıklamayı kastetmemiştim onlar daha deminki gibi olsun o hale geri dönsünler"
-**Kullanıcı (ek):** "kuyruğuana şunlarıda koy dikey modda bir filmin tarihi 3 kez gözüküyor ve yıldız tarihin altında süre gözüküyor bunlarıda ekle kuyruğuna ve çöz"
-
-**Yapılanlar:**
-- **Yükleme işareti:** Oynatıcıdaki yükleme göstergesi artık ince bir halka ve oynatıcı boyuna göre ölçekleniyor (küçük dikey alanda ~26 px, yatayda en fazla 36 px).
-- **Orta kontroller:** Dikey (küçük) oynatıcıdaki orta düğmeler büyütüldü: oynat 66 px / simge 38 px, yan düğmeler 50 px / simge 28 px, aralık 10 px.
-- **Dikey bilgi alanı:** Oynatıcı dışındaki işlem düğmeleri, açıklama kartı ve bölüm satırları eski kutulu/kartlı görünümüne döndü. Yalnızca video üzerindeki oynatıcı düğmeleri arka plansız kaldı.
-- **Başlık tekrarı:** Film/dizide alt başlık yıldan oluşuyorsa artık ikinci kez yazılmıyor. Yıl, puan (★) ve süre tek rozette ve tek satırda: "2024 · ★ 7.5 · 1:52:00".
-- **Optimizasyon taraması:** Oynatıcıda ilerleme/tampon akışı en fazla ~8 kez/sn arayüzü yeniliyor (durum, parça, çözünürlük değişimleri anında). `HStreamFocusCard` fare üzerine gelince gereksiz yeniden çizmiyor; duraklatılmış motorda istatistik özellikleri okunmuyor.
-- **APK:** Yeniden derlendi ve eski 1.x anahtarıyla imzalandı.
-
-**Kontroller:**
-- `flutter analyze`: temiz. `flutter test`: 66 testin tamamı geçti.
-- Release APK: `output/HStream-2.0.0.apk`, 49.521.722 bayt, SHA-256 `312deb33b54cfd6ea94026e3bee5d93fff2cd206e04333597b5d6f2163c0a0e0`. İmza: CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9`.
-- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok; görünüm ve akıcılık cihazda görülmedi.
-
-## 16. Sistem ses jesti, büyük orta düğmeler ve sabit yükleme halkası
-
-**Kullanıcı:** "sağ ve soldaki ses arttırma ve azaltma jestleri sistemi etkilesin direkt uygulamanın kendi sesindense" · "ortadaki durdur 10 sn ileri geri butonları hala fazla küçük büyüsün baya birde yüklenme işareti aynı hizalarda ve boyutta durmuyor" · "başla"
-**Kullanıcı (ek):** "son olarak şu var dikey playerda ortadaki tuşlar ve butonlar küçülmüyor hala büyük gözüküyor ve dikey playerdada aynı hizada değil yüklenme ile butonlar ve hizasınada bak iyi gözüksün dikey playerda"
-
-**Yapılanlar:**
-- **Ses jesti sistem sesi:** Sağ kenardan dikey kaydırma artık uygulamanın kendi sesini değil, sistemin medya sesini değiştirir. Android tarafında `hstream/device` kanalına `getVolume` / `setVolume` eklendi (`AudioManager.STREAM_MUSIC`); Dart'ta `HStreamNative.getSystemVolume` / `setSystemVolume`. Oynatıcı açılınca sistem sesi okunur; sol kenar parlaklık jesti değişmeden kalır.
-- **Orta düğmeler:** Dikey oynatıcıda ilk deneme büyük geldi; son hâli: ±10 sn ve önceki/sonraki düğmeleri 42 px (simge 22), oynat/duraklat 54 px (simge 30), aralık 8 px. Yatayda yan düğmeler 56 px (simge 34), oynat/duraklat 80 px (simge 48).
-- **Dikey hizalama:** Dikey oynatıcıdaki katmanlar üç hizaya ayrıldı: üst çubuk üstte, alt çubuk altta, orta düğmeler tam merkezde. Yükleme halkası da video alanının tam merkezinde olduğu için düğmelerle aynı hizaya oturur.
-- **Yükleme işareti:** Oynatıcı boyuna göre değişen halka kaldırıldı; açılıyor/tamponluyor/yeniden bağlanıyor durumlarında her yerde sabit 40 px, 3 px kalınlıkta ve tam merkezde.
-
-**Kontroller:**
-- `flutter analyze`: temiz. `flutter test`: 66 testin tamamı geçti.
-- Release APK: `output/HStream-2.0.0.apk`, 49.522.310 bayt, SHA-256 `5cef79c8f91cbd41704cc8ed31fe6276d75dc7a2bae55bba99f2c1f25f2b143d`. İmza: CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9`.
-- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok; sistem sesi jesti ve yeni düğme boyutları cihazda denenmedi.
-
-### Dikey oynatıcı rötuşu (aynı bölüm)
-- Dikey orta düğmeler küçültüldü: yan düğmeler 42 px (simge 22), oynat/duraklat 54 px (simge 30), aralık 8 px.
-- Dikey katmanlar `Stack` ile üç hizaya ayrıldı; yükleme halkası ile orta düğmeler artık aynı merkezde.
-- `flutter analyze` temiz, 66 test geçti.
-- Release APK: `output/HStream-2.0.0.apk`, 49.522.310 bayt, SHA-256 `5cef79c8f91cbd41704cc8ed31fe6276d75dc7a2bae55bba99f2c1f25f2b143d` (imza aynı 1.x anahtarı).
-
-### Dikey oynatıcı kaydırıcı ve hizalama düzeltmesi
-**Kullanıcı:** "yapıcağın işe dikey playerda aşağı kaydırma çubuğu ortaya gelmiş ve ortadaki yükleme işaretide hala azıcık daha yukarıda kalarak asimetrik duruyor 10 sn ileri geri durdurmada aynı dikey platyerda ha bide yıldız 6.0 33:30 s1 b3 yazılarının altındaki süre çubuğunun kaldır açıklamanın yuakrısındaki"
-- **Kaydırıcı ortada kalma hatası:** Dikey oynatıcıdaki alt çubuk `Stack` içinde sabit yüksekliğe alınmadığı için `Slider` tüm video yüksekliğine yayılıyor ve izi video ortasında çiziliyordu. Alt çubuk 34 px yüksekliğe sabitlendi; süre çubuğu ve tam ekran düğmesi yeniden videonun altına oturdu.
-- **Hizalama:** Yükleme halkası ve orta düğmeler (oynat/duraklat, ±10 sn) aynı merkezde ölçüldü (widget testi ile aynı dikey konum); alt çubuktaki kaydırıcı taşması giderildi.
-- **Bilgi alanındaki süre çubuğu:** Etiketlerin (yıl, ★ puan, süre, S1B3) altında ve açıklamanın üstündeki kaldığın yer ilerleme çubuğu kaldırıldı.
-- **Kontroller:** `flutter analyze` temiz, 66 test geçti.
-- **Son release APK:** `output/HStream-2.0.0.apk`, 49.520.914 bayt, SHA-256 `aac7c5c3287eb66cf7834786b3c9f3de01263ec0e53196f5049b9ccc664d25c4`. İmza: CN=HStream, `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9`.
-- **Doğrulanamayanlar:** Bağlı cihaz yok; yeni hizalama ve kaldırılan çubuk cihazda görülmedi.
-
-## 17. Tüm uygulamada kapsamlı hata ayıklama
-
-**Kullanıcı:** "tüm uygulamada hata ayıkla kapsamlı bir şekilde"
-
-**Yapılanlar:**
-- **Kaynak güncelleme veri kaybı (`source_dao.dart`):** `updateSource` her çağrıda `epgUrl` ve `userAgent` yazıyordu; yalnızca EPG güncellenince (M3U `url-tvg`) mevcut User-Agent, yalnız ad güncellenince EPG ve User-Agent siliniyordu. Artık verilmeyen alanlar `Value.absent()` ile korunur; boş metin açıkça temizler, `clearEpgUrl` EPG'yi siler.
-- **Profil bazlı yerel oynatma (`download_dao.dart`, `media_playback_resolver.dart`, `player_service.dart`, `playback_launcher.dart`):** Tamamlanmış indirme sorgusu profil filtresi kullanmıyordu; A profilinde indirilen içerik B profilinde de yerel dosyadan açılıyordu. `PlaybackTrack.profileId` eklendi; oynatma ve indirme çözümlemesi aktif profille sınırlandı. Böylece B profilinde aynı içeriğin indirilmesi de A'nın yerel yolu yerine ağ adresini kullanır.
-- **Çift indirme işi (`download_service.dart`):** `enqueue` kuyrukta bekleyen kaydı silip yeni iş ekliyordu; eski kuyruk işi iptal edilmediği için aynı dosya iki kez indirilebiliyordu. Bekleyen (`queued`) kayıt için artık hemen dönülür.
-- **Profil adı penceresi (`profiles_screen.dart`):** `TextEditingController` pencere kapanır kapanmaz (çıkış animasyonu sürerken) dispose ediliyordu; bu "disposed controller" hatasına yol açabilir. Controller artık `_NameDialog` durumunun sahibi ve kapanışta dispose edilir. Yeniden adlandırma sonrası gösterilen mesaj "Profili yeniden adlandır" yerine "{ad} güncellendi" oldu.
-- **Profil silme temizliği (`profiles_screen.dart`):** Profil silinince indirme dosyaları, kaynak giriş bilgileri (güvenli depo) ve yerel M3U kopyaları diskte kalıyordu. Silmeden önce profilin indirmeleri, kaynakları ve giriş bilgileri temizlenir.
-- **İndirilenler ekranı (`downloads_screen.dart`):** Devam eden indirme kartı tıklanabilir görünüyor ama hiçbir şey yapmıyordu; artık tıklama hedefi değil.
-- **Yükleme göstergesi (`hstream_logo.dart`):** `HStreamLoader` her çizimde yeni `CurvedAnimation` oluşturuyordu (dinleyici sızıntısı); animasyon bir kez kurulup dispose ediliyor.
-- **Metin kutusu (`hstream_text_field.dart`):** Dış `focusNode` sonradan verilince/alınınca iç odak düğümü güncellenmiyordu; `didUpdateWidget` eklendi.
-
-**Kontroller:**
-- `flutter analyze`: temiz. `flutter test`: 66 testin tamamı geçti.
-- Release APK: `output/HStream-2.0.0.apk`, 49.532.438 bayt, SHA-256 `1e9fd697034002f4fc8b26948ed0db9a89a16a4c67c9d161c973d05c0c879514`. İmza: `apksigner` doğruladı, CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x anahtarı). Paket `io.github.berkehazar.hstream`, sürüm 2.0.0 (versionCode 3).
-- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok. Profil silme temizliği, profil bazlı yerel oynatma, çift indirme engeli ve ad penceresi cihazda denenmedi; bunlar kod incelemesi, analyze ve mevcut testlerle doğrulandı.
-
-## 18. Son izlenenlerden açılan bölümde sezon bölümleri
-
-**Kullanıcı:** "şu var bir diziyi izledikten sonra son izlenenlerden tekrar girince o sezondaki bölümler gözükmüyor"
-
-**Yapılanlar:**
-- **Neden:** Ana sayfadaki "İzlemeye devam et" şeridinden bir bölüm açılınca `launchSingleItem` oynatıcıya yalnızca tek bölümü kuyruk olarak veriyordu. Oynatıcıdaki "Bu sezondaki bölümler" listesi kuyruktan üretildiği için yalnızca o bölüm görünüyor, sonraki bölüm düğmesi de çalışmıyordu.
-- **Düzeltme (`playback_launcher.dart`):** Tek bölüm açıldığında bölümün `seriesRef` değeriyle dizinin tüm bölümleri veritabanından yüklenir ve kuyruğa eklenir; seçili bölümün sırası korunur. Bölümler önbellekte yoksa Xtream'den bir kez çekilir (`ensureSeriesEpisodes`). Kuyruk yalnız bu bölüm üzerinden açılırsa (bölüm bulunamazsa) eski davranış korunur.
-- Böylece son izlenenlerden veya indirilenlerden açılan bölümde de o sezonun tüm bölümleri listelenir ve sonraki/önceki bölüm çalışır.
-
-**Kontroller:**
-- `flutter analyze`: temiz. `flutter test`: 66 testin tamamı geçti.
-- Release APK: `output/HStream-2.0.0.apk`, 49.538.558 bayt, SHA-256 `80d2f880a255ab5468f2ed7f872ea26f746d3f08f6d87316172bf1c309ae83f8`. İmza değişmedi (eski 1.x anahtarı, CN=HStream).
-- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok; akış cihazda denenmedi.
+# HStream — Sohbet ve Değişiklik Günlüğü
+
+Bu dosya, 21–22 Aralık 2026 tarihli oturumda HStream 2.0.0 üzerine konuşulanları ve yapılan işleri sırayla kaydeder. Kullanıcı istekleri kısaltılmadan, olduğu gibi yazılmıştır.
+
+## 1. Önceki oturumun devralınması
+
+**Kullanıcı:** `C:\VocaStride\session-e1ae3631-76ca-4a6c-9080-daa91303a499.md`
+
+**Kullanıcı:** "işin özü bıraktığım transiklript dosyasını okuduysan ve anladıysan kısaca söyle ne olduğunu ve ordaki gibi kalan işleri bitirene kadar benden onay isteme kendin bitir"
+
+**Yapılanlar:**
+- Önceki oturumun transkript dosyası okundu. Özet: HStream IPTV uygulaması Flutter/Dart ile sıfırdan yazılıyordu; tema, veritabanı, parser'lar, oynatıcı, kaynak ekleme sihirbazı ve ana sayfa yarım kalmıştı.
+- Kalan işler tamamlandı: uygulama girişi, yönlendirici (router), uyarlanabilir kabuk (telefon alt menüsü / tablet dar menü / TV yan menüsü), canlı TV, filmler, diziler, dizi ayrıntı, arama, rehber ve ayarlar ekranları; Android TV manifest, ikon ve açılış görselleri; testler ve README.
+- Uygulama derlendi ve açılış testleri eklendi.
+
+## 2. Derleme hataları
+
+**Kullanıcı:** "sürekli derleme hatası çıkartma ama lütfen"
+
+**Yapılanlar:**
+- Çalışan derlemenin durumu kontrol edildi, kalan derleme hataları giderildi.
+- Debug APK derlendi (`app-debug.apk`). Tüm testler, yeni açılış testleriyle birlikte çalıştırıldı.
+
+## 3. Ana sayfa rafları, giriş ekranı, kumanda, akıcılık, film/dizi hatası
+
+**Kullanıcı:** "kafadaki eksikler şunlar ana ekranda film dizi vs. göremiyorum giriş kısmında o 3 seçenekten niye biri parlıyor seçme babındaydı o kumanda desteği iyi yapmışmısın anlamadım uygulama çok kasıyor hızlandırman gerek animasyonlar çok kütük ikisi önemli hem animasonlar çok akıcı hem uygulama çok seri olsun o aralığı yakala ha birde filme diziye girince hata veriyor"
+
+**Yapılanlar:**
+- Ana sayfaya "Filmler" ve "Diziler" rafları eklendi; "Tümünü gör" ilgili sekmeye gidiyor.
+- Giriş ekranındaki kaynak seçeneklerinden hiçbiri artık baştan seçili/parlak değil; seçilince onay işareti geliyor.
+- Uygulamanın kasmasının ana nedeni bulundu: kurulan APK debug yapıydı. Release (AOT) imzalı APK üretildi.
+- Animasyon süreleri 160–220 ms aralığına çekildi.
+- Kontroller `flutter analyze` (temiz) ve testlerle doğrulandı.
+
+## 4. İmza, giriş ekranı ve tablet arayüzü, taşan isimler, Türkçe karakterler
+
+**Kullanıcı:** "birkaç eksik daha söyliyim debug apkyı eski sürümün üstüne kuramadım kurulamıyor dedi bunun harici giriş kısmında ciddi sıkıntı var butonun konumu vs.de çok sırıtmış istersen giriş kısmını benzer şekilde ancak baştan aşağı ele alabilirsin daha iyi durması için ha birde tablet özel arayüz yapman gerek ve film ve dizi butonlarında ara sıra sığmayabiliyor filmin ismi nasıl çözersin bilemiyorum artık"
+
+**Kullanıcı:** "çok böldüm ama son olarakta bazı türkçe karakterlerde sorun var uygulamada onuda çözersen kafanda kurduysan öncelik sıralamasını devam et bakalım"
+
+**Kullanıcı:** "C:\Users\Berke\Downloads\keys keyler burda bunu yine klasöre al bunla yap napcaksan"
+
+**Yapılanlar:**
+- **Kurulum ve imza:** Debug APK eski sürümün üstüne kurulamaz; çünkü debug anahtarıyla imzalanmıştı. Eski 1.x anahtarı `C:\Users\Berke\Downloads\keys` klasöründen `.secrets/` altına alındı (`hstream-release.jks`, `key.properties`; `storeFile` yolu proje içine göre güncellendi, parolalara dokunulmadı). `.secrets/` git tarafından yok sayılır. Release APK bu anahtarla imzalanır oldu; sertifika SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x APK ile aynı). Daha önce üretilen yedek anahtar `.secrets/generated-backup/` altında duruyor.
+- **Giriş ekranı:** Baştan tasarlandı. Butonlar sabit alt çubukta; tüm butonlara ikon eklendi. Tabletde ortalanmış kart paneli kullanılır. Hiçbir kaynak türü baştan seçili değil.
+- **Tablet ve TV arayüzü:** Tabletde dar simge menüsü, TV'de başlıklı geniş yan menü var. TV algısı `hstream/device` yerel kanalından gelir. Geniş ekranda ana sayfa iki sütun olur.
+- **Taşan isimler:** Poster başlıkları sabit yükseklikte, en fazla 2 satır ve ölçek sınırlı. Alt menü ve yan menü etiketleri otomatik küçülür. Tabletde logo taşması giderildi.
+- **Türkçe karakterler:** UTF-8 olmayan M3U/XMLTV dosyaları Windows-1254 olarak okunuyor. "Dizi" rozeti artık "DİZİ" yazıyor. Bu davranış için birim testi eklendi (`test/text_encoding_test.dart`).
+- **Film/dizi akışı:** Ana sayfa rafları → Filmler/Diziler sekmesi → film detayı → dizi detayı akışı telefon ve tablet boyutunda widget testlerinde hatasız geçti. Cihazdaki hata burada yeniden üretilemedi.
+- **README:** Yeni imza, tablet/TV düzeni ve testlerle güncellendi.
+- **Kontroller:** `flutter analyze` temiz, 40 testin tamamı geçti. APK bilgisi: paket `io.github.berkehazar.hstream`, sürüm 2.0.0, versionCode 3, dosya `output/HStream-2.0.0.apk`.
+- **Not:** Eski 1.x verileri (kaynaklar, geçmiş) yeni sürüme taşınmıyor; kurulum eski uygulamayı kaldırmadan yapılabilir, uygulama ilk açılışta kaynağı yeniden ister.
+
+## 5. Ana ekranda büyük logo
+
+**Kullanıcı:** "ha birde son şu var ana ekranda uygulama logosu kocaman duruyor onu çözüver sana zahmet "
+
+**Yapılanlar:**
+- Ana sayfa başlığı: logo işareti 30 → 23 dp, yazı 23 → 17 dp.
+- Yan menü: 26 / 20 dp. Açılış ekranındaki logo: 78 / 46 → 58 / 34 dp.
+- Release APK eski anahtarla yeniden derlendi ve `output/HStream-2.0.0.apk` güncellendi. `flutter analyze` temiz, ilgili 4 widget testi geçti.
+
+## 6. Logo, başlangıç ekranı, basma efekti, "?" sorunu, gri katman, ikonlar, dil/tema listesi
+
+**Kullanıcı:** "ana ekranda hala büyük gözüküoyr ikon başlangıç kısmını iyi düşünmüşsün ama adım sayılarını kaldıralım birde butonlara basınca butonlara bastığımızı anlayalım ve giriş kısmında herşey tavana veya dibe çok yapışık birbirinede bazı kelimeler hala soru işaretli ha birde film dizi canlı yayına basınca ekranı kaplayan bir grilik çıkıyor birde ikon kullanımı çok arttır çok ruhsuz ve dili tema gibi seçmeyelim bir listeden seçelim ha birde cihaz diline göre varsayılan gelsin onu söylemem gerek bile yok ba?lant? yazıyor mesela hadi bakalım bunlarıda düzeltiver "
+
+**Yapılanlar:**
+- **Logo / ikon:** Ana sayfa başlığındaki logo 19/14 dp'ye, açılış ekranı 46/28 dp'ye küçültüldü. Android uygulama ikonu ve açılış logosu yeniden üretildi; ikondaki H artık tuvalin %40'ında.
+- **Soru işaretleri:** Türkçe metinlerdeki 10 bozuk kayıt düzeltildi ("Bağlantı", "Bağlan", "Şifreyi göster", "Başa dön", "Sürüm notları", "Profil değiştir" vb.). Dosyalarda bozuk metin kalmadı.
+- **Başlangıç ekranı:** Adım sayıları kaldırıldı. Kenar, üst ve alt boşluklar artırıldı; karşılama içeriği dikeyde ortalandı. Karşılama ekranına Filmler / Canlı / Diziler rozetleri, tüm butonlara ikon eklendi.
+- **Basma geri bildirimi:** Kartlar ve butonlar basılınca yüzey rengi ve kenarlık değişiyor; bu tüm özel kartlarda ve Material butonlarda çalışıyor.
+- **İkon kullanımı:** Ana sayfa ve ayarlar bölüm başlıkları, dizi bölüm başlığı, arama filtreleri, canlı sekmeleri, kategori "Tümü" çipi ve ayar seçenekleri ikon kazandı.
+- **Dil ve tema:** Çip yerine radio tarzı liste. Dil listesinin ilk seçeneği "Cihaz dili" ve yanında cihazın dili yazıyor (Türkçe/English). Cihaz dili Türkçeyse uygulama Türkçe, değilse İngilizce açılıyor.
+- **Grilik:** Film/dizi/kanal açılınca ekranı kaplayan koyu karartma yumuşatıldı; poster yer tutucuları düz gri blok yerine içerik türü ikonunu gösteriyor. Griliğin asıl kaynağı cihazda doğrulanamadı.
+- **Kontroller:** `flutter analyze` temiz, 40 test geçti. APK yeniden derlendi ve aynı anahtarla imzalandı; APK SHA-256 `a67b817f5978dbab3ba4b2c32e8c07092516671e5b712caca22aad62ac0ddf6a`.
+
+## 7. Oynatıcı gelmiyor
+
+**Kullanıcı:** "oynatıcı gelmiyor direkt sorun orda diziye basınca boşluk var"
+
+**Yapılanlar:**
+- **Asıl hata:** `player_screen.dart` içindeki `_l10n` alanı `late final` idi ve her çizimde yeniden atanıyordu. İkinci çizimde `LateInitializationError` oluşuyordu; release sürümü bu hatada ekranı gri gösteriyordu. Bu yüzden film, dizi ve canlıda oynatıcı hiç gelmiyordu. Alan `late` yapıldı.
+- **Ek düzeltme:** Telefonda oynatıcının alt kontrol düğmeleri satıra sığmıyordu (249 px taşma). Yazılı ses/altyazı/hız düğmeleri ikon yapıldı; dar ekranda kontroller iki satıra bölünüyor.
+- **Test:** Dizi bölümüne basınca oynatıcının açıldığını doğrulayan test eklendi (`test/player_flow_test.dart`).
+- **Kontroller:** `flutter analyze` temiz, 41 test geçti. APK eski anahtarla imzalandı; `output/HStream-2.0.0.apk` 49.159.450 bayt, SHA-256 `acd07c3f…f4db5`.
+
+## 8. Player, açıklamalar, giriş logosu, arama, çentik, Temizle, titreşim, indirme, kaldığın dakika, favori
+
+**Kullanıcı (sırayla):**
+- "player hiçbir yayını açamıyor hiçbir filmin dizinin açıklaması özükmüor hep açıklama yok yazıyor birde player yayınları açmamamasının yanı sıra arayüzüde çok kötü dikeyde kocaman olmasın player altında açıklama bölümler arası geçiş vs. olsun dikey kısımda tarzı attığım fotodaki gibi olabilir aynısı olmasın sen farklılaştır dikeyde böyle gözüksün adını koyamadım sadece playerın neye benzeyebiliceğinide koydum girişte saliseliğine hstream yazıyor logo geldikten sonra o biraz garip olmuş yani gözükmeyecekse kaldır abi girişte gözüken logo kalsın sadece birde anasayfadanda arama yapabilelim"
+- "ek olarak şuda var bir diziye (yada film herneyse) basınca aşağıdan gelen pop upta hani asılmak için konulan çentik varya ondan 2 tane var birde izleme geçmişini temizleye basınca gelen popupta temizle butonu kocaman oluyor bunlarıda düzeltme kuyruğuna ekle"
+- "devam et bide uygulamaya haptic ekle butonlara dokununca falan ayarlardan kapatıp açabilelim sonradan bikaç film açtım güncellemediğinde ama hiç stabil değil"
+- "hepsini kuyruğa aldıysan kuyruğun sırasını yaz birde dizi film indirme özelliğide getir ana ekranda indirilenler olsun sana zahmet ve son izlenenlerde izlediğimiz bölümün kaldığımız dakkasınıda görelim birde bir diziyi favori yapıp çıkardığımızda ana ekranda kalmaya devam ediyor bunlarıda ekle kuyruğa"
+- "şuan bana yapıcaklarını söyle çabuk"
+
+**Kuyruk (uygulanan son hâli):**
+1. Oynatma düzeltmeleri
+2. Açıklamalar
+3. Yeni player arayüzü
+4. İlk giriş animasyonu logosu
+5. Ana sayfada arama ve İndirilenler
+6. Son izlenenlerde kaldığın dakika
+7. Favori hatası
+8. Çift çentik ve "Temizle" düğmesi
+9. Titreşim (haptic) ayarı
+10. İndirme özelliği
+11. Analyze, testler ve imzalı APK
+
+**Kullanıcı onayı:** "Kuyruğun tamamını uygula: oynatma düzeltmeleri, açıklamalar, yeni player arayüzü, giriş logosu, ana sayfa arama ve İndirilenler, kaldığın dakika, favori hatası, çift çentik, Temizle düğmesi, titreşim ayarı ve indirme özelliği. Sonra analyze, testler ve imzalı APK derlemesini yap ve output/HStream-2.0.0.apk dosyasını güncelle. (giriş ekranından kasıt ilk giriş animasyonu)"
+
+**Yapılanlar:**
+
+### Oynatma düzeltmeleri
+- `stream.error` artık ölümcül hata sayılmıyor; mpv'nin önemsiz günlük satırları yayını kesmiyor. Gerçek hata ilk kare gelmeyince veya akış sona erince bildiriliyor (`lib/features/player/data/media_kit_engine.dart`).
+- Canlı yayında yüzey yeniden bağlanınca yapılan `seek` engellendi; `media_kit_video` yerel kopyası yamandı (`third_party/media_kit_video/.../android_video_controller/real.dart`, `pubspec.yaml` `dependency_overrides`).
+- `EnableImpeller=false` Android manifest'e eklendi.
+
+### Açıklamalar
+- Filmde açıklama boşsa Xtream `get_vod_info` çağrılıp açıklama, süre, kapak, puan yazılıyor; film sayfasında yükleniyor durumu var.
+- Dizide açıklama boşsa `get_series_info` çağrılıp dizi kaydı güncelleniyor.
+- "Açıklama yok" artık yalnızca gerçekten açıklama yoksa görünüyor.
+
+### Player arayüzü (yeniden yazıldı)
+- **Dikey:** başlık + 16:9 video (altında ince kontroller: oynat, ±10, süre, tam ekran) + kaydırılabilir panel: etiketler, kaldığın yer, İzlendi / Önceki / Sonraki / Beğen, araç çipleri (ses, altyazı, hız, oran, uyku, istatistik, PiP), açıklama, sezon çipleri ve bölüm listesi.
+- **Yatay:** tam ekran, dairesel kontroller: üstte geri/başlık ve sağda butonlar, süre + çubuk, ortada önceki/−10/oynat/+10/sonraki, altta kilit/PiP ve oran/ekranı döndür, kilit durumu.
+
+### Diğer istekler
+- İlk giriş animasyonundaki logo kaldırıldı; yalnızca sistem açılış logosu kaldı.
+- Ana sayfa başlığına arama düğmesi eklendi.
+- "Son izlenenler" kartlarında kaldığın dakika (▶ 12:34) ve ilerleme çubuğu görünüyor.
+- Favori/geçmiş değişimi artık sayaçlı akışla her seferinde tazeleniyor.
+- Film ve rehber alt sayfalarındaki çift çentik kaldırıldı.
+- Onay penceresindeki "Temizle" düğmesi normale döndü.
+- Ayarlar > Görünüm altına "Dokunsal geri bildirim" anahtarı eklendi; dokunuşlarda titreşim veriyor (`lib/core/platform/hstream_haptics.dart`).
+- **İndirme:** Veritabanı şeması 2'ye çıktı (`downloads` tablosu), dosyalar `downloads/` klasörüne iniyor. Film sayfası ve bölüm satırlarında indir/iptal/sil düğmesi var. Ana sayfada "İndirilenler" rafı eklendi (tamamlanan oynar, başarısız yeniden dener, uzun basma siler). İndirilen içerik yerel dosyadan oynatılıyor.
+
+**Kontroller:**
+- `flutter analyze`: temiz.
+- `flutter test`: 41 testin tamamı geçti (son iki küçük düzenlemeden sonra ilgili 3 test dosyası tekrar geçti).
+- Release APK: `output/HStream-2.0.0.apk`, 49.280.350 bayt, SHA-256 `40bca0824a528d93da6ca2159d01718c73bc9998bdaf95dcebf67b4d4b612fa8`.
+- İmza sertifikası: CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski anahtarla aynı).
+- **Doğrulanamayanlar:** Bağlı cihaz/emülatör yok. Yayın açma, yeni player görünümü, titreşim ve indirme akışı cihazda denenmedi.
+
+## 9. Günlük sorusu ve bu dosya
+
+**Kullanıcı:** "yaptığın herşeyi logladınmı"
+**Yanıt:** Ayrı bir işlem günlüğü dosyası tutulmadı; değişiklikler kodda ve sohbetteydi. Sürüm sürüm bir `CHANGELOG.md` eklenebileceği söylendi.
+
+**Kullanıcı:** "Bu sohbette konuştuğumuz herşeyi bir dosyaya loglarmısın"
+**Yapılan:** Bu dosya (`CHANGELOG.md`) oluşturuldu.
+
+## APK sürüm geçmişi (bu oturum)
+
+| Sıra | Dosya | Boyut | SHA-256 | İmza |
+| --- | --- | --- | --- | --- |
+| 1 | debug APK | — | — | debug anahtarı |
+| 2 | `output/HStream-2.0.0.apk` | 46,9 MB | — | önce geçici anahtar, sonra eski 1.x anahtarı |
+| 3 | `output/HStream-2.0.0.apk` | 49.167.790 bayt | — | eski 1.x anahtarı |
+| 4 | `output/HStream-2.0.0.apk` | 49.167.766 bayt | `9a8e0359…` | eski 1.x anahtarı |
+| 5 | `output/HStream-2.0.0.apk` | 49.158.642 bayt | `a67b817f5978dbab3ba4b2c32e8c07092516671e5b712caca22aad62ac0ddf6a` | eski 1.x anahtarı |
+| 6 | `output/HStream-2.0.0.apk` | 49.159.450 bayt | `acd07c3f…f4db5` | eski 1.x anahtarı |
+| 7 | `output/HStream-2.0.0.apk` | 49.280.350 bayt | `40bca0824a528d93da6ca2159d01718c73bc9998bdaf95dcebf67b4d4b612fa8` | eski 1.x anahtarı |
+| 8 | `output/HStream-2.0.0.apk` | 49.374.186 bayt | `69baf758c35a6ff47594de7901e32131445f0ae173ddb29103bc35e4d6a319c6` | eski 1.x anahtarı |
+| 9 | `output/HStream-2.0.0.apk` | 49.455.662 bayt | `05c9cf4893fe7209900bc95c7f5da5467b83772a1f51ddf3451bb09526cd0bbb` | eski 1.x anahtarı |
+
+Paket: `io.github.berkehazar.hstream` · Sürüm: 2.0.0 (versionCode 3) · Kotlin namespace: `com.hstream.app` · İmza sertifikası SHA-256: `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9`.
+
+## Bilinen açık noktalar
+
+- Bağlı Android cihaz veya emülatör yoktu. Cihazda oynatma, yeni player arayüzü, titreşim, indirme ve görsel düzenlemeler denenmedi.
+- Eski 1.x kullanıcı verileri yeni sürüme taşınmıyor.
+- "Ekranı kaplayan grilik" şikâyetinin asıl kaynağı cihazda doğrulanamadı.
+
+## 10. Oynatıcı yeniden tasarımı, indirilenler sayfası, TV odağı ve eksik düzeltmeleri
+
+**Kullanıcı isteği (özet):** Oynatıcıyı ekteki konsept görseline göre yeniden tasarla; dikeyde video + poster/başlık/işlemler/açıklama/bölümler paneli, yatayda tam ekran kontroller (üstte geri/başlık ve "Ses ve Altyazı / 1.0x / 4K / ayarlar" hapları, ortada önceki/±10 sn/oynat/+10/sonraki, altta ilerleme çubuğu, kilit ve sonraki bölüm). "Ama film izlerken kısımlar olmasın" (bölüm/sezon bölümü yalnızca dizilerde). Ayrıca: başlık düğmelerinin orantısız boyutu, "izleme geçmişini sil" onayında düğmelerin alt alta yığılması, Android TV'de klavye kapanınca metin kutusunun odağı kaybetmesi ve Back/Next alanlarına ulaşılamaması, genel D-pad gezinmesi, ayrı indirilenler sayfası (yüzde, bildirim, kolay silme/iptal), son izlenenlerde uzun basıp kaldırma, tema ve dil için liste seçici, koyu kırmızı/lacivert gibi ek temalar, ayarlardan düzenlenebilen hızlı erişim (İndirilenler dahil) ve "film dizi canlı bölümündeki son izlenenler kategorisinin ekrana sığmaması". "Eksik bulursan düzeltirsin."
+
+**Yapılanlar:**
+
+### Oynatıcı (yeni tasarım)
+- Dikey düzen: koyu başlık çubuğu (geri, canlı rozeti, altyazı, PiP) + 16:9 video (dokunma, kilit, canlıda dikey kaydırma ile kanal geçişi, ±10 sn ve oynat/duraklat kaplaması) + kaydırılabilir panel: poster, başlık, meta etiketleri, kaldığın yer çubuğu, ana işlem hapları (oynat/duraklat, favori, indirme, hız) ve araçlar (izlendi, önceki/sonraki, ses, altyazı, oran, uyku, istatistik, PiP), açıklama kartı, bölüm listesi.
+- Filmlerde bölüm/sezon bölümü hiç çizilmez; yalnızca `episodeNumber` olan dizilerde görünür.
+- Yatay düzen: tüm ekran koyu oynatıcı paletiyle kaplanır; üstte geri + başlık/altyazı + "Ses ve Altyazı" (ses ve altyazıyı tek sayfada toplayan yeni sayfa), hız, kalite (4K/1080p/720p…), ayarlar (ses, altyazı, hız, oran, uyku, istatistik, PiP, ekran döndürme) hapları; dar ekranlarda ikon düğmelere düşer. Ortada önceki/±10 sn/oynat/+10/sonraki; altta süre + çubuk, kilit, PiP, sonraki bölüm/kanal, oran ve ekran döndürme.
+- Kilit durumunda ekrana dokununca kilit açma düğmesi görünür; PiP, uyku, istatistik, otomatik sonraki bölüm, klavye ile rakam girişi ve geçmiş kaydetme korunur.
+
+### Düzeltmeler
+- `HStreamIconButton` sabit 44×44 dp; ana sayfa başlığındaki indirilenler, arama ve profil düğmeleri aynı 44 px yükseklikte hizalanır.
+- `showHStreamConfirmDialog` düğmeleri her genişlikte yan yana kalır (iki `Expanded`, tek satır, taşmada üç nokta); "İzleme geçmişini sil" ve diğer onaylar artık alt alta yığılmaz.
+- Android TV klavyesi: yeni `HStreamInputFocusNode` / `HStreamTextField` (`lib/core/widgets/hstream_text_field.dart`). `EditableText` klavye kapanınca odak düşürmeye çalışsa da odak metin kutusunda kalır; OK/Enter klavyeyi yeniden açar; klavye kapalıyken yön tuşları odak gezdirir, Android'de yukarı/aşağı her zaman metin kutusundan çıkarır. Tüm formlar (arama, kaynak sihirbazı, kaynak düzenleme, profiller, PIN ve ebeveyn PIN) bu düğümü kullanır.
+- Tema ve dil satır içi radyo listeleri yerine D-pad uyumlu alt sayfa seçici (`SettingsMenuTile`); tema seçenekleri sistem, açık, koyu, koyu kırmızı, koyu lacivert, koyu zümrüt. Yeni koyu paletlerin kenarlığı %8 opaklığa çekildi.
+- Yeni `AppThemeMode` değerleri adlarıyla kaydedilir; bilinmeyen değer sisteme düşer (`paletteFor`).
+- Ayarlara "Hızlı erişim" çoklu seçim bölümü eklendi (`SettingsMultiChips`); ana sayfa kısayolları bu tercihe göre çizilir, İndirilenler varsayılanlara eklendi.
+- Son izlenenlerde uzun basma onaylı kaldırma: `deleteHistoryEntry` DAO/Repository/Drift uygulaması, ana sayfa "İzlemeye devam et" ve canlı ekranı "Son izlenenler" listesine bağlandı.
+- Canlı ve film/dizi üstündeki tür/çip şeritleri yatay kaydırılabilir yapıldı; çip etiketleri 220 px'te üç noktayla sınırlandı; "son izlenenler" kategorisi taşmaz.
+- Yeni indirilenler sayfası (`/downloads`): devam edenlerde yüzde + ilerleme çubuğu + iptal, başarısız/iptal edilenlerde yeniden dene/sil, tamamlananlarda oynat/sil; boş, yükleniyor ve hata durumları. Girişler: ana sayfa başlığı, hızlı erişim, ayarlar.
+- İndirme bildirimleri: Android `POST_NOTIFICATIONS` izni istenir; izin verildiyse `hstream_downloads` kanalında ilerleme (yüzde, yalnızca değişince) ve tamamlanma bildirimi gösterilir, iptal/silmede kaldırılır; izin yoksa veya Android dışı ortamda sessizce atlanır.
+- İndirme düğmesi oynatıcı bilgi panelinde de var: başlat, ilerleme yüzdesi/iptal, yeniden dene, tamamlandıysa sil.
+
+**Kontroller:**
+- `flutter analyze`: temiz.
+- `flutter test`: 52 testin tamamı geçti (41 mevcut + yeni `preferences_test.dart`, `hstream_text_field_test.dart`, `ui_fixes_test.dart` ve `theme_test.dart` / `repository_test.dart` içindeki yeni vakalar).
+- Release APK: `output/HStream-2.0.0.apk`, 49.374.186 bayt, SHA-256 `69baf758c35a6ff47594de7901e32131445f0ae173ddb29103bc35e4d6a319c6`.
+- İmza: `apksigner` doğruladı (v2 şeması), CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x anahtarı). Paket `io.github.berkehazar.hstream`, sürüm 2.0.0 (versionCode 3).
+- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok. Yeni oynatıcı görünümü, gerçek TV klavyesi/kumanda davranışı, indirme bildirimleri ve izin akışı, dikey/yatay geçişler cihazda denenmedi; bunlar widget/birim testleri ve derleme ile doğrulandı.
+
+## 11. Player, ses/altyazı dilleri, tema/tampon ayarları, açıklama kısaltma ve kod taraması
+
+**Kullanıcı (sırayla):**
+- "tasarımlara isim bul dilden dile birde filme basınca açıklama geliyor kocaman oluyor belirli bir kısmı gelsin birde yapabiliceğin tüm stabilizasyonları yap codec konusunda en iyi şekilde çalışsın buffer ayarlama koy ayarlara herşeyde soru işareti var player tasarımı gerçekten çok kötü ve koyduğun butonlar ayrı gayrı herşeyi böyle seçmeli koy altyazılarda tur falan yazıyor türkçe almanca vs. tüm dilleri görelim ve türkçe karakterlerin tamamı ? uygulama genelinde birde tamponlanıyor vs. yazmışsın ya player designında monospace kullanma ve gereksiz buton kullanımından uzak dur dikey modda player çerçevesi dışında herşey güzel attığım fotoğrafa benzet yüklenyirken tamponlanıyor yazmasın altyazı varsaılan kapalı gelsin ama bir diziyi izlerken seçilirse şayet o zaman o dizide o dublaj ve o altyazı ayarı aynı kalsın onun harici altyazı kapalı dublaj ise uygulama diline göre gelsin birde tüm uygulama kodlarını baştan aşağı tara düşün sıkıntılı yerleri teker teker düzelt"
+- "devam etmeden şunuda söyliyim şuanda seçilecek şeyleri buşekilde geniş geniş yayman ve player tasarımın hiç hoşuma gitmedi biraz daha eli yüzü düzgün olmalı gerçekten hoş durmuyor özellikle player attığım fotodakine benzesin devam et"
+- "kaldığın yer dikey player kısmında yazmasın onuda yapıver sana zahmet devam"
+
+**Yapılanlar:**
+
+### Tema ve ayarlar
+- Tema adları iki dile ayrıldı: TR Sistem / Gece / Gündüz / Bordo / Okyanus / Zümrüt; EN System / Midnight / Daylight / Burgundy / Ocean / Emerald. Her temanın kısa açıklaması var; tema ve dil alt sayfa listesinden seçiliyor.
+- Oynatma ayarlarına **Tampon ayarı** eklendi (`BufferMode`: düşük gecikme, dengeli, yüksek tampon). `PlayerSettings` içinde kalıcı tutuluyor; motor her profilde okuma öncesi tamponu, önbellek süresini, ağ zaman aşımını ve kare düşürmeyi ayrı ayarlıyor. Ayar satırları açıklamalı ve ikonlu seçim listesi (`SettingsMenuTile`) oldu.
+- Hızlı erişim ayarı satır içi çipleri yerine çoklu seçimli alt sayfa (`SettingsMultiMenuTile`) kullanıyor; özet "x / y seçili" biçiminde.
+
+### Açıklamalar
+- Yeni `HStreamExpandableText`: film ayrıntısı, dizi ayrıntısı ve oyuncu bilgi kartında açıklama en fazla 4 satır gösterilir, taşarsa "Devamını oku / Daha az" düğmesi çıkar.
+
+### Player
+- **Dikey:** Ayrı başlık çubuğu kaldırıldı. Video ekranın en üstünde; geri, canlı rozeti, altyazı ve PiP düğmeleri video üzerindeki üst satırda. Ortada kanal/bölüm ve ±10 sn, büyük oynat/duraklat; altta süre/çubuk ve tam ekran. Alttaki panelde poster, başlık, etiketler, ilerleme çubuğu, işlemler, açıklama ve bölümler var. "Kaldığın yer" yazısı kaldırıldı; ilerleme çubuğu kalıyor.
+- **İşlemler:** Ayrı ayrı yayılan araç düğmeleri tek sıraya toplandı (Oynat, Favori, İndir, Hız, Seçenekler). Ses, altyazı, izlendi, oran, uyku, kilit, istatistik, PiP ve ekran döndürme tek "Seçenekler" sayfasında.
+- **Yatay:** Üstte geri/başlık ve "Ses ve Altyazı / hız / kalite / ayarlar" hapları; ortada kanal/bölüm ve ±10 sn, oynat/duraklat; altta yalnızca kilit ve sonraki bölüm/kanal kaldı. PiP, oran ve döndürme Seçenekler sayfasına taşındı.
+- Player arayüzünden monospace yazı tipi kaldırıldı; süre ve istatistik değerleri tablo hizalamalı normal yazı tipiyle çiziliyor.
+- Yükleme sırasında "Tamponlanıyor / Yayın açılıyor" metni yazılmıyor; yalnızca üçgen yükleyici görünüyor.
+
+### Ses, altyazı ve diller
+- `track_language.dart`: 90+ dil için kod/eş ad çözümlemesi ve iki dilde tam adlar (ör. `tur` → Türkçe, `ger` → Almanca / German). Parça listeleri artık ham kod yerine tam dil adı ve kodek/başlık ayrıntısı gösteriyor.
+- Altyazı listesinde "Otomatik" seçeneği kaldırıldı; varsayılan kapalı. Ses listesinde "Otomatik" satırı uygulama dilini açıklıyor.
+- Altyazı varsayılan olarak kapalı (`sid=no`); ses, uygulama diline göre otomatik seçiliyor (`preferredAudioLanguage`, `slang`).
+- Dizi bölümlerinde seçilen ses ve altyazı tercihi `SharedPreferences` içinde `hs.trackPref.*` olarak saklanıyor; sonraki bölümde dil/başlık/kodek imzasıyla eşleştiriliyor. Film ve canlı yayında tercih kalıcı tutulmuyor. Seçim sayfasında "Seçimin bu dizi için hatırlanır." bilgisi var.
+
+### Stabilizasyon ve düzeltmeler
+- `PlayerScreen`, `PooledPlayerService`'e parça tercihi deposunu ve uygulama dilini aktarmıyordu; bağlantı eklendi.
+- Parça beklerken kurulan 40 ms'lik zamanlayıcılar oynatıcı kapanınca kalmıyor; servis dispose'ta iptal ediyor (testte görülen "pending timer" sızıntısı giderildi).
+- Ayarlar ekranındaki derleme hataları düzeltildi (`BufferMode` içe aktarımı, `setQuickAccessItems` liste dönüşümü, kullanılmayan içe aktarım).
+- **Kod taraması:** `lib`, `test`, `android/app/src/main`, `README.md` ve `CHANGELOG.md` UTF-8, değiştirme karakteri ve mojibake için tarandı; bulgu yok. ARB'de bozuk kalan iki kayıt (`quickAccessSelected`, `playerTracksHint`) düzeltildi. TR/EN 391 anahtar ve yer tutucular birebir eşleşiyor; üretilen l10n yenilendi. Kalan `?` işaretleri gerçek soru cümleleri.
+
+**Kontroller:**
+- `flutter analyze`: temiz.
+- `flutter test`: 66 testin tamamı geçti (52 mevcut + yeni `track_language_test.dart`, `track_preferences_test.dart`, `preferences_test.dart` tampon vakası ve `ui_fixes_test.dart` açıklama/çoklu seçim vakaları).
+- Release APK: `output/HStream-2.0.0.apk`, 49.455.662 bayt, SHA-256 `05c9cf4893fe7209900bc95c7f5da5467b83772a1f51ddf3451bb09526cd0bbb`.
+- İmza: `apksigner` doğruladı, CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x anahtarı). Paket `io.github.berkehazar.hstream`, sürüm 2.0.0 (versionCode 3).
+- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok. Yeni player görünümü, gerçek yayında ses/altyazı dili seçimi ve dizi tercihinin hatırlanması, tampon profilleri ve ayar sayfaları cihazda denenmedi; derleme, birim ve widget testleriyle doğrulandı.
+
+## 12. Player saydamlığı, yatay seçim paneli, zıplama ve indirme hızı
+
+**Kullanıcı:** "player hala çok iyi değil saydam olması gerekirdi buton arkaplanlarının ha birde altyazı vs. birşey seçerken yatay ekranda o seçenekler ekranın yarısını kaplıyor buna bir çözüm bul birde alt barda bişeye basınca hafif zıplıyor gibi birde indirme yavaş gibi onada bak ve yatay yapınca butonlar fazla büyük kalıyor yüklenirkjende ortaaki butonlar kalmasın"
+
+**Yapılanlar:**
+- Oynatıcı kaplama düğmeleri (`_PlayerButton`, `_PlayerPill`) artık saydam: arka plan ve kenarlık yalnızca basılınca, seçilince veya odaklanınca çizilir. Zemin rengi koyu `playerSurface` yerine şeffaf; vurgu rengi yalnızca oynat/duraklat ve seçili düğmede kalır.
+- Alt/üst çubuktaki zıplama giderildi: kaplama düğmelerinde `liftOnFocus` kapatıldı (dokununca 3 px yukarı kayma yok).
+- Yatay ekranda seçim sayfaları artık alttan yarım ekran yerine sağ kenarda dar bir panel (`_showSideSheet`, genişlik 280–340 px, tüm yükseklikte kaydırılır) olarak açılır; dikeyde alt sayfa aynı kalır. `_sheetOptions` yatayda tüm panel yüksekliğini kullanır, dikeyde 360 px sınırı korunur.
+- Yatay oynatıcı düğmeleri küçültüldü: normal 44→40 px, büyük oynat 56→48 px, küçük 38→32 px; haplar 44→36 px yükseklik ve dar yastıklama; orta sıra boşluğu 16→12 px, üst/alt çubuk boşlukları daraltıldı.
+- Yükleme sırasında (açılıyor, tamponluyor, yeniden bağlanıyor) ve hata durumunda ortadaki oynat/atla düğmeleri gizlenir (`_showCenterControls`); yalnızca yükleyici veya hata paneli görünür.
+- İndirme hızı: ilerleme her parçada veritabanına yazılmıyor; en fazla 500 ms'de bir yazılıyor (hata yönetimiyle). Kuyruk sırayla tek dosya yerine en fazla iki dosyayı eşzamanlı indirir (`_maxConcurrent = 2`, `_drainQueue`).
+
+**Kontroller:**
+- `flutter analyze`: temiz.
+- `flutter test`: 66 testin tamamı geçti.
+- Release APK: `output/HStream-2.0.0.apk`, 49.456.342 bayt, SHA-256 `f067827cf6422dbe1f718bb16887341d9e7acfa5dc5b2a5a849be0c3537b6873`.
+- İmza: `apksigner` doğruladı, CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x anahtarı). Paket `io.github.berkehazar.hstream`, sürüm 2.0.0 (versionCode 3).
+- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok. Saydam düğmeler, yatay sağ panel, zıplama düzeltmesi, yükleme sırasındaki gizleme ve indirme hızı cihazda görülmedi; derleme, analiz ve testlerle doğrulandı.
+
+## 13. Geri tuşu, oynatıcı jestleri, favori kalbi, tema/Ayarlar akıcılığı, animasyon ayarı ve liste görünümü
+
+**Kullanıcı:** "geri tuşu çoğu zaman uygulamayı kapatıyor işlevi artsın jestlerle beraber sağdan yukarı aşağı doğru parmakla kaydırılınca ses açılıp kısılsın sağdan yapınca parlaklık listede canlı film dizi vs. listesinde kalp çok küçük kalıyor tema haptic etkisini biraz daha göstersin birde tema değiştirirken biraz kasıyor ve animasyon sayılarını sırıtmayacak şekilde arttırmanı istiorum geçişlerde vs. hep animasyon olsun ama uygulama hiç kasmasın ayarlardan animasyonları kapatabilelim hızlı ayarlardan yine film dizi canlı liste görünümünü değiştirebilelim"
+**Kullanıcı (ek):** "şu var bi şalteri çekince mesela seçeneği açıp kaparkende kasıyor", "ayar seçerken genel olarak kasıyormuş oralara bi bak devam et"
+
+**Yapılanlar:**
+- **Ayarlar / tema kasması:** `HStreamTheme` artık tema nesnelerini her çağrıda yeniden kurmuyor; paletler bir kez oluşturulup paylaşılıyor (`static final`). Böylece şalter/ayar değişince MaterialApp tema değişti sanıp tüm ağacı yeniden kurmuyor; tema geçişi de yumuşak `themeAnimationDuration`/`themeAnimationCurve` ile yapılıyor.
+- **Animasyon ayarı:** Ayarlar > Görünüm'e "Animasyonlar" anahtarı eklendi (`hs.animations`, varsayılan açık). Kapatılınca `MediaQuery.disableAnimations` tüm ağaca uygulanır; geçişler, tema animasyonu, kart hareketleri ve oynatıcı geçişleri anında olur.
+- **Animasyon süreleri:** `fast` 140 ms, `standard` 200 ms, `slow` 280 ms, tema 260 ms, oynatıcı kaplaması 200 ms, açılış geçişi 300 ms; eğri `Curves.easeOutCubic`. Sayfa geçişi 280 ms easeOutCubic + fade.
+- **Geri tuşu:** Kabukta `BackButtonListener` eklendi. Ana Sayfa dışındaki sekmelerde geri tuşu önce Ana Sayfa'ya döner; yalnızca Ana Sayfa'dayken uygulamadan çıkar. Alt sayfalar ve oynatıcı eskisi gibi geri döner.
+- **Oynatıcı jestleri:** Video üzerinde sağ kenardan dikey kaydırma sesi, sol kenardan dikey kaydırma parlaklığı değiştirir; üstte ikon, yüzde ve çubuk gösteren kısa bir gösterge (OSD) çıkar. Orta bölgedeki dikey kaydırma canlı yayında kanal değiştirmeye devam eder. Ses `PlayerEngine.setVolume` (media_kit `setVolume`), parlaklık `hstream/device` kanalındaki `setBrightness`/`getBrightness` ile pencere parlaklığı olarak uygulanır; oynatıcıdan çıkınca sistem parlaklığına dönülür.
+- **Favori kalbi:** `HStreamIconButton`'a `iconSize` ve `size` eklendi. Canlı kanal satırı ve arama sonucu satırındaki kalp 20→26 px, hedef alan 44→48 px oldu.
+- **Liste görünümü:** Canlı, Filmler ve Diziler başlığındaki düğmeyle ızgara/liste görünümü değiştirilir; tercih tür başına saklanır (`hs.liveLayout`, `hs.movieLayout`, `hs.seriesLayout`). Canlı ızgarasında karta dokununca kanal kuyruğu birlikte açılır.
+- **Dokunsal geri bildirim:** `tap` `lightImpact`, `medium` `mediumImpact` oldu (daha belirgin); tema seçilince ayrıca `medium` titreşim verilir.
+- Yeni metinler: `animations`, `animationsDesc`, `gridView`, `listView`, `volume`, `brightness` (TR/EN).
+
+**Kontroller:**
+- `flutter gen-l10n`, `flutter analyze`: temiz.
+- `flutter test`: 66 testin tamamı geçti.
+- Release APK: `output/HStream-2.0.0.apk`, 49.487.330 bayt, SHA-256 `390d0febd70f3c37c69160e2b3e0c662e3bc69e5d1bb51a10e57f7223ac06d74`.
+- İmza: `apksigner` doğruladı, CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x anahtarı). Paket `io.github.berkehazar.hstream`, sürüm 2.0.0 (versionCode 3).
+- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok. Geri tuşu davranışı, ses/parlaklık jestleri ve OSD, parlaklık köprüsü, kalp boyutu, ayar akıcılığı ve animasyon ayarı cihazda görülmedi; analiz, birim/widget testleri ve derleme ile doğrulandı.
+
+## 14. Tema kasması, oynatıcı sadeleşmesi, kategori seçici, hızlı erişim, yükleme/hata, görsel ve yayın hızı
+
+**Kullanıcı:** "tema ayarlarken hala kasıyor ve playerda çok büyük kutu gibi duruyor yüklenme kutusu olmasın yayın açılamayıncada gelen uyarı küçük ekrana sığmıyor ve arkaplanlaı butonlar komple kalksın herşey arkaplansız olsun buton olarak playerda (birşeye basınca çıkan popuplar hariç tabi) birde kategoriyi yanyana dizmek yerine tek bir seçenekten seçelim yine ya bide şunlar çok öze batıyor işte indirilenler butonu hızlı erişimde İndirilenl-er die aşağı satıra iniyor bunu çöz birde dikey playerda aşağıdaki butonlarda oynat butonunu kaldır oradan onun yerine pip olsun orada ama geride olsun en başta oynat butonun yerinde favorilere ekle duracak yani birde giriş kısmında iptv eklerken yukarıdaki çarpı fazla yakın ya böyle yakınlıklar olmasın genel olarak herşey düzenli nizamlı olsun birde indirmeler biraz yavaş sanki iice kontrol et senden kaynaklı olmadığından eminsen belirt birde bu yaptığın işlerden sonra bu uygulamayı %100 aynı şekilde github pageste yayınlayabilirmiyim teyit et"
+**Kullanıcı (ek):** "devam ederken şunuda diyim dizi film thumbnailleri baya geç yükleniyor gibi ve yayınlarda yavaş açılıyor gibi sen bu sıkıntılara güzelce bir bak devam et"
+
+**Yapılanlar:**
+- **Tema kasması:** Tema geçiş animasyonu kapatıldı (`themeAnimationDuration: Duration.zero`); renkler kare kare karıştırılmıyor. `HStreamFocusCard` artık renkleri canlandırmıyor; yalnızca odak/basma kayması canlandırılıyor. Tema değişince yüzlerce kartın ayrı ayrı renk animasyonu başlatması ortadan kalktı.
+- **Oynatıcı sadeleşti:** Yükleme kutusu kaldırıldı, yalnızca yükleyici üçgeni görünüyor. Hata uyarısı kutusuz ve küçüldü; `FittedBox` ile 16:9 video alanına sığacak biçimde ölçekleniyor. Oynatıcıdaki tüm düğmeler, işlem satırı, açıklama, bölüm satırları, jest ve kanal numarası göstergeleri, uyku rozeti ve yatay kontrollerin karartma şeritleri arka plansız/çerçevesiz (seçim sayfaları ve popuplar hariç).
+- **Kategori seçimi:** Canlı, Filmler ve Dizilerde kategoriler yan yana çizilmiyor. Tek satırlık seçici seçili kategoriyi gösteriyor; dokununca açılan listeden tek kategori seçiliyor. Kilitli kategoriler kilit simgesiyle görünüyor ve PIN soruluyor. Yeni metin: `categoryTitle` (Kategori).
+- **Hızlı erişim:** Kart etiketi tek satırda kalıyor; sığmazsa hafifçe küçülüyor ("İndirilenler" alt satıra inmiyor). Gereksiz ok simgesi kaldırıldı.
+- **Dikey oynatıcı düğmeleri:** Oynat düğmesi kaldırıldı; ilk sırada favori, en sonda PiP var.
+- **IPTV ekleme başlığı:** Sağ üstteki kapatma (çarpı) düğmesi üstten ve alttan boşluk aldı; ilerleme çubuğuyla arası açıldı.
+- **Görseller:** `HStreamNetworkImage` disk önbelleğini de kart boyutunda tutuyor (`maxWidthDiskCache` / `maxHeightDiskCache`); tam boy posterlerin yeniden çözülmesi azaldı.
+- **Yayın açma:** mpv `demuxer-readahead-secs` ağ akışında ilk kareyi bekletiyordu (dengeli 8 sn, yüksek 20 sn). Değerler düşürüldü (1 / 1 / 2 sn); kesintisizlik `cache-secs` ve tampon boyutuyla sağlanıyor. Özellikler aynı motor için iki kez uygulanmıyor; zaten seçili ses/altyazı yeniden seçilmiyor; parça bekleme süresi 900→300 ms.
+- **İndirmeler:** Kodda yapay yavaşlatma yok. İndirme kaynak sunucudan doğrudan tek HTTP bağlantısıyla yapılır; veritabanına en fazla 500 ms'de bir yazılır, kuyruk en fazla 2 dosyayı eşzamanlı indirir. Hız büyük ölçüde IPTV sunucusuna ve bağlantıya bağlıdır.
+- **GitHub Pages:** Uygulama Android'e özel (Kotlin kanalı, PiP, bildirimler, media_kit, SQLite, dosya indirme). GitHub Pages yalnızca statik web dosyası yayınlar; uygulama %100 aynı biçimde orada çalışmaz. Sayfada yalnızca tanıtım sayfası veya APK indirme bağlantısı yayınlanabilir.
+
+**Kontroller:**
+- `flutter gen-l10n`, `flutter analyze`: temiz.
+- `flutter test`: 66 testin tamamı geçti.
+- Release APK: `output/HStream-2.0.0.apk`, 49.517.538 bayt, SHA-256 `6290219ba21ad4d6ae1cdcdddd5d522362934e12703faaf327357eda47c7b6fc`.
+- İmza: `apksigner` doğruladı, CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x anahtarı). Paket `io.github.berkehazar.hstream`, sürüm 2.0.0 (versionCode 3).
+- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok. Tema akıcılığı, oynatıcı görünümü, hata uyarısının küçük ekrana sığması, kategori listesi, hızlı erişim etiketi, görsel ve yayın açılma hızı, indirme hızı cihazda ölçülmedi.
+
+## 15. Küçük oynatıcı düzeltmeleri, dikey bilgi alanı, başlık tekrarı ve optimizasyon
+
+**Kullanıcı:** "küçük oynatıcıda yükleme işareti orantısız duruyor ve ortadakiler gereksiz fazla küçük olmuş bide bunun harici yine optimizasyon taraması yap"
+**Kullanıcı (ek):** "arkaplansız olsun derken dikey modda player dışındaki butonları ve açıklamayı kastetmemiştim onlar daha deminki gibi olsun o hale geri dönsünler"
+**Kullanıcı (ek):** "kuyruğuana şunlarıda koy dikey modda bir filmin tarihi 3 kez gözüküyor ve yıldız tarihin altında süre gözüküyor bunlarıda ekle kuyruğuna ve çöz"
+
+**Yapılanlar:**
+- **Yükleme işareti:** Oynatıcıdaki yükleme göstergesi artık ince bir halka ve oynatıcı boyuna göre ölçekleniyor (küçük dikey alanda ~26 px, yatayda en fazla 36 px).
+- **Orta kontroller:** Dikey (küçük) oynatıcıdaki orta düğmeler büyütüldü: oynat 66 px / simge 38 px, yan düğmeler 50 px / simge 28 px, aralık 10 px.
+- **Dikey bilgi alanı:** Oynatıcı dışındaki işlem düğmeleri, açıklama kartı ve bölüm satırları eski kutulu/kartlı görünümüne döndü. Yalnızca video üzerindeki oynatıcı düğmeleri arka plansız kaldı.
+- **Başlık tekrarı:** Film/dizide alt başlık yıldan oluşuyorsa artık ikinci kez yazılmıyor. Yıl, puan (★) ve süre tek rozette ve tek satırda: "2024 · ★ 7.5 · 1:52:00".
+- **Optimizasyon taraması:** Oynatıcıda ilerleme/tampon akışı en fazla ~8 kez/sn arayüzü yeniliyor (durum, parça, çözünürlük değişimleri anında). `HStreamFocusCard` fare üzerine gelince gereksiz yeniden çizmiyor; duraklatılmış motorda istatistik özellikleri okunmuyor.
+- **APK:** Yeniden derlendi ve eski 1.x anahtarıyla imzalandı.
+
+**Kontroller:**
+- `flutter analyze`: temiz. `flutter test`: 66 testin tamamı geçti.
+- Release APK: `output/HStream-2.0.0.apk`, 49.521.722 bayt, SHA-256 `312deb33b54cfd6ea94026e3bee5d93fff2cd206e04333597b5d6f2163c0a0e0`. İmza: CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9`.
+- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok; görünüm ve akıcılık cihazda görülmedi.
+
+## 16. Sistem ses jesti, büyük orta düğmeler ve sabit yükleme halkası
+
+**Kullanıcı:** "sağ ve soldaki ses arttırma ve azaltma jestleri sistemi etkilesin direkt uygulamanın kendi sesindense" · "ortadaki durdur 10 sn ileri geri butonları hala fazla küçük büyüsün baya birde yüklenme işareti aynı hizalarda ve boyutta durmuyor" · "başla"
+**Kullanıcı (ek):** "son olarak şu var dikey playerda ortadaki tuşlar ve butonlar küçülmüyor hala büyük gözüküyor ve dikey playerdada aynı hizada değil yüklenme ile butonlar ve hizasınada bak iyi gözüksün dikey playerda"
+
+**Yapılanlar:**
+- **Ses jesti sistem sesi:** Sağ kenardan dikey kaydırma artık uygulamanın kendi sesini değil, sistemin medya sesini değiştirir. Android tarafında `hstream/device` kanalına `getVolume` / `setVolume` eklendi (`AudioManager.STREAM_MUSIC`); Dart'ta `HStreamNative.getSystemVolume` / `setSystemVolume`. Oynatıcı açılınca sistem sesi okunur; sol kenar parlaklık jesti değişmeden kalır.
+- **Orta düğmeler:** Dikey oynatıcıda ilk deneme büyük geldi; son hâli: ±10 sn ve önceki/sonraki düğmeleri 42 px (simge 22), oynat/duraklat 54 px (simge 30), aralık 8 px. Yatayda yan düğmeler 56 px (simge 34), oynat/duraklat 80 px (simge 48).
+- **Dikey hizalama:** Dikey oynatıcıdaki katmanlar üç hizaya ayrıldı: üst çubuk üstte, alt çubuk altta, orta düğmeler tam merkezde. Yükleme halkası da video alanının tam merkezinde olduğu için düğmelerle aynı hizaya oturur.
+- **Yükleme işareti:** Oynatıcı boyuna göre değişen halka kaldırıldı; açılıyor/tamponluyor/yeniden bağlanıyor durumlarında her yerde sabit 40 px, 3 px kalınlıkta ve tam merkezde.
+
+**Kontroller:**
+- `flutter analyze`: temiz. `flutter test`: 66 testin tamamı geçti.
+- Release APK: `output/HStream-2.0.0.apk`, 49.522.310 bayt, SHA-256 `5cef79c8f91cbd41704cc8ed31fe6276d75dc7a2bae55bba99f2c1f25f2b143d`. İmza: CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9`.
+- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok; sistem sesi jesti ve yeni düğme boyutları cihazda denenmedi.
+
+### Dikey oynatıcı rötuşu (aynı bölüm)
+- Dikey orta düğmeler küçültüldü: yan düğmeler 42 px (simge 22), oynat/duraklat 54 px (simge 30), aralık 8 px.
+- Dikey katmanlar `Stack` ile üç hizaya ayrıldı; yükleme halkası ile orta düğmeler artık aynı merkezde.
+- `flutter analyze` temiz, 66 test geçti.
+- Release APK: `output/HStream-2.0.0.apk`, 49.522.310 bayt, SHA-256 `5cef79c8f91cbd41704cc8ed31fe6276d75dc7a2bae55bba99f2c1f25f2b143d` (imza aynı 1.x anahtarı).
+
+### Dikey oynatıcı kaydırıcı ve hizalama düzeltmesi
+**Kullanıcı:** "yapıcağın işe dikey playerda aşağı kaydırma çubuğu ortaya gelmiş ve ortadaki yükleme işaretide hala azıcık daha yukarıda kalarak asimetrik duruyor 10 sn ileri geri durdurmada aynı dikey platyerda ha bide yıldız 6.0 33:30 s1 b3 yazılarının altındaki süre çubuğunun kaldır açıklamanın yuakrısındaki"
+- **Kaydırıcı ortada kalma hatası:** Dikey oynatıcıdaki alt çubuk `Stack` içinde sabit yüksekliğe alınmadığı için `Slider` tüm video yüksekliğine yayılıyor ve izi video ortasında çiziliyordu. Alt çubuk 34 px yüksekliğe sabitlendi; süre çubuğu ve tam ekran düğmesi yeniden videonun altına oturdu.
+- **Hizalama:** Yükleme halkası ve orta düğmeler (oynat/duraklat, ±10 sn) aynı merkezde ölçüldü (widget testi ile aynı dikey konum); alt çubuktaki kaydırıcı taşması giderildi.
+- **Bilgi alanındaki süre çubuğu:** Etiketlerin (yıl, ★ puan, süre, S1B3) altında ve açıklamanın üstündeki kaldığın yer ilerleme çubuğu kaldırıldı.
+- **Kontroller:** `flutter analyze` temiz, 66 test geçti.
+- **Son release APK:** `output/HStream-2.0.0.apk`, 49.520.914 bayt, SHA-256 `aac7c5c3287eb66cf7834786b3c9f3de01263ec0e53196f5049b9ccc664d25c4`. İmza: CN=HStream, `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9`.
+- **Doğrulanamayanlar:** Bağlı cihaz yok; yeni hizalama ve kaldırılan çubuk cihazda görülmedi.
+
+## 17. Tüm uygulamada kapsamlı hata ayıklama
+
+**Kullanıcı:** "tüm uygulamada hata ayıkla kapsamlı bir şekilde"
+
+**Yapılanlar:**
+- **Kaynak güncelleme veri kaybı (`source_dao.dart`):** `updateSource` her çağrıda `epgUrl` ve `userAgent` yazıyordu; yalnızca EPG güncellenince (M3U `url-tvg`) mevcut User-Agent, yalnız ad güncellenince EPG ve User-Agent siliniyordu. Artık verilmeyen alanlar `Value.absent()` ile korunur; boş metin açıkça temizler, `clearEpgUrl` EPG'yi siler.
+- **Profil bazlı yerel oynatma (`download_dao.dart`, `media_playback_resolver.dart`, `player_service.dart`, `playback_launcher.dart`):** Tamamlanmış indirme sorgusu profil filtresi kullanmıyordu; A profilinde indirilen içerik B profilinde de yerel dosyadan açılıyordu. `PlaybackTrack.profileId` eklendi; oynatma ve indirme çözümlemesi aktif profille sınırlandı. Böylece B profilinde aynı içeriğin indirilmesi de A'nın yerel yolu yerine ağ adresini kullanır.
+- **Çift indirme işi (`download_service.dart`):** `enqueue` kuyrukta bekleyen kaydı silip yeni iş ekliyordu; eski kuyruk işi iptal edilmediği için aynı dosya iki kez indirilebiliyordu. Bekleyen (`queued`) kayıt için artık hemen dönülür.
+- **Profil adı penceresi (`profiles_screen.dart`):** `TextEditingController` pencere kapanır kapanmaz (çıkış animasyonu sürerken) dispose ediliyordu; bu "disposed controller" hatasına yol açabilir. Controller artık `_NameDialog` durumunun sahibi ve kapanışta dispose edilir. Yeniden adlandırma sonrası gösterilen mesaj "Profili yeniden adlandır" yerine "{ad} güncellendi" oldu.
+- **Profil silme temizliği (`profiles_screen.dart`):** Profil silinince indirme dosyaları, kaynak giriş bilgileri (güvenli depo) ve yerel M3U kopyaları diskte kalıyordu. Silmeden önce profilin indirmeleri, kaynakları ve giriş bilgileri temizlenir.
+- **İndirilenler ekranı (`downloads_screen.dart`):** Devam eden indirme kartı tıklanabilir görünüyor ama hiçbir şey yapmıyordu; artık tıklama hedefi değil.
+- **Yükleme göstergesi (`hstream_logo.dart`):** `HStreamLoader` her çizimde yeni `CurvedAnimation` oluşturuyordu (dinleyici sızıntısı); animasyon bir kez kurulup dispose ediliyor.
+- **Metin kutusu (`hstream_text_field.dart`):** Dış `focusNode` sonradan verilince/alınınca iç odak düğümü güncellenmiyordu; `didUpdateWidget` eklendi.
+
+**Kontroller:**
+- `flutter analyze`: temiz. `flutter test`: 66 testin tamamı geçti.
+- Release APK: `output/HStream-2.0.0.apk`, 49.532.438 bayt, SHA-256 `1e9fd697034002f4fc8b26948ed0db9a89a16a4c67c9d161c973d05c0c879514`. İmza: `apksigner` doğruladı, CN=HStream, SHA-256 `2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9` (eski 1.x anahtarı). Paket `io.github.berkehazar.hstream`, sürüm 2.0.0 (versionCode 3).
+- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok. Profil silme temizliği, profil bazlı yerel oynatma, çift indirme engeli ve ad penceresi cihazda denenmedi; bunlar kod incelemesi, analyze ve mevcut testlerle doğrulandı.
+
+## 18. Son izlenenlerden açılan bölümde sezon bölümleri
+
+**Kullanıcı:** "şu var bir diziyi izledikten sonra son izlenenlerden tekrar girince o sezondaki bölümler gözükmüyor"
+
+**Yapılanlar:**
+- **Neden:** Ana sayfadaki "İzlemeye devam et" şeridinden bir bölüm açılınca `launchSingleItem` oynatıcıya yalnızca tek bölümü kuyruk olarak veriyordu. Oynatıcıdaki "Bu sezondaki bölümler" listesi kuyruktan üretildiği için yalnızca o bölüm görünüyor, sonraki bölüm düğmesi de çalışmıyordu.
+- **Düzeltme (`playback_launcher.dart`):** Tek bölüm açıldığında bölümün `seriesRef` değeriyle dizinin tüm bölümleri veritabanından yüklenir ve kuyruğa eklenir; seçili bölümün sırası korunur. Bölümler önbellekte yoksa Xtream'den bir kez çekilir (`ensureSeriesEpisodes`). Kuyruk yalnız bu bölüm üzerinden açılırsa (bölüm bulunamazsa) eski davranış korunur.
+- Böylece son izlenenlerden veya indirilenlerden açılan bölümde de o sezonun tüm bölümleri listelenir ve sonraki/önceki bölüm çalışır.
+
+**Kontroller:**
+- `flutter analyze`: temiz. `flutter test`: 66 testin tamamı geçti.
+- Release APK: `output/HStream-2.0.0.apk`, 49.538.558 bayt, SHA-256 `80d2f880a255ab5468f2ed7f872ea26f746d3f08f6d87316172bf1c309ae83f8`. İmza değişmedi (eski 1.x anahtarı, CN=HStream).
+- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok; akış cihazda denenmedi.
 
 ## 19. GitHub yayınına hazırlık: imza, sürüm betikleri, ekran görüntüleri, indirme sayfası ve README
 
@@ -415,3 +415,13 @@ Paket: `io.github.berkehazar.hstream` · Sürüm: 2.0.0 (versionCode 3) · Kotli
 - **`tool/publish-release.ps1`:** `GITHUB_TOKEN` ile yayın oluşturur; `HStream.apk`, `HStream.apk.sha256` ve `HStream-<sürüm>.apk` yükler. Eski 1.x istemcilerinin `/releases/latest` üzerinden `v2.0.0` görmesi için `HStream.apk` eki şarttır.
 - **`.github/workflows/android-release.yml`:** `v*` etiketinde Flutter 3.50.3 ile analyze, test, imzalı APK derlemesi ve GitHub Release (secret'lar tanımlıysa). GitHub üzerinde henüz denenmedi.
 - **Doğrulanamayanlar:** GitHub Pages yayını ve Actions iş akışı canlıda denenmedi; push/yayın kullanıcı onayı bekliyor.
+
+## 20. Dizi ve filmde ses kayması
+
+**Kullanıcı:** "ses kayması oluyor dizi filmde"
+
+**Yapılanlar:**
+- **Neden:** media_kit Android'de ses çıkışını `ao=opensles` ile sabitliyor; OpenSL ES bazı cihazlarda sesi görüntünün önüne alıyor (dudak senkronu kayıyor). Ayrıca varsayılan "Düşük gecikme" profilinde `framedrop=no` idi; yavaş cihazlarda geç kalan video kareleri düşürülmeyince görüntü sesten geri kalıyor ve kayma büyüyordu.
+- **Düzeltme (`lib/features/player/data/media_kit_engine.dart`):** Ses çıkışı `ao=audiotrack,opensles,` yapıldı (önce AudioTrack, olmazsa OpenSL ES, sonra otomatik seçim). `video-sync=audio` açıkça ayarlandı. `framedrop` tüm tampon profillerinde `vo` oldu (geç kalan kare düşürülür).
+- **Kontroller:** `flutter analyze` temiz; `player_flow`, `track_preferences`, `preferences` testleri geçti (10 test). Release APK yeniden derlendi ve eski 1.x anahtarıyla imzalandı: `output/HStream-2.0.0.apk`, 49.550.214 bayt, SHA-256 `b114fa6414268332a944e56866876a75439b3e99e708ee2c08610ca2c387540d`. GitHub `v2.0.0` yayınındaki `HStream.apk` ve `HStream.apk.sha256` bu dosyayla değiştirildi; indirilen APK'nın özeti aynı.
+- **Doğrulanamayanlar:** Bağlı Android cihaz yok; ses-görüntü senkronu gerçek film/dizi oynatılarak denenmedi.
