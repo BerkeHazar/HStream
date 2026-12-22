@@ -1,0 +1,641 @@
+{
+  "@@locale": "en",
+  "appTitle": "HStream",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "close": "Close",
+  "back": "Back",
+  "next": "Next",
+  "done": "Done",
+  "ok": "OK",
+  "add": "Add",
+  "edit": "Edit",
+  "remove": "Remove",
+  "search": "Search",
+  "all": "All",
+  "favorites": "Favorites",
+  "recent": "Recent",
+  "settings": "Settings",
+  "on": "On",
+  "off": "Off",
+  "loading": "Loading…",
+  "more": "More",
+  "errorGeneric": "Something went wrong.",
+  "errorNetwork": "Could not connect. Check your connection and try again.",
+  "notNow": "Not now",
+  "liveBadge": "LIVE",
+  "welcomeTitle": "Welcome to HStream",
+  "welcomeSubtitle": "Let's set up your first source",
+  "chooseSourceType": "Choose connection type",
+  "sourceXtreamDesc": "Username + password",
+  "sourceM3uUrlDesc": "Add with a link",
+  "sourceM3uFileDesc": "Playlist file on your device",
+  "sourceNameTitle": "Give your source a name",
+  "sourceNameLabel": "Name (e.g. Living Room TV)",
+  "sourceNameRequired": "Enter a name",
+  "serverTitle": "What is your server address?",
+  "serverLabel": "Server address (http://...:port)",
+  "serverHint": "http://server:port",
+  "serverInvalid": "Enter a valid server address (http:// or https://)",
+  "usernameTitle": "What is your username?",
+  "usernameLabel": "Username",
+  "usernameRequired": "Enter your username",
+  "passwordTitle": "What is your password?",
+  "passwordLabel": "Password",
+  "passwordRequired": "Enter your password",
+  "m3uLinkTitle": "What is your M3U link?",
+  "m3uLinkLabel": "M3U link (http://.../playlist.m3u)",
+  "m3uLinkInvalid": "Enter a valid M3U link (http:// or https://)",
+  "m3uFileTitle": "Choose your playlist file",
+  "chooseFile": "Choose file",
+  "changeFile": "Change file",
+  "fileRequired": "Choose an M3U file",
+  "filePickError": "The file could not be picked",
+  "connectingTitle": "Setting up your source",
+  "syncStageConnecting": "Connecting to server…",
+  "syncStageFetching": "Downloading content…",
+  "syncStageParsing": "Parsing playlist…",
+  "syncStageSaving": "Saving channels and movies…",
+  "syncStageEpg": "Updating TV guide…",
+  "syncStageDone": "Done",
+  "syncFailedTitle": "Could not connect",
+  "errorAuth": "Incorrect username or password.",
+  "errorServer": "Could not reach the server. Check the address.",
+  "errorParse": "The server response could not be read.",
+  "errorEmpty": "No content was found in this source.",
+  "errorStorage": "The file could not be read or saved.",
+  "syncSummary": "Added {live} live channels, {movie} movies, {series} series",
+  "@syncSummary": {
+    "placeholders": {
+      "live": {
+        "type": "int"
+      },
+      "movie": {
+        "type": "int"
+      },
+      "series": {
+        "type": "int"
+      }
+    }
+  },
+  "epgSkippedNote": "The TV guide could not be loaded; you can refresh it later in Settings.",
+  "finish": "Finish",
+  "sourceAddedTitle": "Source added",
+  "navHome": "Home",
+  "navLive": "Live",
+  "navMovies": "Movies",
+  "navSeries": "Series",
+  "navGuide": "Guide",
+  "navSearch": "Search",
+  "navSettings": "Settings",
+  "continueWatching": "Continue watching",
+  "recentChannels": "Recent channels",
+  "favoriteChannels": "Favorite channels",
+  "quickAccess": "Quick access",
+  "openGuide": "TV guide",
+  "openSearch": "Search all content",
+  "homeMoviesEmpty": "Movies will appear here",
+  "homeSeriesEmpty": "Series will appear here",
+  "noSourcesTitle": "No sources yet",
+  "noSourcesMessage": "Add an M3U playlist or Xtream account to start watching.",
+  "addSource": "Add source",
+  "summaryLive": "Live channels",
+  "summaryMovies": "Movies",
+  "summarySeries": "Series",
+  "browseAll": "Browse",
+  "seeAll": "See all",
+  "getStarted": "Get started",
+  "chooseSourceHint": "How do you want to add your source?",
+  "allCategories": "All",
+  "categoryTitle": "Category",
+  "searchIn": "Search in {section}",
+  "@searchIn": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "searchHint": "Channel, movie or series…",
+  "searchEmptyTitle": "No results",
+  "searchEmptyMessage": "Try a different name or spelling.",
+  "searchPromptTitle": "Search HStream",
+  "searchPromptMessage": "Find live channels, movies, and series by name.",
+  "noChannelsTitle": "No channels",
+  "noChannelsMessage": "This category is empty.",
+  "noMoviesTitle": "No movies",
+  "noMoviesMessage": "No movies found in this view.",
+  "noSeriesTitle": "No series",
+  "noSeriesMessage": "No series found in this view.",
+  "noFavoritesTitle": "No favorites yet",
+  "noFavoritesMessage": "Tap the heart on a channel, movie, or series to save it here.",
+  "noRecentsTitle": "Nothing watched yet",
+  "noRecentsMessage": "Channels you watch will appear here.",
+  "noDescription": "No description available.",
+  "now": "Now",
+  "nextProgram": "Next",
+  "addFavorite": "Add to favorites",
+  "removeFavorite": "Remove from favorites",
+  "play": "Play",
+  "resume": "Resume",
+  "resumeFrom": "Resume from {time}",
+  "@resumeFrom": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "episodes": "Episodes",
+  "season": "Season {number}",
+  "@season": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "episode": "Episode {number}",
+  "@episode": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonEpisode": "S{season} E{episode}",
+  "@seasonEpisode": {
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "episode": {
+        "type": "int"
+      }
+    }
+  },
+  "episodesLoading": "Loading episodes…",
+  "episodesError": "Episodes could not be loaded.",
+  "loadingMore": "Loading more…",
+  "watchProgress": "{percent}% watched",
+  "@watchProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "watched": "Watched",
+  "typeLive": "Live",
+  "typeMovie": "Movie",
+  "typeSeries": "Series",
+  "typeEpisode": "Episode",
+  "filterAll": "All",
+  "filterLive": "Live",
+  "filterMovies": "Movies",
+  "filterSeries": "Series",
+  "guideTitle": "TV guide",
+  "guideEmptyTitle": "No guide data",
+  "guideEmptyMessage": "Refresh the guide from Settings or add an EPG link to a source.",
+  "guideNoChannels": "No channels with guide data",
+  "guideNoChannelsMessage": "Channels appear here when their EPG ID matches the guide.",
+  "refreshGuide": "Refresh guide",
+  "guideRefreshing": "Refreshing guide…",
+  "guideRefreshed": "Guide updated: {count} programs",
+  "@guideRefreshed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guideRefreshFailed": "The guide could not be refreshed.",
+  "noEpgSources": "No source has a guide link. You can add one in source settings.",
+  "programDetails": "Program details",
+  "watchChannel": "Watch channel",
+  "noChannelsForGuide": "Add a live source to see the guide.",
+  "playerLoading": "Opening stream…",
+  "playerBuffering": "Buffering…",
+  "playerReconnecting": "Connection lost. Reconnecting ({attempt}/{max})…",
+  "@playerReconnecting": {
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "playerErrorTitle": "Stream could not be opened",
+  "playerErrorMessage": "The source may be offline or blocked. Try again or pick another channel.",
+  "playerRetry": "Try again",
+  "playPause": "Play or pause",
+  "seekBack": "Back 10 seconds",
+  "seekForward": "Forward 10 seconds",
+  "prevChannel": "Previous",
+  "nextChannel": "Next",
+  "audioTrack": "Audio",
+  "subtitleTrack": "Subtitles",
+  "videoSpeed": "Speed",
+  "aspectRatio": "Aspect ratio",
+  "aspectContain": "Fit screen",
+  "aspectCover": "Fill screen",
+  "aspect16x9": "16:9",
+  "aspect4x3": "4:3",
+  "subtitlesOff": "Off",
+  "audioAuto": "Auto",
+  "stats": "Stream info",
+  "statsResolution": "Resolution",
+  "statsVideoCodec": "Video codec",
+  "statsAudioCodec": "Audio codec",
+  "statsBitrate": "Bitrate",
+  "statsFps": "Frame rate",
+  "statsBuffer": "Buffer",
+  "statsDroppedFrames": "Dropped frames",
+  "statsDecoder": "Decoder",
+  "statsHwdec": "Hardware",
+  "statsSwdec": "Software",
+  "statsChannel": "Channel",
+  "sleepTimer": "Sleep timer",
+  "sleepTimerOff": "Off",
+  "sleepTimerMinutes": "{minutes} minutes",
+  "@sleepTimerMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepTimerSet": "Sleep timer set for {minutes} min",
+  "@sleepTimerSet": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "sleepTimerEnded": "Sleep timer ended. Playback paused.",
+  "sleepTimerMinutesLeft": "Sleep timer: {minutes} min",
+  "@sleepTimerMinutesLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "pip": "Picture in picture",
+  "pipUnsupported": "Picture-in-picture is not supported on this device.",
+  "upNext": "Playing next: {title}",
+  "@upNext": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noStreamUrl": "No stream URL was found for this item.",
+  "channelNumberShort": "No. {number}",
+  "@channelNumberShort": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTitle": "Settings",
+  "appearance": "Appearance",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeDark": "Midnight",
+  "themeLight": "Daylight",
+  "language": "Language",
+  "languageSystem": "System",
+  "languageDevice": "Device language",
+  "languageTurkish": "Türkçe",
+  "languageEnglish": "English",
+  "playback": "Playback",
+  "hardwareDecoding": "Hardware decoding",
+  "hardwareDecodingDesc": "Uses the device decoder when available. Turn off if video is distorted.",
+  "hwAuto": "Auto (recommended)",
+  "hwSoftware": "Software only",
+  "bufferMode": "Buffer",
+  "bufferLowLatency": "Low latency",
+  "bufferLowLatencyDesc": "Faster channel changes; needs a stable connection.",
+  "bufferBalanced": "Balanced",
+  "bufferBalancedDesc": "Balanced memory use and smoother playback.",
+  "autoPlayNext": "Auto-play next episode",
+  "autoPlayNextDesc": "When an episode ends, continue with the next one in the series.",
+  "defaultSpeed": "Default speed",
+  "defaultAspect": "Default aspect ratio",
+  "profilesSection": "Profiles",
+  "profilesDesc": "Each profile has its own sources, favorites, history, and parental locks.",
+  "manageProfiles": "Manage profiles",
+  "sourcesSection": "Sources",
+  "sourcesDesc": "M3U playlists and Xtream accounts in this profile.",
+  "manageSources": "Manage sources",
+  "guideSection": "TV guide",
+  "guideSectionDesc": "Refresh program data for your sources.",
+  "refreshAllGuides": "Refresh all guides",
+  "parentalSection": "Parental controls",
+  "parentalDesc": "Hide categories behind a 4-digit PIN.",
+  "manageParental": "Set up parental controls",
+  "storageSection": "Storage",
+  "clearHistory": "Clear watch history",
+  "clearHistoryDesc": "Removes continue-watching and recent channels for this profile.",
+  "clearHistoryDone": "Watch history cleared.",
+  "clearHistoryConfirm": "Clear watch history?",
+  "clearHistoryConfirmMessage": "Progress for movies and episodes in this profile will be lost.",
+  "aboutSection": "About",
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "checkUpdates": "Check for updates",
+  "updateTitle": "Software update",
+  "updateChecking": "Checking for updates…",
+  "updateUpToDate": "You're using the latest version.",
+  "updateAvailable": "Version {version} is available",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNotes": "What's new",
+  "updateDownload": "Download update",
+  "updateDownloading": "Downloading… {percent}%",
+  "@updateDownloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updateReady": "Update downloaded. Continue to install.",
+  "updateInstall": "Install update",
+  "updateInstalling": "Opening installer…",
+  "updateFailed": "The update check failed.",
+  "updateDownloadFailed": "The download failed. Try again.",
+  "updateVerifyFailed": "The downloaded file could not be verified.",
+  "updatePermissionNeeded": "Allow HStream to install updates, then tap Install again.",
+  "updateInstallStarted": "Follow the system prompt to install.",
+  "updateNoAsset": "This release has no APK to install.",
+  "updateInstallBlocked": "The installer could not be started.",
+  "updateNetworkError": "Could not reach the update server.",
+  "licenses": "Open-source licenses",
+  "releaseNotesTitle": "What changed in HStream 2",
+  "releaseNotesBody": "HStream 2 is a complete rebuild. Old settings and playlists are not carried over; add your sources again and remove the old playlist files from your device.",
+  "server": "Server",
+  "lastSync": "Last updated: {when}",
+  "@lastSync": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "neverSynced": "Never updated",
+  "refresh": "Refresh",
+  "refreshSource": "Refresh content and guide",
+  "editSource": "Edit source",
+  "deleteSource": "Delete source",
+  "deleteSourceConfirm": "Delete \"{name}\"?",
+  "@deleteSourceConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteSourceConfirmMessage": "Its channels, movies, series, favorites, and history will be removed from this profile.",
+  "sourceRefreshed": "{name} updated",
+  "@sourceRefreshed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sourceRefreshFailed": "{name} could not be updated",
+  "@sourceRefreshFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addSourceSource": "Add source",
+  "epgUrlLabel": "TV guide link (optional)",
+  "epgUrlInvalid": "Enter a valid http(s) link or leave it empty.",
+  "userAgentLabel": "User-Agent (optional)",
+  "credentialsNote": "Credentials are stored only in the device's secure storage.",
+  "changeCredentials": "Change username or password",
+  "credentialsUpdated": "Sign-in details updated.",
+  "kindXtream": "Xtream Codes",
+  "kindM3uUrl": "M3U Playlist (Link)",
+  "kindM3uFile": "Local M3U File",
+  "noSourcesMessageShort": "Add a source to start watching.",
+  "resyncAll": "Refresh all sources",
+  "resyncAllDone": "All sources refreshed.",
+  "syncRunning": "Refreshing…",
+  "profilesTitle": "Profiles",
+  "addProfile": "Add profile",
+  "profileNameLabel": "Profile name",
+  "profileNameRequired": "Enter a profile name.",
+  "renameProfile": "Rename profile",
+  "deleteProfile": "Delete profile",
+  "deleteProfileConfirm": "Delete \"{name}\"?",
+  "@deleteProfileConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileConfirmMessage": "Sources, favorites, history, and parental locks of this profile will be removed.",
+  "lastProfileHint": "You can't delete the only profile.",
+  "profileSwitched": "Switched to {name}",
+  "@profileSwitched": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "parentalTitle": "Parental controls",
+  "parentalCreatePin": "Create a 4-digit PIN",
+  "parentalEnterPin": "Enter your PIN",
+  "parentalConfirmPin": "Repeat the PIN",
+  "parentalPinMismatch": "PINs don't match.",
+  "parentalPinInvalid": "Enter exactly 4 digits.",
+  "parentalPinWrong": "Incorrect PIN.",
+  "parentalPinTooMany": "Too many attempts. Wait a moment.",
+  "parentalPinSet": "PIN saved.",
+  "parentalPinChanged": "PIN changed.",
+  "parentalPinRemoved": "PIN removed. Locks are cleared.",
+  "parentalChangePin": "Change PIN",
+  "parentalRemovePin": "Remove PIN",
+  "parentalLockCategories": "Locked categories",
+  "parentalLockCategoriesDesc": "Locked categories and their content are hidden in Live, Movies, Series, and Search.",
+  "parentalNoCategories": "No categories to lock yet. Add a source first.",
+  "parentalIntro": "Set a 4-digit PIN, then choose the categories to hide. The PIN is stored as a salted hash on this device.",
+  "parentalUnlockedNote": "Categories are unlocked for this session.",
+  "parentalCategoryKindLive": "Live",
+  "parentalCategoryKindMovies": "Movies",
+  "parentalCategoryKindSeries": "Series",
+  "removePinConfirm": "Remove parental PIN?",
+  "removePinConfirmMessage": "All category locks for this profile will be removed.",
+  "pinContinue": "Continue",
+  "sleepTimerChip": "{minutes} min",
+  "@sleepTimerChip": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "active": "Active",
+  "noEpisodes": "No episodes found for this series.",
+  "nowPlaying": "Now on {channel}",
+  "@nowPlaying": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "channelsCount": "{count} channels",
+  "@channelsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "moviesCount": "{count} movies",
+  "@moviesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesCount": "{count} series",
+  "@seriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backToTop": "Back to top",
+  "allFavorites": "Favorites",
+  "unlockCategory": "Locked category. Enter PIN to view.",
+  "switchProfile": "Switch profile",
+  "releaseNotes": "Release notes",
+  "updateLater": "Later",
+  "connect": "Connect",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "syncStageReadingFile": "Reading file…",
+  "descriptionTitle": "Description",
+  "episodesInSeason": "Episodes in this season",
+  "hapticFeedback": "Haptic feedback",
+  "hapticFeedbackDesc": "Vibrates lightly when you tap buttons.",
+  "download": "Download",
+  "downloads": "Downloads",
+  "downloading": "Downloading… {percent}%",
+  "@downloading": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloaded": "Downloaded",
+  "downloadQueued": "Queued",
+  "downloadFailed": "Download failed",
+  "deleteDownload": "Delete download",
+  "downloadDeleted": "Download deleted.",
+  "downloadStarted": "Download started.",
+  "leftOffAt": "Left off at {time}",
+  "@leftOffAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fullscreen": "Full screen",
+  "exitFullscreen": "Exit full screen",
+  "lockControls": "Lock controls",
+  "unlockControls": "Unlock controls",
+  "themeDarkRed": "Burgundy",
+  "themeDarkNavy": "Ocean",
+  "themeDarkEmerald": "Emerald",
+  "quickAccessDesc": "Choose the shortcuts shown on the home screen.",
+  "activeDownloads": "Active downloads",
+  "completedDownloads": "Completed",
+  "downloadEmptyTitle": "No downloads yet",
+  "downloadEmptyMessage": "Movies and episodes you download appear here.",
+  "otherDownloads": "Other downloads",
+  "removeRecent": "Remove from list",
+  "removeRecentTitle": "Remove from list?",
+  "removeRecentMessage": "This item will be removed from your watch history.",
+  "removedFromRecents": "Removed from list.",
+  "qualityLabel": "Quality",
+  "playerSettings": "Player settings",
+  "nextEpisode": "Next episode",
+  "previousEpisode": "Previous episode",
+  "audioAndSubtitles": "Audio & subtitles",
+  "pause": "Pause",
+  "downloadInProgress": "Downloading…",
+  "themeSystemDesc": "Follows your device theme.",
+  "themeLightDesc": "Bright, minimal interface.",
+  "themeDarkDesc": "Dark violet night look.",
+  "themeDarkRedDesc": "Deep red tones.",
+  "themeDarkNavyDesc": "Deep navy tones.",
+  "themeDarkEmeraldDesc": "Deep emerald tones.",
+  "readMore": "Read more",
+  "showLess": "Show less",
+  "bufferHighStability": "Large buffer",
+  "bufferHighStabilityDesc": "Reduces stutter on slow or unstable connections; uses more memory.",
+  "activeProfile": "Active profile",
+  "moreOptions": "Options",
+  "bufferSettings": "Buffer setting",
+  "quickAccessSelected": "{count} of {total} selected",
+  "@quickAccessSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "audioAutoDesc": "App language: {language}",
+  "@audioAutoDesc": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "playerTracksHint": "Your choice is remembered for this series.",
+  "@playerTracksHint": {},
+  "animations": "Animations",
+  "animationsDesc": "Smooth transitions and motion effects. Turn off for maximum speed.",
+  "gridView": "Grid view",
+  "listView": "List view",
+  "volume": "Volume",
+  "brightness": "Brightness"
+}

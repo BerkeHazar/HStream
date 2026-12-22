@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HStream — Android IPTV Oynatıcı</title>
+<meta name="description" content="HStream: Android telefon, tablet ve Android TV için sade, hızlı IPTV oynatıcı. M3U ve Xtream Codes, XMLTV rehber, indirme, çoklu profil.">
+<meta property="og:title" content="HStream — Android IPTV Oynatıcı">
+<meta property="og:description" content="M3U ve Xtream Codes, XMLTV rehber, indirme, çoklu profil. Ücretsiz ve açık kaynak.">
+<meta property="og:image" content="screenshots/home.webp">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="stylesheet" href="style.css">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#">
+    <img src="assets/icon.png" alt="" width="34" height="34">
+    <span>HStream</span>
+  </a>
+  <nav>
+    <a href="#ozellikler">Özellikler</a>
+    <a href="#ekranlar">Ekranlar</a>
+    <a href="#kurulum">Kurulum</a>
+    <a class="nav-cta" href="https://github.com/BerkeHazar/HStream" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text reveal">
+      <span class="badge"><span class="dot"></span> Android telefon · tablet · Android TV</span>
+      <h1>TV'n, filmler ve diziler<br><em>tek yerde.</em></h1>
+      <p class="lead">HStream; M3U ve Xtream Codes kaynaklarını açan, XMLTV rehberini gösteren, film ve bölüm indirebilen sade ve hızlı bir IPTV oynatıcıdır.</p>
+
+      <div class="actions">
+        <a class="btn primary" id="download" href="https://github.com/BerkeHazar/HStream/releases/latest/download/HStream.apk">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span><strong>APK indir</strong><small id="dl-meta">Son sürüm · GitHub Releases</small></span>
+        </a>
+        <a class="btn ghost" href="https://github.com/BerkeHazar/HStream" target="_blank" rel="noopener">Kaynak kodu</a>
+      </div>
+
+      <ul class="facts">
+        <li><b id="fact-version">2.0.0</b><span>Sürüm</span></li>
+        <li><b id="fact-size">~47 MB</b><span>Boyut</span></li>
+        <li><b>AGPL-3.0</b><span>Lisans</span></li>
+        <li><b>Android 7+</b><span>Gereksinim</span></li>
+      </ul>
+    </div>
+
+    <div class="hero-visual reveal">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="phone-wrap" id="phone-wrap">
+        <div class="phone" id="phone">
+          <div class="phone-screen" id="screen">
+            <img class="shot is-active" src="screenshots/home.webp" alt="HStream ana sayfa" width="1080" height="2340">
+            <img class="shot" src="screenshots/live.webp" alt="Canlı kanallar" width="1080" height="2340" loading="lazy">
+            <img class="shot" src="screenshots/movies.webp" alt="Filmler" width="1080" height="2340" loading="lazy">
+            <img class="shot" src="screenshots/series.webp" alt="Diziler" width="1080" height="2340" loading="lazy">
+            <img class="shot" src="screenshots/series_detail.webp" alt="Dizi ayrıntısı" width="1080" height="2340" loading="lazy">
+            <img class="shot" src="screenshots/settings.webp" alt="Ayarlar" width="1080" height="2340" loading="lazy">
+          </div>
+          <div class="phone-glare" aria-hidden="true"></div>
+        </div>
+        <div class="phone-shadow" aria-hidden="true"></div>
+      </div>
+
+      <div class="float-card fc-1" aria-hidden="true">
+        <span class="fc-ico">▶</span>
+        <div><b>Hızlı kanal geçişi</b><small>Sonraki kanal önceden bağlanır</small></div>
+      </div>
+      <div class="float-card fc-2" aria-hidden="true">
+        <span class="fc-ico">⤓</span>
+        <div><b>Çevrimdışı indirme</b><small>Film ve bölümler telefonda</small></div>
+      </div>
+      <div class="float-card fc-3" aria-hidden="true">
+        <span class="fc-ico">◷</span>
+        <div><b>XMLTV rehber</b><small>Yatay zaman çizelgesi</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ozellikler" class="section">
+    <div class="section-head reveal">
+      <span class="kicker">Özellikler</span>
+      <h2>Günlük kullanım için düşünüldü</h2>
+      <p>Hızlı açılır, sade görünür ve kumandayla da rahat kullanılır.</p>
+    </div>
+    <div class="grid">
+      <article class="card reveal">
+        <span class="ico">📡</span>
+        <h3>M3U ve Xtream Codes</h3>
+        <p>Bağlantı ya da yerel dosya ile M3U/M3U8; Xtream Codes ile canlı, film ve diziler. Kategoriler, favoriler ve arama.</p>
+      </article>
+      <article class="card reveal">
+        <span class="ico">▶</span>
+        <h3>Akıcı oynatıcı</h3>
+        <p>media_kit (libmpv/FFmpeg), donanım çözme, HLS, MPEG-TS, DASH, RTMP, RTSP, MP4/MKV. Önceki kare ekranda kalır.</p>
+      </article>
+      <article class="card reveal">
+        <span class="ico">◷</span>
+        <h3>XMLTV rehber</h3>
+        <p>Yatay zaman çizelgeli rehber. .xml ve .xml.gz desteklenir.</p>
+      </article>
+      <article class="card reveal">
+        <span class="ico">⤓</span>
+        <h3>İndirmeler</h3>
+        <p>Film ve bölümleri indir. Aynı anda iki dosya, yüzdelik ilerleme, iptal, yeniden dene ve çevrimdışı oynatma.</p>
+      </article>
+      <article class="card reveal">
+        <span class="ico">👤</span>
+        <h3>Çoklu profil</h3>
+        <p>Ayrı profiller, kaldığın yerden devam, son izlenenler ve ebeveyn kontrolü (PIN).</p>
+      </article>
+      <article class="card reveal">
+        <span class="ico">🎛</span>
+        <h3>Kumanda ve TV</h3>
+        <p>Android TV manifesti, yön tuşlarıyla gezinme, PiP, uyku zamanlayıcısı ve kanal numarasıyla geçiş.</p>
+      </article>
+      <article class="card reveal">
+        <span class="ico">🎨</span>
+        <h3>Temalar ve dil</h3>
+        <p>Sistem, gece, gündüz, bordo, okyanus ve zümrüt temalar. Türkçe ve İngilizce; dil cihazdan seçilir.</p>
+      </article>
+      <article class="card reveal">
+        <span class="ico">↻</span>
+        <h3>Uygulama içi güncelleme</h3>
+        <p>Yeni sürüm GitHub Releases'ten indirilir, SHA-256 ve imza doğrulanır, sonra kurulur.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="ekranlar" class="section">
+    <div class="section-head reveal">
+      <span class="kicker">Ekranlar</span>
+      <h2>Uygulamadan görüntüler</h2>
+      <p>Bir görsele dokun, büyük hâlini aç.</p>
+    </div>
+    <div class="gallery">
+      <figure class="reveal"><img src="screenshots/home.webp" alt="Ana Sayfa" loading="lazy"><figcaption>Ana Sayfa</figcaption></figure>
+      <figure class="reveal"><img src="screenshots/live.webp" alt="Canlı" loading="lazy"><figcaption>Canlı</figcaption></figure>
+      <figure class="reveal"><img src="screenshots/movies.webp" alt="Filmler" loading="lazy"><figcaption>Filmler</figcaption></figure>
+      <figure class="reveal"><img src="screenshots/series.webp" alt="Diziler" loading="lazy"><figcaption>Diziler</figcaption></figure>
+      <figure class="reveal"><img src="screenshots/series_detail.webp" alt="Dizi ayrıntısı" loading="lazy"><figcaption>Dizi ayrıntısı</figcaption></figure>
+      <figure class="reveal"><img src="screenshots/settings.webp" alt="Ayarlar" loading="lazy"><figcaption>Ayarlar</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="kurulum" class="section">
+    <div class="section-head reveal">
+      <span class="kicker">Kurulum</span>
+      <h2>Üç adımda hazır</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><span>1</span><h3>APK'yı indir</h3><p>Yukarıdaki <b>APK indir</b> düğmesine bas. Dosya GitHub Releases'ten gelir.</p></div>
+      <div class="step reveal"><span>2</span><h3>Bilinmeyen kaynağa izin ver</h3><p>Telefon sorarsa tarayıcı için "Bilinmeyen uygulamaları yükle" iznini aç.</p></div>
+      <div class="step reveal"><span>3</span><h3>Kaynağını ekle</h3><p>Uygulamayı aç. M3U bağlantısı, yerel dosya ya da Xtream Codes bilgilerini gir.</p></div>
+    </div>
+    <div class="callout reveal">
+      <div>
+        <h3>Eski sürümden güncelleme</h3>
+        <p>1.x kuruluysa yeni APK aynı imzayla gelir ve üzerine kurulur. Eski kaynaklar taşınmaz; ilk açılışta kaynağı yeniden eklersin.</p>
+      </div>
+      <a class="btn ghost" href="https://github.com/BerkeHazar/HStream/releases" target="_blank" rel="noopener">Tüm sürümler</a>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="foot-brand">
+    <img src="assets/icon.png" alt="" width="28" height="28">
+    <span>HStream</span>
+  </div>
+  <p>Açık kaynak, AGPL-3.0. <a href="https://github.com/BerkeHazar/HStream" target="_blank" rel="noopener">github.com/BerkeHazar/HStream</a></p>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" id="lb-close" aria-label="Kapat">×</button>
+  <img id="lb-img" src="" alt="">
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

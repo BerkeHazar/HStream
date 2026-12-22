@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="HStream">
+  <rect x="14" y="10" width="22" height="80" rx="10" fill="#EDEAF0"/>
+  <rect x="64" y="10" width="22" height="80" rx="10" fill="#EDEAF0"/>
+  <path d="M33 33L63 50L33 67Z" fill="#EDEAF0" stroke="#EDEAF0" stroke-width="8" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,35 @@
+# Portable araç zinciri ve yerel dosyalar
+.toolchain/
+.secrets/
+key.properties
+*.jks
+*.keystore
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+coverage/
+*.iml
+.idea/
+
+# Android
+android/.gradle/
+android/local.properties
+android/app/debug/
+android/app/profile/
+android/app/release/
+android/key.properties
+*.apk
+*.aab
+!test/fixtures/*.apk
+
+# Yerel araçlar, oturum kayıtları ve dağıtım çıktıları
+.freebuff/
+.cloud-attachments/
+session-*.md
+output/
+ss/
+logo/

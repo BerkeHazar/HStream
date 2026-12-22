@@ -1,0 +1,408 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../core/motion/hstream_motion.dart';
+import '../core/theme/hstream_colors.dart';
+import '../core/theme/hstream_theme.dart';
+import '../core/widgets/hstream_focus_card.dart';
+import '../core/widgets/hstream_logo.dart';
+import '../l10n/gen/app_localizations.dart';
+import 'providers.dart';
+import 'router.dart';
+
+/// Uyarlanabilir uygulama kabuğu.
+///
+/// - Telefon: alt gezinme çubuğu (Ana Sayfa, Canlı, Filmler, Diziler,
+///   Ayarlar).
+/// - Tablet: solda dar simge menüsü (tüm bölümler).
+/// - Geniş ekran / Android TV: solda tüm bölümleri gösteren geniş yan menü.
+///
+/// Her iki düzen de D-pad ile odaklanabilir kartlar kullanır. TV'de ilk odak
+/// seçili menü öğesine verilir.
+class AppShell extends ConsumerWidget {
+  const AppShell({super.key, required this.navigationShell});
+
+  final StatefulNavigationShell navigationShell;
+
+  static const List<int> _phoneTabs = [
+    HStreamTabs.home,
+    HStreamTabs.live,
+    HStreamTabs.movies,
+    HStreamTabs.series,
+    HStreamTabs.settings,
+  ];
+
+  void _go(int branch) {
+    navigationShell.goBranch(
+      branch,
+      initialLocation: branch == navigationShell.currentIndex,
+    );
+  }
+
+  List<_Destination> _destinations(AppLocalizations l) => [
+    _Destination(HStreamTabs.home, Icons.home_outlined, Icons.home, l.navHome),
+    _Destination(
+      HStreamTabs.live,
+      Icons.live_tv_outlined,
+      Icons.live_tv,
+      l.navLive,
+    ),
+    _Destination(
+      HStreamTabs.movies,
+      Icons.movie_outlined,
+      Icons.movie,
+      l.navMovies,
+    ),
+    _Destination(
+      HStreamTabs.series,
+      Icons.video_library_outlined,
+      Icons.video_library,
+      l.navSeries,
+    ),
+    _Destination(
+      HStreamTabs.guide,
+      Icons.calendar_view_week_outlined,
+      Icons.calendar_view_week,
+      l.navGuide,
+    ),
+    _Destination(
+      HStreamTabs.search,
+      Icons.search_outlined,
+      Icons.search,
+      l.navSearch,
+    ),
+    _Destination(
+      HStreamTabs.settings,
+      Icons.settings_outlined,
+      Icons.settings,
+      l.navSettings,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final c = context.hstreamColors;
+    final size = MediaQuery.sizeOf(context);
+    final isTv = ref.watch(isTvDeviceProvider);
+    final useRail =
+        isTv ||
+        size.shortestSide >= HStreamTokens.tabletBreakpoint ||
+        size.width >= HStreamTokens.wideBreakpoint;
+    final expandedRail = isTv || size.width >= HStreamTokens.tvBreakpoint;
+    final destinations = _destinations(l);
+    final current = navigationShell.currentIndex;
+
+    final content = navigationShell;
+    // Geri tuşu: ana sekmede değilken önce Ana Sayfa'ya döner; yalnızca Ana
+    // Sayfa'dayken uygulamadan çıkar.
+    Widget withBackHandling(Widget child) {
+      return BackButtonListener(
+        onBackButtonPressed: () async {
+          if (current == HStreamTabs.home) return false;
+          _go(HStreamTabs.home);
+          return true;
+        },
+        child: child,
+      );
+    }
+
+    if (useRail) {
+      return withBackHandling(
+        Scaffold(
+          backgroundColor: c.background,
+          body: Row(
+            children: [
+              _SideRail(
+                destinations: destinations,
+                currentIndex: current,
+                onSelect: _go,
+                compact: !expandedRail,
+                autofocusCurrent: isTv,
+              ),
+              Expanded(
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeLeft: true,
+                  child: content,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    return withBackHandling(
+      Scaffold(
+        backgroundColor: c.background,
+        body: content,
+        bottomNavigationBar: _BottomBar(
+          destinations: [
+            for (final tab in _phoneTabs)
+              destinations.firstWhere((d) => d.branch == tab),
+          ],
+          currentIndex: current,
+          onSelect: _go,
+        ),
+      ),
+    );
+  }
+}
+
+class _Destination {
+  const _Destination(this.branch, this.icon, this.selectedIcon, this.label);
+
+  final int branch;
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+}
+
+/// Telefon alt gezinme çubuğu: düz yüzey, seçili öğe vurgu renkli.
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({
+    required this.destinations,
+    required this.currentIndex,
+    required this.onSelect,
+  });
+
+  final List<_Destination> destinations;
+  final int currentIndex;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.hstreamColors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(top: BorderSide(color: c.border, width: 1)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+          child: Row(
+            children: [
+              for (final d in destinations)
+                Expanded(
+                  child: _BottomItem(
+                    destination: d,
+                    selected: d.branch == currentIndex,
+                    onTap: () => onSelect(d.branch),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomItem extends StatelessWidget {
+  const _BottomItem({
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _Destination destination;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.hstreamColors;
+    final text = Theme.of(context).textTheme;
+    final fg = selected ? c.accent : c.muted;
+    return HStreamFocusCard(
+      key: ValueKey('nav_item_${destination.branch}'),
+      onTap: onTap,
+      liftOnFocus: false,
+      selected: selected,
+      backgroundColor: hstreamTransparent,
+      normalBorderColor: hstreamTransparent,
+      focusedBorderColor: c.accent,
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+      borderRadius: HStreamTokens.radiusButton,
+      semanticLabel: destination.label,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            selected ? destination.selectedIcon : destination.icon,
+            size: 22,
+            color: fg,
+          ),
+          const SizedBox(height: 3),
+          SizedBox(
+            height: 15,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                destination.label,
+                maxLines: 1,
+                style: text.labelSmall?.copyWith(
+                  color: fg,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Yan menü. [compact] true iken tabletler için dar simge menüsü, false iken
+/// TV / geniş ekran için başlıklı geniş menü gösterilir.
+class _SideRail extends StatelessWidget {
+  const _SideRail({
+    required this.destinations,
+    required this.currentIndex,
+    required this.onSelect,
+    required this.compact,
+    required this.autofocusCurrent,
+  });
+
+  final List<_Destination> destinations;
+  final int currentIndex;
+  final ValueChanged<int> onSelect;
+  final bool compact;
+  final bool autofocusCurrent;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.hstreamColors;
+    final text = Theme.of(context).textTheme;
+    return Container(
+      width: compact ? 92 : 224,
+      decoration: BoxDecoration(
+        color: c.surface,
+        border: Border(right: BorderSide(color: c.border, width: 1)),
+      ),
+      child: SafeArea(
+        right: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: compact
+                  ? const EdgeInsets.fromLTRB(8, 18, 8, 14)
+                  : const EdgeInsets.fromLTRB(18, 20, 18, 18),
+              child: Align(
+                alignment: compact ? Alignment.center : Alignment.centerLeft,
+                child: compact
+                    ? const HStreamLogo(markSize: 24, showWordmark: false)
+                    : const FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: HStreamLogo(
+                          markSize: 24,
+                          wordmarkSize: 18,
+                          gap: 7,
+                        ),
+                      ),
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10),
+                children: [
+                  for (final d in destinations) ...[
+                    HStreamFocusCard(
+                      key: ValueKey('rail_item_${d.branch}'),
+                      onTap: () => onSelect(d.branch),
+                      selected: d.branch == currentIndex,
+                      autofocus: autofocusCurrent && d.branch == currentIndex,
+                      liftOnFocus: false,
+                      backgroundColor: d.branch == currentIndex
+                          ? c.surfaceHigh
+                          : hstreamTransparent,
+                      normalBorderColor: d.branch == currentIndex
+                          ? c.accent.withValues(alpha: 0.35)
+                          : hstreamTransparent,
+                      focusedBorderColor: c.accent,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? 4 : 14,
+                        vertical: compact ? 10 : 12,
+                      ),
+                      borderRadius: compact
+                          ? HStreamTokens.radiusCard
+                          : HStreamTokens.radiusButton,
+                      semanticLabel: d.label,
+                      child: compact
+                          ? Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  d.branch == currentIndex
+                                      ? d.selectedIcon
+                                      : d.icon,
+                                  size: 22,
+                                  color: d.branch == currentIndex
+                                      ? c.accent
+                                      : c.muted,
+                                ),
+                                const SizedBox(height: 5),
+                                SizedBox(
+                                  height: 14,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      d.label,
+                                      maxLines: 1,
+                                      style: text.labelSmall?.copyWith(
+                                        color: d.branch == currentIndex
+                                            ? c.text
+                                            : c.muted,
+                                        fontWeight: d.branch == currentIndex
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            )
+                          : Row(
+                              children: [
+                                Icon(
+                                  d.branch == currentIndex
+                                      ? d.selectedIcon
+                                      : d.icon,
+                                  size: 22,
+                                  color: d.branch == currentIndex
+                                      ? c.accent
+                                      : c.muted,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    d.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: text.titleSmall?.copyWith(
+                                      color: d.branch == currentIndex
+                                          ? c.text
+                                          : c.muted,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
+                    const SizedBox(height: 4),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
