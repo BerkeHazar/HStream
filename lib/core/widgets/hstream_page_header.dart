@@ -38,7 +38,6 @@ class HStreamPageHeader extends StatelessWidget {
             HStreamIconButton(
               icon: Icons.arrow_back,
               tooltip: l.back,
-              filled: true,
               onPressed:
                   onBack ??
                   () {

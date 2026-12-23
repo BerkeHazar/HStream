@@ -98,6 +98,7 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
                   icon: Icons.add,
                   tooltip: l.addSource,
                   filled: true,
+                  color: c.accent,
                   onPressed: () =>
                       unawaited(context.push('/settings/sources/add')),
                 ),
@@ -210,18 +211,7 @@ class _SourceCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: c.surfaceHigh,
-                  borderRadius: BorderRadius.circular(
-                    HStreamTokens.radiusButton,
-                  ),
-                  border: Border.all(color: c.border, width: 1),
-                ),
-                child: Icon(Icons.dns_outlined, size: 20, color: c.text),
-              ),
+              Icon(Icons.dns_outlined, size: 24, color: c.muted),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

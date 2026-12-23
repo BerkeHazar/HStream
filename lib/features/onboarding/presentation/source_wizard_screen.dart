@@ -438,7 +438,9 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
                   padding: const EdgeInsets.fromLTRB(32, 24, 32, 30),
                   decoration: BoxDecoration(
                     color: c.surface,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(
+                      HStreamTokens.radiusSheet,
+                    ),
                     border: Border.all(color: c.border, width: 1),
                   ),
                   child: Column(
@@ -813,19 +815,8 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 108,
-            height: 108,
-            decoration: BoxDecoration(
-              color: c.surfaceHigh,
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: c.border, width: 1),
-            ),
-            child: Center(
-              child: HStreamMark(size: 68, color: c.accent),
-            ),
-          ),
-          const SizedBox(height: 28),
+          HStreamMark(size: 72, color: c.accent),
+          const SizedBox(height: 24),
           Text(
             l.welcomeTitle,
             textAlign: TextAlign.center,
@@ -1170,18 +1161,9 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: c.surfaceHigh,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: c.border, width: 1),
-              ),
-              child: Icon(Icons.check_rounded, size: 36, color: c.accent),
-            ),
+            child: Icon(Icons.check_rounded, size: 44, color: c.accent),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           _centeredTitle(l.sourceAddedTitle, c),
           if (summary != null) ...[
             const SizedBox(height: 10),
@@ -1241,18 +1223,9 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: c.surfaceHigh,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: c.border, width: 1),
-              ),
-              child: Icon(Icons.error_outline, size: 36, color: c.text),
-            ),
+            child: Icon(Icons.error_outline, size: 40, color: c.text),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           _centeredTitle(l.syncFailedTitle, c),
           const SizedBox(height: 10),
           Text(

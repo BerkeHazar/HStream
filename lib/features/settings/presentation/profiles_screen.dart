@@ -155,6 +155,7 @@ class ProfilesScreen extends ConsumerWidget {
                   icon: Icons.add,
                   tooltip: l.addProfile,
                   filled: true,
+                  color: c.accent,
                   onPressed: () => unawaited(_addProfile(context, ref, l)),
                 ),
               ],
@@ -257,21 +258,10 @@ class _ProfileCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: c.surfaceHigh,
-                  borderRadius: BorderRadius.circular(
-                    HStreamTokens.radiusButton,
-                  ),
-                  border: Border.all(color: c.border, width: 1),
-                ),
-                child: Icon(
-                  isActive ? Icons.person : Icons.person_outline,
-                  size: 20,
-                  color: isActive ? c.accent : c.text,
-                ),
+              Icon(
+                isActive ? Icons.person : Icons.person_outline,
+                size: 26,
+                color: isActive ? c.accent : c.muted,
               ),
               const SizedBox(width: 12),
               Expanded(

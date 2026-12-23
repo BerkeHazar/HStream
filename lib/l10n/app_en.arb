@@ -319,7 +319,7 @@
   "playback": "Playback",
   "hardwareDecoding": "Hardware decoding",
   "hardwareDecodingDesc": "Uses the device decoder when available. Turn off if video is distorted.",
-  "hwAuto": "Auto (recommended)",
+  "hwAuto": "Automatic",
   "hwSoftware": "Software only",
   "bufferMode": "Buffer",
   "bufferLowLatency": "Low latency",

@@ -86,9 +86,11 @@ class HomeScreen extends ConsumerWidget {
                         onTap: () => unawaited(
                           showProfileSwitcher(context, ref),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         borderRadius: HStreamTokens.radiusButton,
-                        backgroundColor: c.surface,
+                        backgroundColor: c.surfaceHigh.withValues(alpha: 0.65),
+                        focusedBackgroundColor: c.surfaceHigh,
+                        normalBorderColor: Colors.transparent,
                         semanticLabel: l.switchProfile,
                         // Başlıktaki tüm düğmelerle aynı 44 px yükseklik.
                         child: SizedBox(
@@ -211,8 +213,7 @@ class HomeScreen extends ConsumerWidget {
       if (downloadItems.isNotEmpty) ...[
         HStreamSectionHeader(
           title: l.downloads,
-          icon: Icons.download_outlined,
-          padding: EdgeInsets.fromLTRB(pad, 18, pad, 10),
+          padding: EdgeInsets.fromLTRB(pad, 22, pad, 10),
         ),
         _DownloadRow(
           items: downloadItems,
@@ -225,8 +226,7 @@ class HomeScreen extends ConsumerWidget {
       if (continueVisible.isNotEmpty) ...[
         HStreamSectionHeader(
           title: l.continueWatching,
-          icon: Icons.play_circle_outline,
-          padding: EdgeInsets.fromLTRB(pad, 18, pad, 10),
+          padding: EdgeInsets.fromLTRB(pad, 22, pad, 10),
         ),
         _PosterRow(
           items: continueVisible,
@@ -242,10 +242,9 @@ class HomeScreen extends ConsumerWidget {
       if (movieVisible.isNotEmpty) ...[
         HStreamSectionHeader(
           title: l.summaryMovies,
-          icon: Icons.movie_outlined,
           actionLabel: l.seeAll,
           onAction: () => context.go('/movies'),
-          padding: EdgeInsets.fromLTRB(pad, 18, pad, 10),
+          padding: EdgeInsets.fromLTRB(pad, 22, pad, 10),
         ),
         _PosterRow(
           items: movieVisible,
@@ -256,10 +255,9 @@ class HomeScreen extends ConsumerWidget {
       if (seriesVisible.isNotEmpty) ...[
         HStreamSectionHeader(
           title: l.summarySeries,
-          icon: Icons.video_library_outlined,
           actionLabel: l.seeAll,
           onAction: () => context.go('/series'),
-          padding: EdgeInsets.fromLTRB(pad, 18, pad, 10),
+          padding: EdgeInsets.fromLTRB(pad, 22, pad, 10),
         ),
         _PosterRow(
           items: seriesVisible,
@@ -273,8 +271,7 @@ class HomeScreen extends ConsumerWidget {
       if (recentVisible.isNotEmpty) ...[
         HStreamSectionHeader(
           title: l.recentChannels,
-          icon: Icons.history,
-          padding: EdgeInsets.fromLTRB(pad, 18, pad, 10),
+          padding: EdgeInsets.fromLTRB(pad, 22, pad, 10),
         ),
         _ChannelRow(
           items: recentVisible,
@@ -290,8 +287,7 @@ class HomeScreen extends ConsumerWidget {
       if (favoriteVisible.isNotEmpty) ...[
         HStreamSectionHeader(
           title: l.allFavorites,
-          icon: Icons.favorite_border,
-          padding: EdgeInsets.fromLTRB(pad, 18, pad, 10),
+          padding: EdgeInsets.fromLTRB(pad, 22, pad, 10),
         ),
         if (favoriteMovies.isNotEmpty)
           _PosterRow(
@@ -319,8 +315,7 @@ class HomeScreen extends ConsumerWidget {
       if (quickAccess.isNotEmpty) ...[
         HStreamSectionHeader(
           title: l.quickAccess,
-          icon: Icons.bolt_outlined,
-          padding: EdgeInsets.fromLTRB(pad, 18, pad, 10),
+          padding: EdgeInsets.fromLTRB(pad, 22, pad, 10),
         ),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: pad),
@@ -663,6 +658,8 @@ class _DownloadCard extends StatelessWidget {
       padding: EdgeInsets.zero,
       borderRadius: HStreamTokens.radiusCard,
       backgroundColor: c.surface,
+      focusedBackgroundColor: c.surfaceHigh,
+      normalBorderColor: Colors.transparent,
       semanticLabel: item.name,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -793,6 +790,8 @@ class _ChannelRow extends StatelessWidget {
                 padding: const EdgeInsets.all(8),
                 borderRadius: HStreamTokens.radiusCard,
                 backgroundColor: c.surface,
+                focusedBackgroundColor: c.surfaceHigh,
+                normalBorderColor: Colors.transparent,
                 semanticLabel: item.name,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -863,21 +862,14 @@ class _QuickAccessCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       borderRadius: HStreamTokens.radiusCard,
       backgroundColor: c.surface,
+      focusedBackgroundColor: c.surfaceHigh,
+      normalBorderColor: Colors.transparent,
       semanticLabel: label,
       child: SizedBox(
-        height: 40,
+        height: 32,
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: c.surfaceHigh,
-                borderRadius: BorderRadius.circular(HStreamTokens.radiusButton),
-                border: Border.all(color: c.border, width: 1),
-              ),
-              child: Icon(icon, size: 20, color: c.text),
-            ),
+            Icon(icon, size: 20, color: c.muted),
             const SizedBox(width: 10),
             // Etiket her zaman tek satırda kalır; sığmazsa hafifçe küçülür.
             Expanded(

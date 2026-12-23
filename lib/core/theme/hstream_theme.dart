@@ -54,10 +54,16 @@ class HStreamTheme {
       brightness: brightness,
       primary: c.accent,
       onPrimary: c.onAccent,
+      primaryContainer: c.accent,
+      onPrimaryContainer: c.onAccent,
       secondary: c.accent,
       onSecondary: c.onAccent,
-      error: c.text,
-      onError: c.surface,
+      secondaryContainer: c.surfaceHigh,
+      onSecondaryContainer: c.accent,
+      tertiary: c.accent,
+      onTertiary: c.onAccent,
+      error: c.live,
+      onError: c.onLive,
       surface: c.surface,
       onSurface: c.text,
       surfaceContainerLowest: c.background,
@@ -221,28 +227,34 @@ class HStreamTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: c.surface,
         surfaceTintColor: const Color(0x00000000),
-        indicatorColor: c.surfaceHigh,
+        indicatorColor: c.accent.withValues(alpha: 0.16),
         elevation: 0,
         height: 68,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            color: states.contains(WidgetState.selected) ? c.text : c.muted,
+            color: states.contains(WidgetState.selected) ? c.accent : c.muted,
             size: 24,
           ),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => text.labelSmall!.copyWith(
-            color: states.contains(WidgetState.selected) ? c.text : c.muted,
+            color: states.contains(WidgetState.selected) ? c.accent : c.muted,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w600
+                : FontWeight.w500,
           ),
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(
         backgroundColor: c.surface,
-        indicatorColor: c.surfaceHigh,
-        selectedIconTheme: IconThemeData(color: c.text, size: 24),
+        indicatorColor: c.accent.withValues(alpha: 0.16),
+        selectedIconTheme: IconThemeData(color: c.accent, size: 24),
         unselectedIconTheme: IconThemeData(color: c.muted, size: 24),
-        selectedLabelTextStyle: text.labelMedium?.copyWith(color: c.text),
+        selectedLabelTextStyle: text.labelMedium?.copyWith(
+          color: c.accent,
+          fontWeight: FontWeight.w600,
+        ),
         unselectedLabelTextStyle: text.labelMedium?.copyWith(color: c.muted),
       ),
       dialogTheme: DialogThemeData(
@@ -394,10 +406,10 @@ class _HStreamPageTransitionsBuilder extends PageTransitionsBuilder {
   const _HStreamPageTransitionsBuilder();
 
   @override
-  Duration get transitionDuration => HStreamMotion.slow;
+  Duration get transitionDuration => HStreamMotion.standard;
 
   @override
-  Duration get reverseTransitionDuration => HStreamMotion.standard;
+  Duration get reverseTransitionDuration => HStreamMotion.fast;
 
   @override
   Widget buildTransitions<T>(
@@ -408,20 +420,15 @@ class _HStreamPageTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
-    final curved = CurvedAnimation(
-      parent: animation,
-      curve: HStreamMotion.curve,
-      reverseCurve: HStreamMotion.curve,
-    );
-    return FadeTransition(
-      opacity: curved,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 0.02),
-          end: Offset.zero,
-        ).animate(curved),
-        child: child,
-      ),
+    final curved = CurveTween(curve: HStreamMotion.curve).animate(animation);
+    // Yalnızca kaydırma: tam ekran opaklık katmanı düşük güçlü cihazlarda
+    // her karede çevrim dışı tampon açıp sayfa geçişini takılmalı yapıyordu.
+    return SlideTransition(
+      position: Tween<Offset>(
+        begin: const Offset(0, 0.02),
+        end: Offset.zero,
+      ).animate(curved),
+      child: child,
     );
   }
 }

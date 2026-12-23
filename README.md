@@ -237,7 +237,7 @@ flutter test
 | `test/m3u_parser_test.dart` | M3U öznitelikleri, BOM/CRLF, tür sınıflandırma |
 | `test/xmltv_parser_test.dart` | XMLTV tarih/saat dilimi, gzip, CDATA, kanal adları |
 | `test/repository_test.dart` | Keyset sayfalama, FTS5 Türkçe arama, favoriler, geçmiş, ebeveyn kilidi, bölümler, silme |
-| `test/theme_test.dart` | Koyu/açık tema renk değerleri, yazı tipleri, canlı rozeti |
+| `test/theme_test.dart` | Tema renk değerleri, kontrast (okunabilirlik), yazı tipleri, canlı rozeti |
 | `test/pin_test.dart` | PIN'in tuzlu özet olarak saklanması, ayarların kalıcılığı |
 | `test/widget_test.dart` | Odak kartının 3 px kayması, "hareketi azalt" desteği, dokunma |
 | `test/design_guard_test.dart` | Gradyan, gölge, blur ve tema dışı renk literali taraması |
@@ -246,6 +246,7 @@ flutter test
 | `test/catalog_browser_test.dart` | Film tarayıcısı ve kategori çipleri |
 | `test/home_catalog_test.dart` | Ana sayfa film/dizi rafları, sekmeler, detaylar, tablet düzeni |
 | `test/player_flow_test.dart` | Dizi bölümünden oynatıcıya geçiş |
+| `test/player_audio_sync_test.dart` | Dizi/filmin duraklatılmış açılması, canlı yayının doğrudan açılması, ses gecikmesi |
 | `test/preferences_test.dart` | Tema modları, hızlı erişim kalıcılığı, ayar denetleyicisi, tampon profili |
 | `test/hstream_text_field_test.dart` | TV klavyesi kapanınca odak koruma, D-pad ile metin kutusundan çıkış |
 | `test/ui_fixes_test.dart` | Onay diyaloğu düğmeleri, indirilenler sayfası, açıklama, çoklu seçim |
@@ -255,6 +256,7 @@ flutter test
 ## Tasarım ve marka
 
 - Tema renkleri yalnızca `lib/core/theme/hstream_colors.dart` içindeki `HStreamColors` uzantısında tutulur; widget'larda sabit renk kullanılmaz.
+- Palet nötr mürekkep zeminler ve tek bir amber vurgu kullanır; vurgu yalnızca odak, seçili durum ve ana eylem içindir. Gradyan, gölge, blur ve ikon kutucuğu kullanılmaz.
 - Marka görselleri `python tool/generate_brand.py`, Android ikon/afiş/açılış görselleri `python tool/generate_android_res.py` ile yeniden üretilebilir.
 - Yazı tipleri `assets/fonts/` altında OFL lisanslarıyla paketlenmiştir.
 - Hareket 140–300 ms ve `Curves.easeOutCubic` kullanır; sistemde "hareketi azalt" açıkken veya Ayarlar > Animasyonlar kapalıyken animasyonlar ve odak kayması kapanır.

@@ -679,7 +679,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uygun olduğunda cihaz çözücüsünü kullanır. Görüntü bozuksa kapat.';
 
   @override
-  String get hwAuto => 'Otomatik (önerilen)';
+  String get hwAuto => 'Otomatik';
 
   @override
   String get hwSoftware => 'Yalnızca yazılım';

@@ -23,6 +23,7 @@ class HStreamFocusCard extends StatefulWidget {
     this.padding = const EdgeInsets.all(12),
     this.borderRadius = HStreamTokens.radiusCard,
     this.backgroundColor,
+    this.focusedBackgroundColor,
     this.focusedBorderColor,
     this.normalBorderColor,
     this.liftOnFocus = true,
@@ -41,6 +42,10 @@ class HStreamFocusCard extends StatefulWidget {
   final EdgeInsetsGeometry padding;
   final double borderRadius;
   final Color? backgroundColor;
+
+  /// Odak / üzerine gelme durumunda yüzey rengi; verilmezse değişmez.
+  /// Kenarlıkla birlikte ikinci bir odak ipucu verir.
+  final Color? focusedBackgroundColor;
   final Color? focusedBorderColor;
   final Color? normalBorderColor;
   final bool liftOnFocus;
@@ -85,7 +90,9 @@ class _HStreamFocusCardState extends State<HStreamFocusCard> {
     final borderColor = active || pressed
         ? (widget.focusedBorderColor ?? c.accent)
         : (widget.normalBorderColor ?? c.border);
-    final baseColor = widget.backgroundColor ?? c.surface;
+    final baseColor = active
+        ? (widget.focusedBackgroundColor ?? widget.backgroundColor ?? c.surface)
+        : (widget.backgroundColor ?? c.surface);
     final fillColor = pressed
         ? Color.alphaBlend(c.text.withValues(alpha: 0.18), baseColor)
         : baseColor;
@@ -233,8 +240,15 @@ class HStreamButton extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       borderRadius: HStreamTokens.radiusButton,
       backgroundColor: bg,
+      focusedBackgroundColor: enabled
+          ? Color.alphaBlend(c.text.withValues(alpha: 0.14), bg)
+          : bg,
       normalBorderColor: border,
-      focusedBorderColor: enabled ? c.accent : border,
+      // Ana düğmede vurgu zeminle aynı renkte olduğu için odak halkası
+      // metin rengiyle çizilir.
+      focusedBorderColor: enabled
+          ? (variant == HStreamButtonVariant.primary ? c.text : c.accent)
+          : border,
       semanticLabel: semanticLabel ?? label,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 22),
@@ -287,7 +301,10 @@ class HStreamIconButton extends StatelessWidget {
         liftOnFocus: false,
         padding: EdgeInsets.zero,
         borderRadius: HStreamTokens.radiusButton,
-        backgroundColor: filled ? c.surfaceHigh : c.surface,
+        backgroundColor: filled ? c.surfaceHigh : hstreamTransparent,
+        focusedBackgroundColor: c.surfaceHigh.withValues(alpha: 0.75),
+        normalBorderColor: hstreamTransparent,
+        focusedBorderColor: c.accent,
         semanticLabel: tooltip,
         child: SizedBox(
           width: size,

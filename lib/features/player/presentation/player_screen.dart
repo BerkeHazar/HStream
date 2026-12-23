@@ -1213,6 +1213,33 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     );
   }
 
+  /// Kontrol katmanı: açılırken ve kapanırken aynı süreyle soluklaşır.
+  /// Kapanma sırasında eski katman animasyon bitene kadar ağaçta kalır;
+  /// `ExcludeFocus` sayesinde kumanda odağı gizli düğmelere düşmez.
+  Widget _controlsLayer({required bool visible, required Widget child}) {
+    return IgnorePointer(
+      ignoring: !visible,
+      child: ExcludeFocus(
+        excluding: !visible,
+        child: AnimatedSwitcher(
+          duration: HStreamMotion.of(context, HStreamMotion.playerControlsFade),
+          switchInCurve: HStreamMotion.curve,
+          switchOutCurve: HStreamMotion.curve,
+          transitionBuilder: (child, animation) =>
+              FadeTransition(opacity: animation, child: child),
+          child: visible
+              ? KeyedSubtree(
+                  key: const ValueKey('player-controls'),
+                  child: child,
+                )
+              : const SizedBox.shrink(
+                  key: ValueKey('player-controls-hidden'),
+                ),
+        ),
+      ),
+    );
+  }
+
   void _popPlayer() {
     if (_overlayOpen) return;
     Navigator.of(context).pop();
@@ -1302,19 +1329,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   else
                     const SizedBox.shrink()
                 else
-                  IgnorePointer(
-                    ignoring: !_controlsVisible,
-                    child: AnimatedOpacity(
-                      opacity: _controlsVisible ? 1 : 0,
-                      duration: HStreamMotion.of(
-                        context,
-                        HStreamMotion.playerControlsFade,
-                      ),
-                      curve: HStreamMotion.curve,
-                      child: _controlsVisible
-                          ? _buildPortraitOverlay(_chromeColors(c), snap)
-                          : const SizedBox.shrink(),
-                    ),
+                  _controlsLayer(
+                    visible: _controlsVisible,
+                    child: _buildPortraitOverlay(_chromeColors(c), snap),
                   ),
               ],
             ),
@@ -1348,23 +1365,29 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   _PlayerButton(
                     icon: Icons.chevron_left,
                     tooltip: _l10n.back,
+                    size: 40,
+                    iconSize: 22,
                     onTap: _popPlayer,
                   ),
                   const Spacer(),
                   if (isLive) ...[
                     HStreamLiveBadge(label: _l10n.liveBadge),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                   ],
                   _PlayerButton(
                     icon: Icons.subtitles_outlined,
                     tooltip: _l10n.audioAndSubtitles,
+                    size: 40,
+                    iconSize: 22,
                     onTap: () => unawaited(_openAudioSubtitleTracks()),
                   ),
                   if (_pipSupported) ...[
-                    const SizedBox(width: 2),
+                    const SizedBox(width: 4),
                     _PlayerButton(
                       icon: Icons.picture_in_picture_alt_outlined,
                       tooltip: _l10n.pip,
+                      size: 40,
+                      iconSize: 22,
                       onTap: () => unawaited(_enterPip()),
                     ),
                   ],
@@ -1383,7 +1406,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: _withGaps(
-                        gap: 8,
+                        gap: 12,
                         [
                           if (canPrev)
                             _PlayerButton(
@@ -1391,16 +1414,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               tooltip: isLive
                                   ? _l10n.prevChannel
                                   : _l10n.previousEpisode,
-                              size: 42,
-                              iconSize: 22,
+                              size: 44,
+                              iconSize: 24,
                               onTap: _zapPrevious,
                             ),
                           if (canSeek)
                             _PlayerButton(
                               icon: Icons.replay_10,
                               tooltip: _l10n.seekBack,
-                              size: 42,
-                              iconSize: 22,
+                              size: 44,
+                              iconSize: 24,
                               onTap: () =>
                                   _seekBy(const Duration(seconds: -10)),
                             ),
@@ -1419,16 +1442,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                 : _l10n.playPause,
                             filled: true,
                             large: true,
-                            size: 54,
-                            iconSize: 30,
+                            size: 60,
+                            iconSize: 32,
                             onTap: () => unawaited(_togglePlayPause()),
                           ),
                           if (canSeek)
                             _PlayerButton(
                               icon: Icons.forward_10,
                               tooltip: _l10n.seekForward,
-                              size: 42,
-                              iconSize: 22,
+                              size: 44,
+                              iconSize: 24,
                               onTap: () =>
                                   _seekBy(const Duration(seconds: 10)),
                             ),
@@ -1438,8 +1461,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               tooltip: isLive
                                   ? _l10n.nextChannel
                                   : _l10n.nextEpisode,
-                              size: 42,
-                              iconSize: 22,
+                              size: 44,
+                              iconSize: 24,
                               onTap: _zapNext,
                             ),
                         ],
@@ -1451,47 +1474,58 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         ),
         Align(
           alignment: Alignment.bottomCenter,
-          child: ColoredBox(
-            color: Colors.transparent,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 2, 6, 4),
-              // Sabit yükseklik: kaydırıcı tüm video boyuna yayılmaz.
-              child: SizedBox(
-                height: 34,
-                child: Row(
-                children: [
-                  if (canSeek) ...[
-                    Expanded(child: _seekSlider(c, snap)),
-                    const SizedBox(width: 8),
-                    _tabularText(
-                      '${_formatDuration(snap.position)} / ${_formatDuration(snap.duration)}',
-                      color: c.text,
-                    ),
-                  ] else if (isLive)
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: _tabularText(
-                          track?.channelNumber != null
-                              ? _l10n.channelNumberShort(
-                                  track!.channelNumber!,
-                                )
-                              : (track?.title ?? ''),
-                          color: c.text,
-                          maxLines: 1,
-                        ),
-                      ),
-                    ) else
-                    const Spacer(),
-                  const SizedBox(width: 4),
-                  _PlayerButton(
-                    icon: Icons.fullscreen,
-                    tooltip: _l10n.fullscreen,
-                    small: true,
-                    onTap: () => unawaited(_toggleOrientation(false)),
-                  ),
-                ],
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: c.playerSurface.withValues(alpha: 0.78),
+                borderRadius: BorderRadius.circular(HStreamTokens.radiusButton),
               ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 2, 4, 2),
+                child: SizedBox(
+                  height: 38,
+                  child: Row(
+                    children: [
+                      if (canSeek) ...[
+                        _tabularText(
+                          _formatDuration(snap.position),
+                          color: c.text,
+                        ),
+                        const SizedBox(width: 4),
+                        Expanded(child: _seekSlider(c, snap)),
+                        const SizedBox(width: 4),
+                        _tabularText(
+                          _formatDuration(snap.duration),
+                          color: c.muted,
+                        ),
+                      ] else if (isLive)
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 4),
+                            child: _tabularText(
+                              track?.channelNumber != null
+                                  ? _l10n.channelNumberShort(
+                                      track!.channelNumber!,
+                                    )
+                                  : (track?.title ?? ''),
+                              color: c.text,
+                              maxLines: 1,
+                            ),
+                          ),
+                        ) else
+                        const Spacer(),
+                      const SizedBox(width: 4),
+                      _PlayerButton(
+                        icon: Icons.fullscreen,
+                        tooltip: _l10n.fullscreen,
+                        size: 34,
+                        iconSize: 20,
+                        onTap: () => unawaited(_toggleOrientation(false)),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
@@ -1919,19 +1953,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             else
               const SizedBox.shrink()
           else
-            IgnorePointer(
-              ignoring: !_controlsVisible,
-              child: AnimatedOpacity(
-                opacity: _controlsVisible ? 1 : 0,
-                duration: HStreamMotion.of(
-                  context,
-                  HStreamMotion.playerControlsFade,
-                ),
-                curve: HStreamMotion.curve,
-                child: _controlsVisible
-                    ? _buildLandscapeControls(chrome, snap)
-                    : const SizedBox.shrink(),
-              ),
+            _controlsLayer(
+              visible: _controlsVisible,
+              child: _buildLandscapeControls(chrome, snap),
             ),
         ],
       ),
@@ -1952,6 +1976,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final sleepLeft = _sleepMinutesLeft;
     final title = track?.title ?? l.appTitle;
     final subtitle = track?.subtitle?.trim();
+    // Kalite, tıklanabilir bir düğme değil başlığın altındaki sakin bir
+    // bilgi satırıdır; istatistikler oynatıcı ayarları sayfasındadır.
+    final metaParts = <String>[
+      if (subtitle != null && subtitle.isNotEmpty) subtitle,
+      if (snap.videoHeight != null && snap.videoHeight! > 0)
+        _qualityLabel(snap),
+    ];
+    final metaLine = metaParts.join(' · ');
     final isEpisode = track?.episodeNumber != null;
     final nextLabel = isLive || !isEpisode ? l.nextChannel : l.nextEpisode;
     final prevLabel = isLive || !isEpisode
@@ -1967,16 +1999,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     return Column(
       children: [
         ColoredBox(
-          color: Colors.transparent,
+          color: c.playerSurface.withValues(alpha: 0.88),
           child: SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+              padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
               child: Row(
                 children: [
                   _PlayerButton(
                     icon: Icons.chevron_left,
                     tooltip: l.back,
+                    size: 40,
+                    iconSize: 22,
                     onTap: _popPlayer,
                   ),
                   const SizedBox(width: 8),
@@ -2004,9 +2038,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             ),
                           ],
                         ),
-                        if (subtitle != null && subtitle.isNotEmpty)
+                        if (metaLine.isNotEmpty)
                           Text(
-                            subtitle,
+                            metaLine,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.bodySmall?.copyWith(color: c.muted),
@@ -2026,10 +2060,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         return Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 4),
                             _PlayerButton(
                               icon: Icons.subtitles_outlined,
                               tooltip: l.audioAndSubtitles,
+                              size: 40,
+                              iconSize: 22,
                               onTap: () =>
                                   unawaited(_openAudioSubtitleTracks()),
                             ),
@@ -2039,23 +2075,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                 icon: Icons.speed,
                                 tooltip:
                                     '${l.videoSpeed} · ${_speedLabel(snap.speed)}',
+                                size: 40,
+                                iconSize: 22,
                                 onTap: () => unawaited(_openSpeedSheet()),
                               ),
                             ],
                             const SizedBox(width: 6),
                             _PlayerButton(
-                              icon: Icons.high_quality_outlined,
-                              tooltip: l.qualityLabel,
-                              selected: _statsVisible,
-                              onTap: () {
-                                setState(() => _statsVisible = !_statsVisible);
-                                _bumpControls();
-                              },
-                            ),
-                            const SizedBox(width: 6),
-                            _PlayerButton(
                               icon: Icons.tune,
                               tooltip: l.playerSettings,
+                              size: 40,
+                              iconSize: 22,
                               onTap: () => unawaited(_openPlayerSettings()),
                             ),
                           ],
@@ -2064,7 +2094,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       return Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 4),
                           _PlayerPill(
                             icon: Icons.subtitles_outlined,
                             label: l.audioAndSubtitles,
@@ -2072,7 +2102,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             onTap: () => unawaited(_openAudioSubtitleTracks()),
                           ),
                           if (isVod) ...[
-                            const SizedBox(width: 6),
+                            const SizedBox(width: 8),
                             _PlayerPill(
                               icon: Icons.speed,
                               label: _speedLabel(snap.speed),
@@ -2081,21 +2111,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               onTap: () => unawaited(_openSpeedSheet()),
                             ),
                           ],
-                          const SizedBox(width: 6),
-                          _PlayerPill(
-                            icon: Icons.high_quality_outlined,
-                            label: _qualityLabel(snap),
-                            tooltip: l.qualityLabel,
-                            selected: _statsVisible,
-                            onTap: () {
-                              setState(() => _statsVisible = !_statsVisible);
-                              _bumpControls();
-                            },
-                          ),
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           _PlayerButton(
                             icon: Icons.tune,
                             tooltip: l.playerSettings,
+                            size: 40,
+                            iconSize: 22,
                             onTap: () => unawaited(_openPlayerSettings()),
                           ),
                         ],
@@ -2123,16 +2144,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               _PlayerButton(
                                 icon: Icons.skip_previous,
                                 tooltip: prevLabel,
-                                size: 56,
-                                iconSize: 34,
+                                size: 52,
+                                iconSize: 26,
                                 onTap: _zapPrevious,
                               ),
                             if (canSeek)
                               _PlayerButton(
                                 icon: Icons.replay_10,
                                 tooltip: l.seekBack,
-                                size: 56,
-                                iconSize: 34,
+                                size: 52,
+                                iconSize: 26,
                                 onTap: () =>
                                     _seekBy(const Duration(seconds: -10)),
                               ),
@@ -2142,16 +2163,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               tooltip: isError ? l.playerRetry : l.playPause,
                               filled: true,
                               large: true,
-                              size: 80,
-                              iconSize: 48,
+                              size: 76,
+                              iconSize: 36,
                               onTap: () => unawaited(_togglePlayPause()),
                             ),
                             if (canSeek)
                               _PlayerButton(
                                 icon: Icons.forward_10,
                                 tooltip: l.seekForward,
-                                size: 56,
-                                iconSize: 34,
+                                size: 52,
+                                iconSize: 26,
                                 onTap: () =>
                                     _seekBy(const Duration(seconds: 10)),
                               ),
@@ -2159,8 +2180,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               _PlayerButton(
                                 icon: Icons.skip_next,
                                 tooltip: nextLabel,
-                                size: 56,
-                                iconSize: 34,
+                                size: 52,
+                                iconSize: 26,
                                 onTap: _zapNext,
                               ),
                           ],
@@ -2172,70 +2193,55 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               : const SizedBox.shrink(),
         ),
         ColoredBox(
-          color: Colors.transparent,
+          color: c.playerSurface.withValues(alpha: 0.88),
           child: SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+              padding: const EdgeInsets.fromLTRB(10, 4, 10, 6),
+              child: Row(
                 children: [
-                  if (canSeek)
-                    Row(
-                      children: [
-                        _tabularText(
-                          _formatDuration(snap.position),
-                          color: c.text,
-                          size: 12,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(child: _seekSlider(c, snap)),
-                        const SizedBox(width: 10),
-                        _tabularText(
-                          _formatDuration(snap.duration),
-                          color: c.muted,
-                          size: 12,
-                        ),
-                      ],
-                    )
-                  else if (isLive)
-                    Row(
-                      children: [
-                        HStreamLiveBadge(label: l.liveBadge),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: _tabularText(
-                            track?.channelNumber != null
-                                ? l.channelNumberShort(
-                                    track!.channelNumber!,
-                                  )
-                                : title,
-                            color: c.muted,
-                            maxLines: 1,
-                          ),
-                        ),
-                      ],
-                    ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      _PlayerButton(
-                        icon: Icons.lock_outline,
-                        tooltip: l.lockControls,
-                        onTap: _toggleLock,
-                      ),
-                      const Spacer(),
-                      if (canNext)
-                        Flexible(
-                          child: _PlayerPill(
-                            icon: Icons.skip_next,
-                            label: nextLabel,
-                            tooltip: nextLabel,
-                            onTap: _zapNext,
-                          ),
-                        ),
-                    ],
+                  _PlayerButton(
+                    icon: Icons.lock_outline,
+                    tooltip: l.lockControls,
+                    size: 40,
+                    iconSize: 20,
+                    onTap: _toggleLock,
                   ),
+                  const SizedBox(width: 8),
+                  if (canSeek) ...[
+                    _tabularText(
+                      _formatDuration(snap.position),
+                      color: c.text,
+                      size: 12,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(child: _seekSlider(c, snap)),
+                    const SizedBox(width: 8),
+                    _tabularText(
+                      _formatDuration(snap.duration),
+                      color: c.muted,
+                      size: 12,
+                    ),
+                  ] else if (isLive)
+                    Expanded(
+                      child: _tabularText(
+                        track?.channelNumber != null
+                            ? '${l.channelNumberShort(track!.channelNumber!)} · $title'
+                            : title,
+                        color: c.muted,
+                        maxLines: 1,
+                      ),
+                    ) else
+                    const Spacer(),
+                  if (canNext) ...[
+                    const SizedBox(width: 8),
+                    _PlayerPill(
+                      icon: Icons.skip_next,
+                      label: nextLabel,
+                      tooltip: nextLabel,
+                      onTap: _zapNext,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -2313,13 +2319,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     return ExcludeFocus(
       child: SliderTheme(
         data: SliderThemeData(
-          trackHeight: 3,
+          trackHeight: 4,
           activeTrackColor: c.accent,
-          inactiveTrackColor: c.track,
-          thumbColor: c.accent,
+          inactiveTrackColor: c.text.withValues(alpha: 0.28),
+          thumbColor: c.text,
           overlayShape: const RoundSliderOverlayShape(overlayRadius: 0),
-          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-          trackShape: const RectangularSliderTrackShape(),
+          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6.5),
+          trackShape: const RoundedRectSliderTrackShape(),
           disabledActiveTrackColor: c.disabled,
           disabledInactiveTrackColor: c.track,
         ),
@@ -2453,7 +2459,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       vertical: 8,
                     ),
                     borderRadius: HStreamTokens.radiusButton,
-                    backgroundColor: Colors.transparent,
+                    backgroundColor: c.playerSurface.withValues(alpha: 0.68),
+                    focusedBackgroundColor: c.surfaceHigh,
                     normalBorderColor: Colors.transparent,
                     focusedBorderColor: c.accent,
                     semanticLabel: _l10n.playerRetry,
@@ -2652,6 +2659,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       focusedBorderColor: c.accent,
       normalBorderColor: option.selected ? c.accent : c.border,
       backgroundColor: option.selected ? c.surfaceHigh : c.surface,
+      focusedBackgroundColor: option.selected
+          ? Color.alphaBlend(c.accent.withValues(alpha: 0.12), c.surfaceHigh)
+          : c.surfaceHigh,
       child: Row(
         children: [
           Expanded(
@@ -3044,16 +3054,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 }
 
 /// Oynatıcıdaki dairesel, odaklanabilir denetim düğmesi.
+///
+/// İkincil düğmeler videonun üzerinde okunaklı kalsın diye yarı saydam koyu
+/// bir disk taşır; ana düğme (oynat/duraklat) vurgu rengiyle doludur. Odakta
+/// disk aydınlanır ve kenarlık eklenir.
 class _PlayerButton extends StatelessWidget {
   const _PlayerButton({
     required this.icon,
     required this.tooltip,
     required this.onTap,
     this.focusNode,
-    this.selected = false,
     this.filled = false,
     this.large = false,
-    this.small = false,
     this.size,
     this.iconSize,
   });
@@ -3062,23 +3074,21 @@ class _PlayerButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback onTap;
   final FocusNode? focusNode;
-  final bool selected;
   final bool filled;
   final bool large;
-  final bool small;
 
-  /// Düğme kutusu ve simge boyu; verilmezse [large]/[small] kullanılır.
+  /// Düğme çapı ve simge boyu; verilmezse [large] kullanılır.
   final double? size;
   final double? iconSize;
 
   @override
   Widget build(BuildContext context) {
     final c = context.hstreamColors;
-    final dimension = size ?? (large ? 48.0 : (small ? 32.0 : 44.0));
-    final highlighted = filled || selected;
-    // Arka plan yok: seçili/pressed durum yalnızca simge rengini değiştirir.
-    final background = Colors.transparent;
-    final foreground = highlighted ? c.accent : c.text;
+    final dimension = size ?? (large ? 60.0 : 44.0);
+    final background = filled
+        ? c.accent
+        : c.playerSurface.withValues(alpha: 0.68);
+    final foreground = filled ? c.onAccent : c.text;
     return Tooltip(
       message: tooltip,
       child: HStreamFocusCard(
@@ -3088,8 +3098,11 @@ class _PlayerButton extends StatelessWidget {
         padding: EdgeInsets.zero,
         borderRadius: dimension / 2,
         backgroundColor: background,
+        focusedBackgroundColor: filled
+            ? Color.alphaBlend(c.text.withValues(alpha: 0.14), c.accent)
+            : c.surfaceHigh.withValues(alpha: 0.95),
         normalBorderColor: Colors.transparent,
-        focusedBorderColor: c.accent,
+        focusedBorderColor: filled ? c.text : c.accent,
         semanticLabel: tooltip,
         child: SizedBox(
           width: dimension,
@@ -3097,7 +3110,7 @@ class _PlayerButton extends StatelessWidget {
           child: Center(
             child: Icon(
               icon,
-              size: iconSize ?? (large ? 27 : (small ? 18 : 20)),
+              size: iconSize ?? (large ? 32 : 22),
               color: foreground,
             ),
           ),
@@ -3157,26 +3170,24 @@ class _PanelAction extends StatelessWidget {
   }
 }
 
-/// Yatay oynatıcıdaki etiketli hap düğmesi (Ses ve Altyazı, 1.0x, 4K...).
+/// Yatay oynatıcıdaki etiketli düğme (Ses ve Altyazı, 1.0x...).
 class _PlayerPill extends StatelessWidget {
   const _PlayerPill({
     required this.icon,
     required this.label,
     required this.tooltip,
     required this.onTap,
-    this.selected = false,
   });
 
   final IconData icon;
   final String label;
   final String tooltip;
   final VoidCallback onTap;
-  final bool selected;
 
   @override
   Widget build(BuildContext context) {
     final c = context.hstreamColors;
-    final foreground = selected ? c.accent : c.text;
+    final foreground = c.text;
     return Tooltip(
       message: tooltip,
       child: HStreamFocusCard(
@@ -3184,19 +3195,20 @@ class _PlayerPill extends StatelessWidget {
         liftOnFocus: false,
         padding: EdgeInsets.zero,
         borderRadius: HStreamTokens.radiusButton,
-        backgroundColor: Colors.transparent,
+        backgroundColor: c.playerSurface.withValues(alpha: 0.68),
+        focusedBackgroundColor: c.surfaceHigh.withValues(alpha: 0.95),
         normalBorderColor: Colors.transparent,
         focusedBorderColor: c.accent,
         semanticLabel: tooltip,
         child: SizedBox(
-          height: 36,
+          height: 40,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 16, color: foreground),
-                const SizedBox(width: 5),
+                Icon(icon, size: 18, color: foreground),
+                const SizedBox(width: 6),
                 Flexible(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 120),

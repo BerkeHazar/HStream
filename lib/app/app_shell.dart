@@ -223,6 +223,7 @@ class _BottomItem extends StatelessWidget {
       liftOnFocus: false,
       selected: selected,
       backgroundColor: hstreamTransparent,
+      focusedBackgroundColor: c.surfaceHigh.withValues(alpha: 0.7),
       normalBorderColor: hstreamTransparent,
       focusedBorderColor: c.accent,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
@@ -320,11 +321,12 @@ class _SideRail extends StatelessWidget {
                       autofocus: autofocusCurrent && d.branch == currentIndex,
                       liftOnFocus: false,
                       backgroundColor: d.branch == currentIndex
-                          ? c.surfaceHigh
+                          ? c.accent.withValues(alpha: 0.12)
                           : hstreamTransparent,
-                      normalBorderColor: d.branch == currentIndex
-                          ? c.accent.withValues(alpha: 0.35)
-                          : hstreamTransparent,
+                      focusedBackgroundColor: d.branch == currentIndex
+                          ? c.accent.withValues(alpha: 0.2)
+                          : c.surfaceHigh.withValues(alpha: 0.7),
+                      normalBorderColor: hstreamTransparent,
                       focusedBorderColor: c.accent,
                       padding: EdgeInsets.symmetric(
                         horizontal: compact ? 4 : 14,
@@ -357,7 +359,7 @@ class _SideRail extends StatelessWidget {
                                       maxLines: 1,
                                       style: text.labelSmall?.copyWith(
                                         color: d.branch == currentIndex
-                                            ? c.text
+                                            ? c.accent
                                             : c.muted,
                                         fontWeight: d.branch == currentIndex
                                             ? FontWeight.w600
@@ -387,8 +389,11 @@ class _SideRail extends StatelessWidget {
                                     overflow: TextOverflow.ellipsis,
                                     style: text.titleSmall?.copyWith(
                                       color: d.branch == currentIndex
-                                          ? c.text
+                                          ? c.accent
                                           : c.muted,
+                                      fontWeight: d.branch == currentIndex
+                                          ? FontWeight.w600
+                                          : FontWeight.w500,
                                     ),
                                   ),
                                 ),

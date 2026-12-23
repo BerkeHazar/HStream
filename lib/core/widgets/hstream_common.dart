@@ -19,14 +19,14 @@ class HStreamLiveBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: c.live,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(5),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: c.onAccent,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.6,
+          color: c.onLive,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.4,
           height: 1.1,
         ),
       ),
@@ -45,16 +45,15 @@ class HStreamTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.hstreamColors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       decoration: BoxDecoration(
         color: c.surfaceHigh,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: c.border, width: 1),
+        borderRadius: BorderRadius.circular(HStreamTokens.radiusBadge),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-            if (icon != null) ...[
+          if (icon != null) ...[
             Icon(icon, size: 12, color: c.muted),
             const SizedBox(width: 4),
           ],
@@ -62,6 +61,7 @@ class HStreamTag extends StatelessWidget {
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: c.muted,
+              fontWeight: FontWeight.w600,
               height: 1.1,
             ),
           ),
@@ -100,17 +100,8 @@ class HStreamEmptyState extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: compact ? 48 : 64,
-                height: compact ? 48 : 64,
-                decoration: BoxDecoration(
-                  color: c.surfaceHigh,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: c.border, width: 1),
-                ),
-                child: Icon(icon, color: c.muted, size: compact ? 22 : 28),
-              ),
-              const SizedBox(height: 16),
+              Icon(icon, color: c.muted, size: compact ? 26 : 32),
+              const SizedBox(height: 14),
               Text(
                 title,
                 textAlign: TextAlign.center,
@@ -173,10 +164,16 @@ class HStreamRetryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (label.isEmpty) {
+      return OutlinedButton(
+        onPressed: onRetry,
+        child: const Icon(Icons.refresh, size: 18),
+      );
+    }
     return OutlinedButton.icon(
       onPressed: onRetry,
       icon: const Icon(Icons.refresh, size: 18),
-      label: Text(label.isEmpty ? '↻' : label),
+      label: Text(label),
     );
   }
 }
@@ -214,14 +211,12 @@ class HStreamSectionHeader extends StatelessWidget {
   const HStreamSectionHeader({
     super.key,
     required this.title,
-    this.icon,
     this.actionLabel,
     this.onAction,
-    this.padding = const EdgeInsets.fromLTRB(16, 20, 16, 10),
+    this.padding = const EdgeInsets.fromLTRB(16, 22, 16, 10),
   });
 
   final String title;
-  final IconData? icon;
   final String? actionLabel;
   final VoidCallback? onAction;
   final EdgeInsetsGeometry padding;
@@ -234,10 +229,6 @@ class HStreamSectionHeader extends StatelessWidget {
       padding: padding,
       child: Row(
         children: [
-          if (icon != null) ...[
-            Icon(icon, size: 20, color: c.accent),
-            const SizedBox(width: 8),
-          ],
           Expanded(
             child: Text(
               title,
@@ -315,7 +306,9 @@ class HStreamNetworkImage extends StatelessWidget {
             // yeniden çözülmesi kaydırmayı yavaşlatıyordu.
             maxWidthDiskCache: cacheWidth,
             maxHeightDiskCache: (cacheWidth * 1.5).round(),
-            fadeInDuration: HStreamMotion.fast,
+            // Görseller kaydırma sırasında solmadan gelir; onlarca posterin
+            // aynı anda opaklık katmanı açması kaydırmayı yavaşlatıyordu.
+            fadeInDuration: Duration.zero,
             fadeOutDuration: Duration.zero,
             placeholder: (_, _) => ColoredBox(
               color: c.surfaceHigh,

@@ -1352,7 +1352,7 @@ abstract class AppLocalizations {
   /// No description provided for @hwAuto.
   ///
   /// In en, this message translates to:
-  /// **'Auto (recommended)'**
+  /// **'Automatic'**
   String get hwAuto;
 
   /// No description provided for @hwSoftware.

@@ -677,7 +677,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Uses the device decoder when available. Turn off if video is distorted.';
 
   @override
-  String get hwAuto => 'Auto (recommended)';
+  String get hwAuto => 'Automatic';
 
   @override
   String get hwSoftware => 'Software only';

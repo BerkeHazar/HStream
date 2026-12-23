@@ -145,7 +145,6 @@ class _CatalogBrowserState extends ConsumerState<CatalogBrowser> {
                 HStreamIconButton(
                   icon: Icons.search,
                   tooltip: l.search,
-                  filled: true,
                   onPressed: () => context.go('/search'),
                 ),
               ],

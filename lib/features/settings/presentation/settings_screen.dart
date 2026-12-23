@@ -272,7 +272,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     children: [
                       SettingsSection(
                         title: l.appearance,
-                        icon: Icons.palette_outlined,
                         children: [
                           SettingsMenuTile<AppThemeMode>(
                             icon: Icons.contrast,
@@ -344,7 +343,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       SettingsSection(
                         title: l.quickAccess,
-                        icon: Icons.bolt_outlined,
                         children: [
                           SettingsMultiMenuTile<QuickAccessItem>(
                             icon: Icons.dashboard_customize_outlined,
@@ -375,7 +373,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       SettingsSection(
                         title: l.playback,
-                        icon: Icons.play_circle_outline,
                         children: [
                           SettingsMenuTile<bool>(
                             icon: Icons.memory,
@@ -545,7 +542,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       SettingsSection(
                         title: l.profilesSection,
-                        icon: Icons.group_outlined,
                         children: [
                           if (profiles.isNotEmpty)
                             SettingsMenuTile<int>(
@@ -585,7 +581,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       SettingsSection(
                         title: l.sourcesSection,
-                        icon: Icons.playlist_play,
                         children: [
                           SettingsNavTile(
                             icon: Icons.playlist_play,
@@ -614,7 +609,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       SettingsSection(
                         title: l.guideSection,
-                        icon: Icons.calendar_view_week_outlined,
                         children: [
                           SettingsActionTile(
                             icon: Icons.calendar_view_week_outlined,
@@ -631,7 +625,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       SettingsSection(
                         title: l.parentalSection,
-                        icon: Icons.lock_outline,
                         children: [
                           SettingsNavTile(
                             icon: Icons.lock_outline,
@@ -647,7 +640,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       SettingsSection(
                         title: l.storageSection,
-                        icon: Icons.folder_outlined,
                         children: [
                           SettingsNavTile(
                             icon: Icons.download_outlined,
@@ -666,7 +658,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       SettingsSection(
                         title: l.aboutSection,
-                        icon: Icons.info_outline,
                         children: [
                           SettingsNavTile(
                             icon: Icons.info_outline,

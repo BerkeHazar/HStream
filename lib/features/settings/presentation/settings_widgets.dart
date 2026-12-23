@@ -13,11 +13,9 @@ class SettingsSection extends StatelessWidget {
     super.key,
     required this.title,
     required this.children,
-    this.icon,
   });
 
   final String title;
-  final IconData? icon;
   final List<Widget> children;
 
   @override
@@ -31,19 +29,12 @@ class SettingsSection extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Row(
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 16, color: c.muted),
-                  const SizedBox(width: 6),
-                ],
-                Expanded(
-                  child: Text(
-                    title,
-                    style: text.titleSmall?.copyWith(color: c.muted),
-                  ),
-                ),
-              ],
+            child: Text(
+              title,
+              style: text.titleSmall?.copyWith(
+                color: c.muted,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
           Container(
@@ -91,17 +82,8 @@ class _RowLayout extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: c.surfaceHigh,
-              borderRadius: BorderRadius.circular(HStreamTokens.radiusButton),
-              border: Border.all(color: c.border, width: 1),
-            ),
-            child: Icon(icon, size: 18, color: c.text),
-          ),
-          const SizedBox(width: 12),
+          Icon(icon, size: 22, color: c.muted),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,20 +94,24 @@ class _RowLayout extends StatelessWidget {
                   style: text.bodyLarge?.copyWith(
                     color: c.text,
                     fontWeight: FontWeight.w500,
+                    height: 1.3,
                   ),
                 ),
                 if (subtitle != null && subtitle!.trim().isNotEmpty) ...[
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 3),
                   Text(
                     subtitle!,
-                    style: text.bodySmall?.copyWith(color: c.muted),
+                    style: text.bodySmall?.copyWith(
+                      color: c.muted,
+                      height: 1.35,
+                    ),
                   ),
                 ],
               ],
             ),
           ),
           if (trailing != null) ...[
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             trailing!,
           ],
         ],
@@ -159,6 +145,7 @@ class SettingsNavTile extends StatelessWidget {
       padding: EdgeInsets.zero,
       borderRadius: HStreamTokens.radiusCard,
       backgroundColor: hstreamTransparent,
+      focusedBackgroundColor: c.surfaceHigh.withValues(alpha: 0.6),
       normalBorderColor: hstreamTransparent,
       focusedBorderColor: c.accent,
       semanticLabel: title,
@@ -206,6 +193,7 @@ class SettingsActionTile extends StatelessWidget {
       padding: EdgeInsets.zero,
       borderRadius: HStreamTokens.radiusCard,
       backgroundColor: hstreamTransparent,
+      focusedBackgroundColor: c.surfaceHigh.withValues(alpha: 0.6),
       normalBorderColor: hstreamTransparent,
       focusedBorderColor: c.accent,
       semanticLabel: title,
@@ -256,6 +244,7 @@ class SettingsSwitchTile extends StatelessWidget {
         padding: EdgeInsets.zero,
         borderRadius: HStreamTokens.radiusCard,
         backgroundColor: hstreamTransparent,
+        focusedBackgroundColor: c.surfaceHigh.withValues(alpha: 0.6),
         normalBorderColor: hstreamTransparent,
         focusedBorderColor: c.accent,
         semanticLabel: title,
@@ -323,19 +312,8 @@ class SettingsChoiceList<T> extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: c.surfaceHigh,
-                  borderRadius: BorderRadius.circular(
-                    HStreamTokens.radiusButton,
-                  ),
-                  border: Border.all(color: c.border, width: 1),
-                ),
-                child: Icon(icon, size: 18, color: c.text),
-              ),
-              const SizedBox(width: 12),
+              Icon(icon, size: 22, color: c.muted),
+              const SizedBox(width: 14),
               Expanded(
                 child: Text(
                   title,
@@ -552,13 +530,8 @@ class SettingsMenuTile<T> extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              Icon(
-                                isSelected
-                                    ? Icons.check_circle
-                                    : Icons.circle_outlined,
-                                size: 20,
-                                color: isSelected ? sc.accent : sc.disabled,
-                              ),
+                              if (isSelected)
+                                Icon(Icons.check, size: 20, color: sc.accent),
                             ],
                           ),
                         );
@@ -583,6 +556,7 @@ class SettingsMenuTile<T> extends StatelessWidget {
       padding: EdgeInsets.zero,
       borderRadius: HStreamTokens.radiusCard,
       backgroundColor: hstreamTransparent,
+      focusedBackgroundColor: c.surfaceHigh.withValues(alpha: 0.6),
       normalBorderColor: hstreamTransparent,
       focusedBorderColor: c.accent,
       semanticLabel: title,
@@ -594,17 +568,18 @@ class SettingsMenuTile<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 120),
+              constraints: const BoxConstraints(maxWidth: 132),
               child: Text(
                 valueLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(color: c.muted),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: c.text,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 2),
             Icon(Icons.expand_more, size: 20, color: c.muted),
           ],
         ),
@@ -796,6 +771,7 @@ class SettingsMultiMenuTile<T> extends StatelessWidget {
       padding: EdgeInsets.zero,
       borderRadius: HStreamTokens.radiusCard,
       backgroundColor: hstreamTransparent,
+      focusedBackgroundColor: c.surfaceHigh.withValues(alpha: 0.6),
       normalBorderColor: hstreamTransparent,
       focusedBorderColor: c.accent,
       semanticLabel: title,
@@ -807,17 +783,18 @@ class SettingsMultiMenuTile<T> extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 120),
+              constraints: const BoxConstraints(maxWidth: 132),
               child: Text(
                 valueLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelLarge?.copyWith(color: c.muted),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: c.text,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: 2),
             Icon(Icons.expand_more, size: 20, color: c.muted),
           ],
         ),
@@ -856,19 +833,8 @@ class SettingsMultiChips<T> extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: c.surfaceHigh,
-                  borderRadius: BorderRadius.circular(
-                    HStreamTokens.radiusButton,
-                  ),
-                  border: Border.all(color: c.border, width: 1),
-                ),
-                child: Icon(icon, size: 18, color: c.text),
-              ),
-              const SizedBox(width: 12),
+              Icon(icon, size: 22, color: c.muted),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -943,19 +909,8 @@ class SettingsOptionChips<T> extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: c.surfaceHigh,
-                  borderRadius: BorderRadius.circular(
-                    HStreamTokens.radiusButton,
-                  ),
-                  border: Border.all(color: c.border, width: 1),
-                ),
-                child: Icon(icon, size: 18, color: c.text),
-              ),
-              const SizedBox(width: 12),
+              Icon(icon, size: 22, color: c.muted),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

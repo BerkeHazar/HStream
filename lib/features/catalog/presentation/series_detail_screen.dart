@@ -244,8 +244,7 @@ class _SeriesContent extends ConsumerWidget {
               constraints: const BoxConstraints(maxWidth: 1100),
               child: HStreamSectionHeader(
                 title: l.episodes,
-                icon: Icons.format_list_numbered,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
               ),
             ),
           ),
@@ -351,6 +350,8 @@ class _SeriesContent extends ConsumerWidget {
                             padding: const EdgeInsets.all(10),
                             borderRadius: HStreamTokens.radiusCard,
                             backgroundColor: c.surface,
+                            focusedBackgroundColor: c.surfaceHigh,
+                            normalBorderColor: Colors.transparent,
                             semanticLabel: episode.name,
                             child: Row(
                               children: [
@@ -390,10 +391,19 @@ class _SeriesContent extends ConsumerWidget {
                                 ),
                                 const SizedBox(width: 4),
                                 DownloadActionButton(item: episode),
-                                Icon(
-                                  Icons.play_arrow,
-                                  color: c.muted,
-                                  size: 22,
+                                const SizedBox(width: 4),
+                                Container(
+                                  width: 32,
+                                  height: 32,
+                                  decoration: BoxDecoration(
+                                    color: c.surfaceHigh,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.play_arrow,
+                                    color: c.text,
+                                    size: 20,
+                                  ),
                                 ),
                               ],
                             ),

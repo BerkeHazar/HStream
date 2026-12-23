@@ -209,7 +209,7 @@
   "playback": "Oynatma",
   "hardwareDecoding": "Donanım hızlandırmalı çözme",
   "hardwareDecodingDesc": "Uygun olduğunda cihaz çözücüsünü kullanır. Görüntü bozuksa kapat.",
-  "hwAuto": "Otomatik (önerilen)",
+  "hwAuto": "Otomatik",
   "hwSoftware": "Yalnızca yazılım",
   "bufferMode": "Tampon",
   "bufferLowLatency": "Düşük gecikme",

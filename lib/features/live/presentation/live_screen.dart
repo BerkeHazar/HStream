@@ -185,7 +185,6 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                 HStreamIconButton(
                   icon: Icons.search,
                   tooltip: l.search,
-                  filled: true,
                   onPressed: () => context.go('/search'),
                 ),
               ],
