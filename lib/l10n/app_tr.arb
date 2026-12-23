@@ -219,6 +219,8 @@
   "autoPlayNext": "Sonraki bölümü otomatik oynat",
   "autoPlayNextDesc": "Bir bölüm bitince dizinin sonraki bölümüyle devam et.",
   "defaultSpeed": "Varsayılan hız",
+  "audioDelay": "Ses gecikmesi",
+  "audioDelayDesc": "Ses görüntüyle eşleşmiyorsa ayarlayın. Artı değer sesi geciktirir, eksi değer öne alır.",
   "defaultAspect": "Varsayılan en boy oranı",
   "profilesSection": "Profiller",
   "profilesDesc": "Her profilin kendi kaynakları, favorileri, geçmişi ve ebeveyn kilidi vardır.",

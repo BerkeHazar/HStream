@@ -200,6 +200,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           : speed.toString();
       return '$text×';
     }
+    String audioDelayLabel(int ms) {
+      if (ms == 0) return '0 ms';
+      return ms > 0 ? '+$ms ms' : '$ms ms';
+    }
 
     String bufferLabel(BufferMode mode) => switch (mode) {
       BufferMode.lowLatency => l.bufferLowLatency,
@@ -479,6 +483,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             onSelected: (value) => unawaited(
                               controller.updatePlayerSettings(
                                 player.copyWith(defaultSpeed: value),
+                              ),
+                            ),
+                          ),
+                          SettingsMenuTile<int>(
+                            icon: Icons.sync_alt,
+                            title: l.audioDelay,
+                            subtitle: l.audioDelayDesc,
+                            valueLabel: audioDelayLabel(player.audioDelayMs),
+                            options: [
+                              for (final ms in const [
+                                -500,
+                                -250,
+                                -100,
+                                -50,
+                                0,
+                                50,
+                                100,
+                                250,
+                                500,
+                              ])
+                                (
+                                  value: ms,
+                                  icon: ms == 0
+                                      ? Icons.sync
+                                      : ms < 0
+                                      ? Icons.fast_rewind_outlined
+                                      : Icons.fast_forward_outlined,
+                                  label: audioDelayLabel(ms),
+                                  subtitle: null,
+                                ),
+                            ],
+                            selected: player.audioDelayMs,
+                            onSelected: (value) => unawaited(
+                              controller.updatePlayerSettings(
+                                player.copyWith(audioDelayMs: value),
                               ),
                             ),
                           ),

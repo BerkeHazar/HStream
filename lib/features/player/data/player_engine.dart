@@ -132,6 +132,7 @@ class EngineConfig {
     required this.hardwareDecode,
     required this.bufferMode,
     this.preferredAudioLanguage = '',
+    this.audioDelayMs = 0,
   });
 
   final bool hardwareDecode;
@@ -140,16 +141,24 @@ class EngineConfig {
   /// Uygulama dili (`tr` / `en`). Boşsa otomatik seçim yapılmaz.
   final String preferredAudioLanguage;
 
+  /// Ses gecikmesi ayarı (milisaniye). Artı değer sesi geciktirir.
+  final int audioDelayMs;
+
   @override
   bool operator ==(Object other) =>
       other is EngineConfig &&
       other.hardwareDecode == hardwareDecode &&
       other.bufferMode == bufferMode &&
-      other.preferredAudioLanguage == preferredAudioLanguage;
+      other.preferredAudioLanguage == preferredAudioLanguage &&
+      other.audioDelayMs == audioDelayMs;
 
   @override
-  int get hashCode =>
-      Object.hash(hardwareDecode, bufferMode, preferredAudioLanguage);
+  int get hashCode => Object.hash(
+    hardwareDecode,
+    bufferMode,
+    preferredAudioLanguage,
+    audioDelayMs,
+  );
 }
 
 /// Tek bir oynatma motoru soyutlaması (media_kit, testlerde sahte motor).

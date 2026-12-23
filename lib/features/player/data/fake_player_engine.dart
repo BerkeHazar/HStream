@@ -107,10 +107,11 @@ class FakePlayerEngine implements PlayerEngine {
       return;
     }
     if (autoReady) {
+      // Duraklatılmış açılışta da ilk kare çizilir (mpv davranışı).
       _emit(
         _state.copyWith(
           status: play ? PlaybackStatus.playing : PlaybackStatus.paused,
-          firstFrameReady: play,
+          firstFrameReady: true,
           duration: _state.duration == Duration.zero
               ? const Duration(minutes: 42)
               : _state.duration,

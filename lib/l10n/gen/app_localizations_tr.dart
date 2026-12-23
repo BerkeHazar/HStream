@@ -711,6 +711,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get defaultSpeed => 'Varsayılan hız';
 
   @override
+  String get audioDelay => 'Ses gecikmesi';
+
+  @override
+  String get audioDelayDesc =>
+      'Ses görüntüyle eşleşmiyorsa ayarlayın. Artı değer sesi geciktirir, eksi değer öne alır.';
+
+  @override
   String get defaultAspect => 'Varsayılan en boy oranı';
 
   @override

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:media_kit/media_kit.dart';
@@ -251,11 +252,18 @@ class MediaKitPlayerEngine implements PlayerEngine {
     }
 
     await set('hwdec', _config.hardwareDecode ? 'auto-safe' : 'no');
-    // Android'de media_kit ses çıkışını `opensles`e sabitler; OpenSL ES bazı
-    // cihazlarda sesi görüntünün önüne alır ve dudak senkronu kayar. Önce
-    // `audiotrack` denenir; çalışmazsa `opensles`a, o da olmazsa otomatik
-    // seçime düşülür (sondaki virgül yedek sürücülere izin verir).
-    await set('ao', 'audiotrack,opensles,');
+    // Android'de önce AudioTrack denenir (zaman damgası OpenSL ES'ten daha
+    // doğrudur), olmazsa OpenSL ES'e düşülür. Yerel media_kit kopyasında bu
+    // açılış varsayılanı olarak da ayarlanır.
+    if (Platform.isAndroid) {
+      await set('ao', 'audiotrack,opensles');
+    }
+    // Ses-görüntü kayması için kullanıcı ayarı (saniye; artı değer sesi
+    // geciktirir).
+    await set(
+      'audio-delay',
+      (_config.audioDelayMs / 1000).toStringAsFixed(3),
+    );
     // Ses ana zaman kaynağıdır; görüntü her zaman sese göre hizalanır.
     await set('video-sync', 'audio');
     // Tampon profili: düşük gecikme hızlı kanal geçişi, yüksek tampon
@@ -341,6 +349,14 @@ class MediaKitPlayerEngine implements PlayerEngine {
           errorMessage: error.toString(),
         ),
       );
+    }
+    // Duraklatılmış açılışta medya yüklendi ama oynatma başlamadı; ilk karenin
+    // ve yüzeyin hazır olması bu durumda beklenir.
+    if (!_disposed &&
+        !play &&
+        !_playing &&
+        _state.status == PlaybackStatus.opening) {
+      _emit(_state.copyWith(status: PlaybackStatus.paused));
     }
     _startStatsTimer();
   }

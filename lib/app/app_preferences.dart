@@ -52,6 +52,7 @@ class PlayerSettings {
     this.aspectMode = AspectMode.contain,
     this.defaultSpeed = 1.0,
     this.autoPlayNext = true,
+    this.audioDelayMs = 0,
   });
 
   /// `auto-safe` (donanım) mı, yazılım (`no`) mı?
@@ -61,12 +62,16 @@ class PlayerSettings {
   final double defaultSpeed;
   final bool autoPlayNext;
 
+  /// Ses gecikmesi (ms). Artı değer sesi geciktirir, eksi değer öne alır.
+  final int audioDelayMs;
+
   PlayerSettings copyWith({
     bool? hardwareDecoding,
     BufferMode? bufferMode,
     AspectMode? aspectMode,
     double? defaultSpeed,
     bool? autoPlayNext,
+    int? audioDelayMs,
   }) {
     return PlayerSettings(
       hardwareDecoding: hardwareDecoding ?? this.hardwareDecoding,
@@ -74,6 +79,7 @@ class PlayerSettings {
       aspectMode: aspectMode ?? this.aspectMode,
       defaultSpeed: defaultSpeed ?? this.defaultSpeed,
       autoPlayNext: autoPlayNext ?? this.autoPlayNext,
+      audioDelayMs: audioDelayMs ?? this.audioDelayMs,
     );
   }
 }
@@ -96,6 +102,7 @@ class AppPreferences {
   static const _kAspectMode = 'hs.aspectMode';
   static const _kSpeed = 'hs.defaultSpeed';
   static const _kAutoPlayNext = 'hs.autoPlayNext';
+  static const _kAudioDelay = 'hs.audioDelayMs';
   static const _kHaptics = 'hs.haptics';
   static const _kAnimations = 'hs.animations';
   static const _kLiveLayout = 'hs.liveLayout';
@@ -187,6 +194,7 @@ class AppPreferences {
     ),
     defaultSpeed: _speedFromString(_prefs.getString(_kSpeed)),
     autoPlayNext: _prefs.getBool(_kAutoPlayNext) ?? true,
+    audioDelayMs: (_prefs.getInt(_kAudioDelay) ?? 0).clamp(-2000, 2000),
   );
 
   /// Dokunsal geri bildirim (varsayılan açık).
@@ -228,6 +236,7 @@ class AppPreferences {
     await _prefs.setString(_kAspectMode, settings.aspectMode.name);
     await _prefs.setString(_kSpeed, settings.defaultSpeed.toString());
     await _prefs.setBool(_kAutoPlayNext, settings.autoPlayNext);
+    await _prefs.setInt(_kAudioDelay, settings.audioDelayMs.clamp(-2000, 2000));
   }
 
   double _speedFromString(String? raw) {

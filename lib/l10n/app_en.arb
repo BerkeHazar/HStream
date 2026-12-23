@@ -329,6 +329,8 @@
   "autoPlayNext": "Auto-play next episode",
   "autoPlayNextDesc": "When an episode ends, continue with the next one in the series.",
   "defaultSpeed": "Default speed",
+  "audioDelay": "Audio delay",
+  "audioDelayDesc": "Adjust when sound does not match the picture. Positive delays audio, negative advances it.",
   "defaultAspect": "Default aspect ratio",
   "profilesSection": "Profiles",
   "profilesDesc": "Each profile has its own sources, favorites, history, and parental locks.",

@@ -661,17 +661,22 @@ class PooledPlayerService implements PlayerService {
           state.status != PlaybackStatus.error &&
           state.status != PlaybackStatus.idle;
 
+      // Dizi/film (VOD) duraklatılmış açılır: yüzey boyutu ve ses/altyazı
+      // seçimi oynatma başlamadan önce tamamlanır. Böylece mpv video çıkışını
+      // yeniden kurarken veya parça değiştirirken ses akışı kesilmez; oynatma
+      // ses ve görüntü birlikte hazır olduğunda başlar.
+      final preparePaused = !track.isLive;
       final Future<void> openFuture;
       if (sameMediaLoaded) {
         if (startPosition != null && startPosition > Duration.zero) {
           await engine.seek(startPosition);
         }
-        openFuture = engine.play();
+        openFuture = preparePaused ? Future<void>.value() : engine.play();
       } else {
         openFuture = engine.open(
           source.url,
           headers: source.headers,
-          play: true,
+          play: !preparePaused,
           startPosition: startPosition,
         );
       }
@@ -686,12 +691,44 @@ class PooledPlayerService implements PlayerService {
         await engine.setVolume(_volume);
         if (!_isCurrent(engine, generation)) return;
       }
-      final ready = await engine.waitForFirstFrame(
-        timeout: _firstFrameTimeout(track),
+      var ready = await engine.waitForFirstFrame(
+        timeout: preparePaused
+            ? const Duration(seconds: 6)
+            : _firstFrameTimeout(track),
       );
       if (!_isCurrent(engine, generation)) return;
-      final readyState = engine.state;
-      if (readyState.status == PlaybackStatus.error || !ready) {
+      var readyState = engine.state;
+      if (readyState.status == PlaybackStatus.error) {
+        _switching = false;
+        _fail(
+          track,
+          readyState.errorMessage ?? '',
+          generation,
+          engine,
+        );
+        return;
+      }
+      if (!ready && preparePaused) {
+        // İlk kare duraklatılmışken çizilmediyse normal akışa dön.
+        await engine.play();
+        if (!_isCurrent(engine, generation)) return;
+        ready = await engine.waitForFirstFrame(
+          timeout: _firstFrameTimeout(track),
+        );
+        if (!_isCurrent(engine, generation)) return;
+        readyState = engine.state;
+        if (readyState.status == PlaybackStatus.error) {
+          _switching = false;
+          _fail(
+            track,
+            readyState.errorMessage ?? '',
+            generation,
+            engine,
+          );
+          return;
+        }
+      }
+      if (!ready) {
         _switching = false;
         _fail(
           track,
@@ -725,9 +762,19 @@ class PooledPlayerService implements PlayerService {
       }
       _reconnectAttempt = 0;
       _lastPosition = finalState.position;
+      var startStatus = finalState.status;
+      if (preparePaused) {
+        if (_manualPause) {
+          startStatus = PlaybackStatus.paused;
+        } else {
+          await engine.play();
+          if (!_isCurrent(engine, generation)) return;
+          startStatus = PlaybackStatus.playing;
+        }
+      }
       _publish(
         _snapshot.copyWith(
-          status: finalState.status,
+          status: startStatus,
           firstFrameReady: true,
           position: finalState.position,
           duration: finalState.duration,

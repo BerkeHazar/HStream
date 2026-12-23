@@ -156,6 +156,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         hardwareDecode: settings.hardwareDecoding,
         bufferMode: settings.bufferMode,
         preferredAudioLanguage: appLanguage,
+        audioDelayMs: settings.audioDelayMs,
       ),
       trackPreferences: ref.read(trackPreferenceStoreProvider),
     );

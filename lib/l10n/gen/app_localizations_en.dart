@@ -709,6 +709,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get defaultSpeed => 'Default speed';
 
   @override
+  String get audioDelay => 'Audio delay';
+
+  @override
+  String get audioDelayDesc =>
+      'Adjust when sound does not match the picture. Positive delays audio, negative advances it.';
+
+  @override
   String get defaultAspect => 'Default aspect ratio';
 
   @override

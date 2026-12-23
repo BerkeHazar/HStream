@@ -32,6 +32,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = AppPreferences(await SharedPreferences.getInstance());
     expect(prefs.playerSettings.bufferMode, BufferMode.lowLatency);
+    expect(prefs.playerSettings.audioDelayMs, 0);
 
     const settings = PlayerSettings(
       hardwareDecoding: false,
@@ -39,6 +40,7 @@ void main() {
       aspectMode: AspectMode.ratio4x3,
       defaultSpeed: 1.25,
       autoPlayNext: false,
+      audioDelayMs: 150,
     );
     await prefs.setPlayerSettings(settings);
     final loaded = prefs.playerSettings;
@@ -47,6 +49,7 @@ void main() {
     expect(loaded.aspectMode, AspectMode.ratio4x3);
     expect(loaded.defaultSpeed, 1.25);
     expect(loaded.autoPlayNext, isFalse);
+    expect(loaded.audioDelayMs, 150);
 
     SharedPreferences.setMockInitialValues({'hs.bufferMode': 'bilinmeyen'});
     final unknown = AppPreferences(await SharedPreferences.getInstance());

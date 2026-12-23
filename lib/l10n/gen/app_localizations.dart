@@ -1409,6 +1409,18 @@ abstract class AppLocalizations {
   /// **'Default speed'**
   String get defaultSpeed;
 
+  /// No description provided for @audioDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio delay'**
+  String get audioDelay;
+
+  /// No description provided for @audioDelayDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust when sound does not match the picture. Positive delays audio, negative advances it.'**
+  String get audioDelayDesc;
+
   /// No description provided for @defaultAspect.
   ///
   /// In en, this message translates to:
