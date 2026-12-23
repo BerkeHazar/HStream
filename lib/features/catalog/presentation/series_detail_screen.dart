@@ -351,7 +351,7 @@ class _SeriesContent extends ConsumerWidget {
                             borderRadius: HStreamTokens.radiusCard,
                             backgroundColor: c.surface,
                             focusedBackgroundColor: c.surfaceHigh,
-                            normalBorderColor: Colors.transparent,
+                            normalBorderColor: c.border,
                             semanticLabel: episode.name,
                             child: Row(
                               children: [

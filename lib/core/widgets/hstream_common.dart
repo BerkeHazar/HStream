@@ -45,10 +45,11 @@ class HStreamTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.hstreamColors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: c.surfaceHigh,
         borderRadius: BorderRadius.circular(HStreamTokens.radiusBadge),
+        border: Border.all(color: c.border, width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

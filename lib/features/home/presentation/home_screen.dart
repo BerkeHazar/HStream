@@ -90,7 +90,7 @@ class HomeScreen extends ConsumerWidget {
                         borderRadius: HStreamTokens.radiusButton,
                         backgroundColor: c.surfaceHigh.withValues(alpha: 0.65),
                         focusedBackgroundColor: c.surfaceHigh,
-                        normalBorderColor: Colors.transparent,
+                        normalBorderColor: c.border,
                         semanticLabel: l.switchProfile,
                         // Başlıktaki tüm düğmelerle aynı 44 px yükseklik.
                         child: SizedBox(
@@ -659,7 +659,7 @@ class _DownloadCard extends StatelessWidget {
       borderRadius: HStreamTokens.radiusCard,
       backgroundColor: c.surface,
       focusedBackgroundColor: c.surfaceHigh,
-      normalBorderColor: Colors.transparent,
+      normalBorderColor: c.border,
       semanticLabel: item.name,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -791,7 +791,7 @@ class _ChannelRow extends StatelessWidget {
                 borderRadius: HStreamTokens.radiusCard,
                 backgroundColor: c.surface,
                 focusedBackgroundColor: c.surfaceHigh,
-                normalBorderColor: Colors.transparent,
+                normalBorderColor: c.border,
                 semanticLabel: item.name,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -863,7 +863,7 @@ class _QuickAccessCard extends StatelessWidget {
       borderRadius: HStreamTokens.radiusCard,
       backgroundColor: c.surface,
       focusedBackgroundColor: c.surfaceHigh,
-      normalBorderColor: Colors.transparent,
+      normalBorderColor: c.border,
       semanticLabel: label,
       child: SizedBox(
         height: 32,

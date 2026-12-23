@@ -10,6 +10,7 @@ import '../../../../core/database/daos/catalog_dao.dart';
 import '../../../../core/database/enums.dart';
 import '../../../../core/motion/hstream_motion.dart';
 import '../../../../core/theme/hstream_colors.dart';
+import '../../../../core/utils/search_text.dart';
 import '../../../../core/widgets/hstream_common.dart';
 import '../../../../core/widgets/hstream_focus_card.dart';
 import '../../../../l10n/gen/app_localizations.dart';
@@ -55,7 +56,7 @@ class HStreamPosterCard extends StatelessWidget {
       borderRadius: HStreamTokens.radiusCard,
       backgroundColor: c.surface,
       focusedBackgroundColor: c.surfaceHigh,
-      normalBorderColor: Colors.transparent,
+      normalBorderColor: c.border,
       semanticLabel: item.name,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,38 +74,32 @@ class HStreamPosterCard extends StatelessWidget {
                       : Icons.movie_outlined,
                   fallbackIconSize: 30,
                 ),
-                // Poster üzerinde tür/yıl rozeti yoktur; sanat eseri kendi
-                // başına konuşur, bu bilgiler ayrıntı sayfasında durur.
+                if (item.kind == MediaKind.series)
+                  Positioned(
+                    left: 8,
+                    top: 8,
+                    child: HStreamTag(
+                      toLocaleUpperCase(
+                        AppLocalizations.of(context).typeSeries,
+                      ),
+                    ),
+                  )
+                else if (item.year != null)
+                  Positioned(
+                    left: 8,
+                    top: 8,
+                    child: HStreamTag('${item.year}'),
+                  ),
                 if (footerLabel != null && footerLabel!.isNotEmpty)
                   Positioned(
                     left: 8,
                     right: 8,
-                    bottom: (progress != null && ratio > 0) ? 14 : 8,
+                    bottom: (progress != null && ratio > 0) ? 16 : 8,
                     child: Align(
                       alignment: Alignment.bottomLeft,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: c.playerSurface.withValues(alpha: 0.86),
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 3,
-                          ),
-                          child: Text(
-                            footerLabel!,
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  color: c.text,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.1,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                          ),
-                        ),
+                      child: HStreamTag(
+                        footerLabel!,
+                        icon: Icons.play_arrow,
                       ),
                     ),
                   ),
@@ -142,7 +137,7 @@ class HStreamPosterCard extends StatelessWidget {
           // Başlık alanı sabit yüksekliktedir; kart genişliği değişse de
           // uzun film / dizi adları iki satırda düzgün sığar.
           SizedBox(
-            height: 56,
+            height: 58,
             child: MediaQuery.withClampedTextScaling(
               maxScaleFactor: 1.2,
               child: Padding(
@@ -209,7 +204,7 @@ class HStreamChannelTile extends StatelessWidget {
             borderRadius: HStreamTokens.radiusCard,
             backgroundColor: c.surface,
             focusedBackgroundColor: c.surfaceHigh,
-            normalBorderColor: Colors.transparent,
+            normalBorderColor: c.border,
             semanticLabel: item.name,
             child: Row(
               children: [
@@ -318,7 +313,7 @@ class HStreamChip extends StatelessWidget {
       focusedBackgroundColor: selected
           ? Color.alphaBlend(c.text.withValues(alpha: 0.14), c.accent)
           : c.surfaceHigh,
-      normalBorderColor: selected ? c.accent : Colors.transparent,
+      normalBorderColor: selected ? c.accent : c.border,
       focusedBorderColor: selected ? c.text : c.accent,
       semanticLabel: label,
       child: Row(
