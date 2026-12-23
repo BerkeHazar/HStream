@@ -258,7 +258,7 @@ flutter test
 ## Tasarım ve marka
 
 - Tema renkleri yalnızca `lib/core/theme/hstream_colors.dart` içindeki `HStreamColors` uzantısında tutulur; widget'larda sabit renk kullanılmaz.
-- Palet nötr mürekkep zeminler ve tek bir amber vurgu kullanır; vurgu yalnızca odak, seçili durum ve ana eylem içindir. Gradyan, gölge, blur ve ikon kutucuğu kullanılmaz.
+- Palet mor tonlu zeminleri ve lavanta vurguyu kullanır; vurgu yalnızca odak, seçili durum ve ana eylem içindir. Gradyan, gölge, blur ve ikon kutucuğu kullanılmaz.
 - Marka görselleri `python tool/generate_brand.py`, Android ikon/afiş/açılış görselleri `python tool/generate_android_res.py` ile yeniden üretilebilir.
 - Yazı tipleri `assets/fonts/` altında OFL lisanslarıyla paketlenmiştir.
 - Hareket 140–300 ms ve `Curves.easeOutCubic` kullanır; sistemde "hareketi azalt" açıkken veya Ayarlar > Animasyonlar kapalıyken animasyonlar ve odak kayması kapanır.

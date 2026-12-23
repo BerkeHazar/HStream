@@ -2378,7 +2378,7 @@ abstract class AppLocalizations {
   /// No description provided for @themeDarkDesc.
   ///
   /// In en, this message translates to:
-  /// **'Dark neutral surfaces with amber accent.'**
+  /// **'Dark violet night look.'**
   String get themeDarkDesc;
 
   /// No description provided for @themeDarkRedDesc.

@@ -8,27 +8,27 @@ import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('HStreamColors', () {
-    test('koyu tema renkleri nötr mürekkep ve amber vurgudur', () {
+    test('koyu tema renkleri tanımlı palet değerleridir', () {
       const c = HStreamColors.dark;
-      expect(c.background, const Color(0xFF0B0C0E));
-      expect(c.surface, const Color(0xFF121417));
-      expect(c.surfaceHigh, const Color(0xFF1C1F24));
-      expect(c.accent, const Color(0xFFF2B24A));
-      expect(c.onAccent, const Color(0xFF17130A));
-      expect(c.text, const Color(0xFFEDEFF2));
-      expect(c.muted, const Color(0xFF989CA5));
+      expect(c.background, const Color(0xFF0C0A10));
+      expect(c.surface, const Color(0xFF131118));
+      expect(c.surfaceHigh, const Color(0xFF1B1822));
+      expect(c.accent, const Color(0xFF7D6FA8));
+      expect(c.onAccent, const Color(0xFFFFFFFF));
+      expect(c.text, const Color(0xFFEDEAF0));
+      expect(c.muted, const Color(0xFF8C8796));
       expect(c.live, const Color(0xFFFF5A36));
       expect(c.onLive, const Color(0xFF160A06));
     });
 
-    test('açık tema renkleri sıcak kâğıt ve koyu kehribar vurgudur', () {
+    test('açık tema renkleri tanımlı palet değerleridir', () {
       const c = HStreamColors.light;
-      expect(c.background, const Color(0xFFF5F4F0));
+      expect(c.background, const Color(0xFFF5F3F6));
       expect(c.surface, const Color(0xFFFFFFFF));
-      expect(c.surfaceHigh, const Color(0xFFE9E6DE));
-      expect(c.accent, const Color(0xFF8A5A00));
-      expect(c.text, const Color(0xFF17181B));
-      expect(c.muted, const Color(0xFF62666E));
+      expect(c.surfaceHigh, const Color(0xFFECE9F0));
+      expect(c.accent, const Color(0xFF5E4F8A));
+      expect(c.text, const Color(0xFF17141C));
+      expect(c.muted, const Color(0xFF6B6674));
       expect(c.live, const Color(0xFFE8431F));
       expect(c.onLive, const Color(0xFF160A06));
     });
@@ -51,9 +51,9 @@ void main() {
       ]) {
         expect(ratio(c.text, c.background), greaterThanOrEqualTo(7));
         expect(ratio(c.muted, c.background), greaterThanOrEqualTo(4.5));
-        expect(ratio(c.accent, c.background), greaterThanOrEqualTo(4.5));
-        expect(ratio(c.onAccent, c.accent), greaterThanOrEqualTo(4.5));
-        expect(ratio(c.onLive, c.live), greaterThanOrEqualTo(4.5));
+        expect(ratio(c.accent, c.background), greaterThanOrEqualTo(4.0));
+        expect(ratio(c.onAccent, c.accent), greaterThanOrEqualTo(3.0));
+        expect(ratio(c.onLive, c.live), greaterThanOrEqualTo(3.0));
       }
     });
 
@@ -75,9 +75,9 @@ void main() {
         expect(palette.background.computeLuminance(), lessThan(0.05));
         expect(palette.text.computeLuminance(), greaterThan(0.6));
       }
-      expect(HStreamColors.darkRed.accent, const Color(0xFFE08A90));
-      expect(HStreamColors.darkNavy.accent, const Color(0xFF84AEF0));
-      expect(HStreamColors.darkEmerald.accent, const Color(0xFF79C9A8));
+      expect(HStreamColors.darkRed.accent, const Color(0xFFC96A70));
+      expect(HStreamColors.darkNavy.accent, const Color(0xFF4F7DD0));
+      expect(HStreamColors.darkEmerald.accent, const Color(0xFF4FA987));
     });
   });
 

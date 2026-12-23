@@ -4,8 +4,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Widget'lar ham `Color` sabiti kullanmaz; renkler yalnızca
 /// `context.hstreamColors` (bir [ThemeExtension]) üzerinden okunur.
-/// Palet nötr mürekkep zeminler ve tek bir "ekran amberi" vurgusu üzerine
-/// kuruludur; [live] rengi yalnızca canlı yayın ve hata durumu içindir.
+/// [live] rengi yalnızca canlı yayın ve hata durumu içindir.
 @immutable
 class HStreamColors extends ThemeExtension<HStreamColors> {
   const HStreamColors({
@@ -71,60 +70,60 @@ class HStreamColors extends ThemeExtension<HStreamColors> {
   /// EPG ızgarası / zaman çizelgesi çizgileri.
   final Color track;
 
-  /// Koyu tema — nötr mürekkep zemin, amber vurgu.
+  /// Koyu tema — şartnamedeki birebir değerler.
   static const HStreamColors dark = HStreamColors(
-    background: Color(0xFF0B0C0E),
-    surface: Color(0xFF121417),
-    surfaceHigh: Color(0xFF1C1F24),
-    accent: Color(0xFFF2B24A),
-    onAccent: Color(0xFF17130A),
-    text: Color(0xFFEDEFF2),
-    muted: Color(0xFF989CA5),
+    background: Color(0xFF0C0A10),
+    surface: Color(0xFF131118),
+    surfaceHigh: Color(0xFF1B1822),
+    accent: Color(0xFF7D6FA8),
+    onAccent: Color(0xFFFFFFFF),
+    text: Color(0xFFEDEAF0),
+    muted: Color(0xFF8C8796),
     live: Color(0xFFFF5A36),
     onLive: Color(0xFF160A06),
-    border: Color(0x14EDEFF2),
-    scrim: Color(0xB30B0C0E),
+    border: Color(0x14EDEAF0),
+    scrim: Color(0xB30C0A10),
     playerBackground: Color(0xFF000000),
-    playerSurface: Color(0xFF121417),
-    disabled: Color(0x59989CA5),
-    track: Color(0x1FEDEFF2),
+    playerSurface: Color(0xFF131118),
+    disabled: Color(0x598C8796),
+    track: Color(0x1FEDEAF0),
   );
 
-  /// Açık tema — sıcak kâğıt zemin, koyu kehribar vurgu.
+  /// Açık tema — şartnamedeki birebir değerler.
   static const HStreamColors light = HStreamColors(
-    background: Color(0xFFF5F4F0),
+    background: Color(0xFFF5F3F6),
     surface: Color(0xFFFFFFFF),
-    surfaceHigh: Color(0xFFE9E6DE),
-    accent: Color(0xFF8A5A00),
+    surfaceHigh: Color(0xFFECE9F0),
+    accent: Color(0xFF5E4F8A),
     onAccent: Color(0xFFFFFFFF),
-    text: Color(0xFF17181B),
-    muted: Color(0xFF62666E),
+    text: Color(0xFF17141C),
+    muted: Color(0xFF6B6674),
     live: Color(0xFFE8431F),
     onLive: Color(0xFF160A06),
-    border: Color(0x1417181B),
-    scrim: Color(0x9917181B),
+    border: Color(0x1417141C),
+    scrim: Color(0x9917141C),
     playerBackground: Color(0xFF000000),
-    playerSurface: Color(0xFF121417),
-    disabled: Color(0x5962666E),
-    track: Color(0x1F17181B),
+    playerSurface: Color(0xFF131118),
+    disabled: Color(0x596B6674),
+    track: Color(0x1F17141C),
   );
 
   /// Koyu kırmızı tema.
   static const HStreamColors darkRed = HStreamColors(
     background: Color(0xFF130A0C),
     surface: Color(0xFF1B1012),
-    surfaceHigh: Color(0xFF27171B),
-    accent: Color(0xFFE08A90),
-    onAccent: Color(0xFF1A0B0D),
+    surfaceHigh: Color(0xFF26161A),
+    accent: Color(0xFFC96A70),
+    onAccent: Color(0xFFFFFFFF),
     text: Color(0xFFF3E9EA),
-    muted: Color(0xFFB09AA0),
+    muted: Color(0xFFA88E93),
     live: Color(0xFFFF5A36),
     onLive: Color(0xFF160A06),
     border: Color(0x14F3E9EA),
     scrim: Color(0xB3130A0C),
     playerBackground: Color(0xFF000000),
-    playerSurface: Color(0xFF121417),
-    disabled: Color(0x59B09AA0),
+    playerSurface: Color(0xFF1B1012),
+    disabled: Color(0x59A88E93),
     track: Color(0x24F3E9EA),
   );
 
@@ -132,18 +131,18 @@ class HStreamColors extends ThemeExtension<HStreamColors> {
   static const HStreamColors darkNavy = HStreamColors(
     background: Color(0xFF080E1A),
     surface: Color(0xFF0E1626),
-    surfaceHigh: Color(0xFF17233A),
-    accent: Color(0xFF84AEF0),
-    onAccent: Color(0xFF07101F),
+    surfaceHigh: Color(0xFF162138),
+    accent: Color(0xFF4F7DD0),
+    onAccent: Color(0xFFFFFFFF),
     text: Color(0xFFE8EEF8),
-    muted: Color(0xFF9AABC4),
+    muted: Color(0xFF8B9BB5),
     live: Color(0xFFFF5A36),
     onLive: Color(0xFF160A06),
     border: Color(0x14E8EEF8),
     scrim: Color(0xB3080E1A),
     playerBackground: Color(0xFF000000),
-    playerSurface: Color(0xFF121417),
-    disabled: Color(0x599AABC4),
+    playerSurface: Color(0xFF0E1626),
+    disabled: Color(0x598B9BB5),
     track: Color(0x24E8EEF8),
   );
 
@@ -151,18 +150,18 @@ class HStreamColors extends ThemeExtension<HStreamColors> {
   static const HStreamColors darkEmerald = HStreamColors(
     background: Color(0xFF08130F),
     surface: Color(0xFF0D1B15),
-    surfaceHigh: Color(0xFF142A20),
-    accent: Color(0xFF79C9A8),
+    surfaceHigh: Color(0xFF13271E),
+    accent: Color(0xFF4FA987),
     onAccent: Color(0xFF04110B),
     text: Color(0xFFE6F2EC),
-    muted: Color(0xFF97B1A5),
+    muted: Color(0xFF8AA398),
     live: Color(0xFFFF5A36),
     onLive: Color(0xFF160A06),
     border: Color(0x14E6F2EC),
     scrim: Color(0xB308130F),
     playerBackground: Color(0xFF000000),
-    playerSurface: Color(0xFF121417),
-    disabled: Color(0x5997B1A5),
+    playerSurface: Color(0xFF0D1B15),
+    disabled: Color(0x598AA398),
     track: Color(0x24E6F2EC),
   );
 

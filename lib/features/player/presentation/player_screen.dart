@@ -1237,10 +1237,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     );
   }
 
-  /// Oynatıcı kaplaması her temada aynı görünür: nötr koyu yüzeyler ve amber
-  /// vurgu. Oynat/duraklat düğmesi ve ilerleme çubuğu hiçbir temada eski mor
-  /// tonu almaz.
-  HStreamColors _chromeColors(HStreamColors c) => HStreamColors.dark;
+  /// Oynatıcı kaplaması için koyu palet: seçili temanın vurgu rengini korur,
+  /// metin ve yüzeyleri her temada okunur koyu tonlara sabitler.
+  HStreamColors _chromeColors(HStreamColors c) => HStreamColors.dark.copyWith(
+    accent: c.accent,
+    onAccent: c.onAccent,
+    live: c.live,
+  );
 
   Widget _chrome(HStreamColors c, Widget child) {
     final palette = _chromeColors(c);
@@ -1522,7 +1525,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: c.playerSurface.withValues(alpha: 0.78),
+                color: Colors.transparent,
                 borderRadius: BorderRadius.circular(HStreamTokens.radiusButton),
               ),
               child: Padding(
@@ -2043,7 +2046,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     return Column(
       children: [
         ColoredBox(
-          color: c.playerSurface.withValues(alpha: 0.88),
+          color: Colors.transparent,
           child: SafeArea(
             bottom: false,
             child: Padding(
@@ -2237,7 +2240,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               : const SizedBox.shrink(),
         ),
         ColoredBox(
-          color: c.playerSurface.withValues(alpha: 0.88),
+          color: Colors.transparent,
           child: SafeArea(
             top: false,
             child: Padding(

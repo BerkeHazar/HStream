@@ -1241,7 +1241,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get themeLightDesc => 'Aydınlık, sade arayüz.';
 
   @override
-  String get themeDarkDesc => 'Koyu nötr zemin ve amber vurgu.';
+  String get themeDarkDesc => 'Koyu mor gece görünümü.';
 
   @override
   String get themeDarkRedDesc => 'Koyu kırmızı tonlar.';

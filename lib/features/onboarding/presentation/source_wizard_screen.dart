@@ -447,11 +447,28 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
                     children: [
                       header,
                       Expanded(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.only(top: 20, bottom: 16),
-                          child: _step == _WizardStep.welcome
-                              ? Center(child: body)
-                              : body,
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            return SingleChildScrollView(
+                              padding: const EdgeInsets.only(top: 20, bottom: 16),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: math.max(
+                                    constraints.maxHeight - 36,
+                                    0,
+                                  ),
+                                ),
+                                child: _step == _WizardStep.welcome
+                                    ? Center(child: body)
+                                    : Center(
+                                        child: SizedBox(
+                                          width: double.infinity,
+                                          child: body,
+                                        ),
+                                      ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                       footer,
@@ -480,7 +497,12 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
                       ),
                       child: _step == _WizardStep.welcome
                           ? Center(child: body)
-                          : Align(alignment: Alignment.topLeft, child: body),
+                          : Center(
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: body,
+                              ),
+                            ),
                     ),
                   );
                 },
