@@ -47,7 +47,13 @@ final favoriteMediaProvider =
       final profileId = ref.watch(activeProfileIdProvider);
       ref.watch(catalogChangesProvider);
       if (profileId == null) return const [];
-      return ref.watch(catalogRepositoryProvider).getFavorites(profileId: profileId);
+      return ref
+          .watch(catalogRepositoryProvider)
+          .getFavorites(
+            profileId: profileId,
+            excludedCategoryIds: ref.watch(hiddenCategoryIdsProvider),
+            hideAdult: ref.watch(parentalLockUnknownProvider),
+          );
     });
 
 /// Tür başına favori film / diziler.
@@ -59,6 +65,8 @@ final mediaFavoritesProvider =
       return ref.watch(catalogRepositoryProvider).getFavorites(
         profileId: profileId,
         kind: kind,
+        excludedCategoryIds: ref.watch(hiddenCategoryIdsProvider),
+        hideAdult: ref.watch(parentalLockUnknownProvider),
       );
     });
 
@@ -79,13 +87,21 @@ Future<List<MediaItem>> _homeShelf(Ref ref, MediaKind kind) async {
   final profileId = ref.watch(activeProfileIdProvider);
   ref.watch(catalogChangesProvider);
   final hidden = ref.watch(hiddenCategoryIdsProvider);
+  final lockUnknown = ref.watch(parentalLockUnknownProvider);
   if (profileId == null) return const [];
   final page = await ref
       .watch(catalogRepositoryProvider)
-      .getMediaPage(profileId: profileId, kind: kind, limit: 20);
+      .getMediaPage(
+        profileId: profileId,
+        kind: kind,
+        limit: 20,
+        excludedCategoryIds: hidden,
+        hideAdult: lockUnknown,
+      );
   return [
     for (final item in page)
-      if (item.categoryId == null || !hidden.contains(item.categoryId)) item,
+      if (item.categoryId == null || !hidden.contains(item.categoryId))
+        if (!(lockUnknown && item.isAdult)) item,
   ];
 }
 

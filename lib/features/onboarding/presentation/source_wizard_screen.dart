@@ -187,6 +187,9 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
 
   void _handlePrimary() {
     FocusManager.instance.primaryFocus?.unfocus();
+    // Gönderim adımları kendi doğrulamasını yapar; diğer adımlarda klavyeden
+    // gelen "İleri" geçersiz girdiyle ilerlememeli.
+    if (!_isSubmitStep(_step) && !_canGoNext) return;
     if (_step == _WizardStep.welcome) {
       setState(() => _step = _WizardStep.kind);
       return;
@@ -422,20 +425,28 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
     final header = _buildHeader(l, c);
     final footer = _buildFooter(l, isTv: isTv);
 
-    final Widget content;
-    if (tablet) {
-      content = LayoutBuilder(
-        builder: (context, constraints) {
-          final height = math
-              .min(math.max(constraints.maxHeight - 64, 360), 760.0)
-              .toDouble();
-          return Center(
+    // Telefon ve tablet aynı çerçeveli kartı kullanır; yalnızca dış boşluk ve
+    // iç dolgu cihaz boyuna göre biraz değişir.
+    final Widget content = LayoutBuilder(
+      builder: (context, constraints) {
+        final edge = tablet ? 24.0 : 16.0;
+        final vPad = tablet ? 24.0 : 12.0;
+        final available = constraints.maxHeight - vPad * 2;
+        // Çok kısa alanda (yatay telefon + klavye) kart en az 320 px kalır;
+        // dıştaki kaydırma sayesinde alt kısım erişilebilir olur.
+        final height = math.min(math.max(available, 320.0), 760.0);
+        final hPad = tablet ? 32.0 : 22.0;
+        final topPad = tablet ? 24.0 : 18.0;
+        final bottomPad = tablet ? 30.0 : 20.0;
+        final Widget card = Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: edge, vertical: vPad),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 560),
               child: SizedBox(
                 height: height,
                 child: Container(
-                  padding: const EdgeInsets.fromLTRB(32, 24, 32, 30),
+                  padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, bottomPad),
                   decoration: BoxDecoration(
                     color: c.surface,
                     borderRadius: BorderRadius.circular(
@@ -477,42 +488,14 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
                 ),
               ),
             ),
-          );
-        },
-      );
-    } else {
-      content = Padding(
-        padding: const EdgeInsets.fromLTRB(24, 14, 24, 4),
-        child: Column(
-          children: [
-            header,
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.only(top: 20, bottom: 28),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minHeight: math.max(constraints.maxHeight - 48, 0),
-                      ),
-                      child: _step == _WizardStep.welcome
-                          ? Center(child: body)
-                          : Center(
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: body,
-                              ),
-                            ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            footer,
-          ],
-        ),
-      );
-    }
+          ),
+        );
+        if (available < 320) {
+          return SingleChildScrollView(child: card);
+        }
+        return card;
+      },
+    );
 
     return PopScope(
       canPop: _step != _WizardStep.syncing,
@@ -877,8 +860,11 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
           const SizedBox(height: 28),
           DecoratedBox(
             decoration: BoxDecoration(
-              color: c.surface,
+              // Kart yüzeyi `surface`; özellik kutusu ondan ayrışan ikinci
+              // yüzey ve ince kenarlıkla durur.
+              color: c.surfaceHigh.withValues(alpha: 0.7),
               borderRadius: BorderRadius.circular(HStreamTokens.radiusCard),
+              border: Border.all(color: c.border, width: 1),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

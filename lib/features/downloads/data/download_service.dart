@@ -32,6 +32,10 @@ class DownloadService {
   final PlaybackTrackResolver _resolver;
 
   final Map<String, SegmentedDownloader> _active = {};
+
+  /// Aynı içerik için ikinci bir indirme başlatılmasını engelleyen işaretler.
+  /// `_run` içinde ilk beklemeden önce eklenir, bitince kaldırılır.
+  final Set<String> _claimed = <String>{};
   final Map<int, int> _lastNotifiedPercent = {};
   final Map<String, DateTime> _lastDbProgressWrite = {};
   final List<Future<void> Function()> _queue = [];
@@ -72,7 +76,7 @@ class DownloadService {
           await _dao.deleteEntry(entry.profileId, entry.mediaId);
           continue;
         }
-        final file = await _targetFile(item);
+        final file = await _targetFile(item, entry.profileId);
         _enqueueRun(entry.profileId, item, file);
       }
     } catch (_) {
@@ -109,7 +113,7 @@ class DownloadService {
       ),
     );
     unawaited(_initNotifications());
-    final file = await _targetFile(item);
+    final file = await _targetFile(item, profileId);
     _enqueueRun(profileId, item, file);
   }
 
@@ -197,6 +201,9 @@ class DownloadService {
       return;
     }
     final key = _key(profileId, item.id);
+    // Çift dokunuşta iki _run başlayabilir; ilk beklemeden önce sahiplen.
+    if (_claimed.contains(key)) return;
+    _claimed.add(key);
     final downloader = SegmentedDownloader();
     _active[key] = downloader;
     // Tamamlanan dosya önce geçici ada yazılır; kayıt hâlâ geçerliyse asıl
@@ -263,6 +270,16 @@ class DownloadService {
       }
       if (await file.exists()) await file.delete();
       await staged.rename(file.path);
+      // Yeniden adlandırma sırasında kayıt silinmiş/iptal edilmiş olabilir;
+      // bu durumda dosyayı yetim bırakma.
+      final afterRename = await _dao.getEntry(profileId, item.id);
+      if (_disposed ||
+          afterRename == null ||
+          afterRename.status == DownloadStatus.cancelled) {
+        await _deleteQuietly(file);
+        await _deleteDirQuietly(partsDir);
+        return;
+      }
       final size = await file.length();
       await _deleteDirQuietly(partsDir);
       await _dao.setStatus(
@@ -299,7 +316,10 @@ class DownloadService {
       await _markFailed(profileId, item.id, error.toString());
       _cancelNotification(item.id);
     } finally {
-      _active.remove(key);
+      _claimed.remove(key);
+      // Bu çalıştırma sırasında aynı anahtar için yeni bir indirme başlamışsa
+      // onu haritadan düşürme.
+      if (identical(_active[key], downloader)) _active.remove(key);
       _lastDbProgressWrite.remove(key);
       downloader.close();
     }
@@ -341,7 +361,7 @@ class DownloadService {
     try {
       final item = await _repository.getMediaById(mediaId);
       if (item != null) {
-        final file = await _targetFile(item);
+        final file = await _targetFile(item, profileId);
         await _cleanupDownloadFiles(file);
       }
     } catch (_) {
@@ -374,7 +394,7 @@ class DownloadService {
     }
   }
 
-  Future<File> _targetFile(MediaItem item) async {
+  Future<File> _targetFile(MediaItem item, int profileId) async {
     final docs = await getApplicationDocumentsDirectory();
     final dir = Directory(p.join(docs.path, 'downloads'));
     final ext = _extensionFor(item);
@@ -383,7 +403,9 @@ class DownloadService {
     final suffix = safeUrl.length > 24
         ? safeUrl.substring(safeUrl.length - 24)
         : safeUrl;
-    return File(p.join(dir.path, '${item.id}_$suffix.$ext'));
+    // Profil kimliği dosya adında: aynı içerik iki profilde indirilirse
+    // birbirinin dosyasını silmez veya üzerine yazmaz.
+    return File(p.join(dir.path, '${profileId}_${item.id}_$suffix.$ext'));
   }
 
   String _extensionFor(MediaItem item) {

@@ -56,6 +56,23 @@ void main() {
       expect(parseXmltvDate(null), isNull);
       expect(parseXmltvDate(''), isNull);
       expect(parseXmltvDate('notadate'), isNull);
+      // Takvimde olmayan gün, geçersiz saat/dakika/saniye ve bozuk ofset.
+      expect(parseXmltvDate('20260231120000'), isNull);
+      expect(parseXmltvDate('20261221240000'), isNull);
+      expect(parseXmltvDate('20261221206000'), isNull);
+      expect(parseXmltvDate('20261221200060'), isNull);
+      expect(parseXmltvDate('20261221200000 +9999'), isNull);
+    });
+
+    test('saat dilimsiz ISO tarihi yerel saat değil UTC kabul edilir', () {
+      expect(
+        parseXmltvDate('2026-12-21T20:00:00'),
+        DateTime.utc(2026, 12, 21, 20),
+      );
+      expect(
+        parseXmltvDate('2026-12-21 20:00:00'),
+        DateTime.utc(2026, 12, 21, 20),
+      );
     });
   });
 

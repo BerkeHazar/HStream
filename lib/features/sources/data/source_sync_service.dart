@@ -258,6 +258,39 @@ class SourceSyncService {
     return false;
   }
 
+  /// M3U içeriğinin gerçek bir liste olduğuna dair makul bir işaret arar.
+  ///
+  /// Başlık varsa içerik listenin kendisidir. Başlıksız listelerde en az bir
+  /// akış adresi (ya da yerel dosya için göreli yol) bulunmalıdır; böylece HTML
+  /// hata sayfası veya düz metin yanıtı katalog silme işlemine dönüşmez.
+  bool _looksLikePlaylist(
+    String content,
+    ParsedM3uPlaylist playlist,
+    SourceKind kind,
+  ) {
+    if (content.contains('#EXTM3U')) return true;
+    const schemes = {
+      'http',
+      'https',
+      'rtmp',
+      'rtmps',
+      'rtsp',
+      'rtp',
+      'udp',
+      'file',
+    };
+    return playlist.entries.any((entry) {
+      final uri = Uri.tryParse(entry.url);
+      if (uri == null) return false;
+      if (uri.scheme.isNotEmpty) {
+        return schemes.contains(uri.scheme.toLowerCase());
+      }
+      return kind == SourceKind.m3uFile &&
+          !entry.url.contains('<') &&
+          !entry.url.contains(' ');
+    });
+  }
+
   Future<SyncSummary> _syncSource(
     Source source, {
     required SyncProgressCallback? onProgress,
@@ -285,7 +318,9 @@ class SourceSyncService {
           includeEpg: includeEpg,
         ),
       };
-      cancelToken.throwIfCancelled();
+      // İçerik bu noktada kaydedilmiştir. Sonradan gelen iptal (ör. EPG
+      // indirmesi sırasında) kaydedilmiş katalogu geri almaz; yalnızca isteğe
+      // bağlı adımlar atlanır. Bu yüzden senkron tamamlanmış sayılır.
       await _db.sourceDao.markSynced(source.id, DateTime.now());
       report(SyncStage.done, 1);
       return summary;
@@ -344,6 +379,15 @@ class SourceSyncService {
       throw SourceSyncException(SyncErrorKind.parse, 'M3U içeriği okunamadı.', error);
     }
     cancelToken.throwIfCancelled();
+
+    // HTML hata sayfası ya da düz metin yanıtı satır satır "kanal" sanılabilir;
+    // böyle bir yanıtın mevcut katalogu silmesini engelle.
+    if (!_looksLikePlaylist(content, playlist, source.kind)) {
+      throw const SourceSyncException(
+        SyncErrorKind.parse,
+        'M3U içeriği tanınamadı; mevcut katalog korundu.',
+      );
+    }
 
     final entries = <_IncomingEntry>[];
     for (final entry in playlist.entries) {
@@ -605,6 +649,15 @@ class SourceSyncService {
     required SyncCancelToken cancelToken,
   }) async {
     cancelToken.throwIfCancelled();
+    // Boş bir yanıt (boş M3U gövdesi, geçici olarak `[]` dönen Xtream listesi)
+    // mevcut katalogu silmemelidir. Hiçbir içerik gelmediyse veritabanına
+    // dokunmadan hata ver.
+    if (entries.isEmpty) {
+      throw const SourceSyncException(
+        SyncErrorKind.empty,
+        'Kaynakta içerik bulunamadı; mevcut katalog korundu.',
+      );
+    }
     report(SyncStage.saving, 0.8);
 
     var live = 0;
@@ -612,6 +665,7 @@ class SourceSyncService {
     var series = 0;
     var episodes = 0;
     final newKeys = <String>{};
+    final newKinds = <MediaKind>{for (final entry in entries) entry.kind};
     final existingKeys = await _db.catalogDao.existingStableKeys(source.id);
 
     await _db.transaction(() async {
@@ -726,11 +780,34 @@ class SourceSyncService {
       }
 
       // Artık listede olmayan eski içerikleri sil (favoriler cascade ile temizlenir).
+      // Anahtar tür bilgisiyle birlikte taşınır: aynı stableKey farklı türde
+      // yeniden eklendiyse (M3U'da canlı → film) yeni satır silinmemelidir.
       final staleKeys = <String>[];
+      final protectedKinds = <MediaKind>{};
       for (final key in existingKeys) {
         if (newKeys.contains(key)) continue;
         final pipe = key.indexOf('|');
-        staleKeys.add(pipe == -1 ? key : key.substring(pipe + 1));
+        if (pipe == -1) continue;
+        final kind = MediaKind.values.asNameMap()[key.substring(0, pipe)];
+        if (kind == null) continue;
+        // Dizi bölümleri bu senkronun kapsamında değildir; dizi ayrıntısı
+        // açıldığında istek üzerine eklendikleri için burada silinmezler.
+        // Ayrıca bir tür bu yanıtta hiç gelmediyse (geçici boş Xtream listesi)
+        // mevcut kayıtlar korunur; silmek yerine eski içerik görünür kalır.
+        if (kind == MediaKind.episode || !newKinds.contains(kind)) {
+          protectedKinds.add(kind);
+          continue;
+        }
+        staleKeys.add(key);
+      }
+      // Korumalı türlerin kategorileri de silinmemeli; aksi hâlde içerikleri
+      // kategorisiz kalırdı.
+      for (final kind in protectedKinds) {
+        final query = _db.select(_db.categories)
+          ..where((c) => c.sourceId.equals(source.id))
+          ..where((c) => c.kind.equalsValue(categoryKindFor(kind)));
+        final rows = await query.get();
+        keepCategoryIds.addAll(rows.map((row) => row.id));
       }
       await _db.catalogDao.deleteMediaByKeys(source.id, staleKeys);
       await _db.catalogDao.deleteCategoriesExcept(source.id, keepCategoryIds);

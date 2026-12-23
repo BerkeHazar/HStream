@@ -29,12 +29,16 @@ class DriftCatalogRepository implements CatalogRepository {
     int? categoryId,
     MediaCursor? after,
     int limit = 60,
+    Set<int> excludedCategoryIds = const {},
+    bool hideAdult = false,
   }) => _dao.getMediaPage(
     profileId: profileId,
     kind: kind,
     categoryId: categoryId,
     after: after,
     limit: limit,
+    excludedCategoryIds: excludedCategoryIds,
+    hideAdult: hideAdult,
   );
 
   @override
@@ -53,11 +57,15 @@ class DriftCatalogRepository implements CatalogRepository {
     required String query,
     MediaKind? kind,
     int limit = 40,
+    Set<int> excludedCategoryIds = const {},
+    bool hideAdult = false,
   }) => _dao.searchMedia(
     profileId: profileId,
     query: query,
     kind: kind,
     limit: limit,
+    excludedCategoryIds: excludedCategoryIds,
+    hideAdult: hideAdult,
   );
 
   @override
@@ -102,11 +110,15 @@ class DriftCatalogRepository implements CatalogRepository {
     MediaKind? kind,
     int limit = 200,
     int offset = 0,
+    Set<int> excludedCategoryIds = const {},
+    bool hideAdult = false,
   }) => _dao.getFavorites(
     profileId: profileId,
     kind: kind,
     limit: limit,
     offset: offset,
+    excludedCategoryIds: excludedCategoryIds,
+    hideAdult: hideAdult,
   );
 
   @override

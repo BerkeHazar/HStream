@@ -6,6 +6,7 @@ import 'package:hstream/app/providers.dart';
 import 'package:hstream/core/database/app_database.dart';
 import 'package:hstream/core/database/enums.dart';
 import 'package:hstream/core/utils/search_text.dart';
+import 'package:hstream/core/widgets/hstream_logo.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -91,12 +92,20 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
     }
 
-    // Ana sayfada hem film hem dizi rafı görünür.
+    // Ana sayfada hem film hem dizi rafı görünür; alt çubukta logo yoktur,
+    // başlıkta tek logo bulunur.
     expect(find.text('Deneme Filmi'), findsWidgets);
     expect(find.text('Deneme Dizisi'), findsWidgets);
+    expect(find.byType(HStreamLogo), findsOneWidget);
 
-    // Filmler sekmesi.
-    await tester.tap(find.byKey(const ValueKey('nav_item_2')));
+    // Filmler sekmesi. Basılı tutulurken alt bar öğesinin yüksekliği
+    // değişmemeli (çubuk titrememesi).
+    final navMovies = find.byKey(const ValueKey('nav_item_2'));
+    final navHeight = tester.getSize(navMovies).height;
+    final gesture = await tester.startGesture(tester.getCenter(navMovies));
+    await tester.pump();
+    expect(tester.getSize(navMovies).height, closeTo(navHeight, 0.01));
+    await gesture.up();
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
@@ -145,10 +154,33 @@ void main() {
     expect(profileId, 1);
   });
 
-  testWidgets('tablet: dar menü ve iki sütunlu ana sayfa taşmaz', (
+  testWidgets('tablet: tek sütunlu ana sayfa ve tek logo taşmaz', (
     tester,
   ) async {
-    final (db, prefs, _) = await _seed();
+    final (db, prefs, profileId) = await _seed();
+
+    // Sağ sütuna düşecek bir favori kanal ekle; tek sütunda aşağıda kalmalı.
+    final sourceId = (await db.select(db.sources).getSingle()).id;
+    final liveId = await db
+        .into(db.mediaItems)
+        .insert(
+          MediaItemsCompanion.insert(
+            sourceId: sourceId,
+            kind: MediaKind.live,
+            stableKey: 'live-fav-1',
+            name: 'Favori Kanal',
+            normalizedName: normalizeSearchText('Favori Kanal'),
+            url: const Value('http://example.com/live1.m3u8'),
+          ),
+        );
+    await db
+        .into(db.favoriteItems)
+        .insert(
+          FavoriteItemsCompanion.insert(
+            profileId: profileId,
+            mediaId: liveId,
+          ),
+        );
 
     tester.view.physicalSize = const Size(1280 * 2, 800 * 2);
     tester.view.devicePixelRatio = 2;
@@ -170,6 +202,14 @@ void main() {
     expect(find.byKey(const ValueKey('rail_item_0')), findsOneWidget);
     expect(find.text('Deneme Filmi'), findsWidgets);
     expect(find.text('Deneme Dizisi'), findsWidgets);
+    // Logo yalnızca yan menüde bir kez görünür; ana sayfa başlığında yoktur.
+    expect(find.byType(HStreamLogo), findsOneWidget);
+
+    // Tek sütun: favori kanal bölümü film rafının altında, sağında değil.
+    final moviePos = tester.getTopLeft(find.text('Deneme Filmi').first);
+    final favoritePos = tester.getTopLeft(find.text('Favori Kanal').first);
+    expect(favoritePos.dy, greaterThan(moviePos.dy + 200));
+    expect((favoritePos.dx - moviePos.dx).abs(), lessThan(80));
 
     await tester.runAsync(() async {
       await tester.pumpWidget(const SizedBox.shrink());

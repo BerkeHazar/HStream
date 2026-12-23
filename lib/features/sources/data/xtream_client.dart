@@ -304,7 +304,7 @@ class HttpFetcher {
       onReceiveProgress: onProgress,
     );
     final data = response.data;
-    if (data == null) {
+    if (data == null || data.isEmpty) {
       throw const HttpException('Boş yanıt');
     }
     // Sunucu karakter kümesi belirtmese bile Türkçe karakterler korunur.
@@ -317,7 +317,7 @@ class HttpFetcher {
       options: Options(responseType: ResponseType.bytes),
     );
     final data = response.data;
-    if (data == null) {
+    if (data == null || data.isEmpty) {
       throw const HttpException('Boş yanıt');
     }
     return data;

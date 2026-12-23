@@ -26,7 +26,8 @@ import '../../profiles/presentation/profile_switcher.dart';
 /// favoriler ve hızlı erişim.
 ///
 /// Çevrimdışı açılışta tüm listeler önbellekteki veritabanından anında gelir.
-/// Geniş ekranda (tablet yatay / TV) içerik iki sütuna ayrılır.
+/// Geniş ekranda (tablet yatay / TV) da tüm bölümler tek sütun hâlinde alt
+/// alta dizilir; yan yana sütun düzeni kullanılmaz.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -52,9 +53,15 @@ class HomeScreen extends ConsumerWidget {
       );
     }
 
-    final width = MediaQuery.sizeOf(context).width;
+    final size = MediaQuery.sizeOf(context);
+    final width = size.width;
     final pad = width >= HStreamTokens.tabletBreakpoint ? 20.0 : 16.0;
-    final twoColumn = width >= 900;
+    // Yan menü görünürken logo zaten menüde durur; başlıkta ikinci kez
+    // gösterilmez. Koşul AppShell'deki `useRail` ile aynıdır.
+    final showLogo =
+        !(ref.watch(isTvDeviceProvider) ||
+            size.shortestSide >= HStreamTokens.tabletBreakpoint ||
+            width >= HStreamTokens.wideBreakpoint);
 
     return ColoredBox(
       color: c.background,
@@ -67,8 +74,15 @@ class HomeScreen extends ConsumerWidget {
                 padding: EdgeInsets.fromLTRB(pad, 14, pad, 6),
                 child: Row(
                   children: [
-                    const HStreamLogo(markSize: 19, wordmarkSize: 14, gap: 6),
-                    const Spacer(),
+                    if (showLogo) ...[
+                      const HStreamLogo(
+                        markSize: 19,
+                        wordmarkSize: 14,
+                        gap: 6,
+                      ),
+                      const Spacer(),
+                    ] else
+                      const Spacer(),
                     HStreamIconButton(
                       icon: Icons.download_outlined,
                       tooltip: l.downloads,
@@ -153,14 +167,7 @@ class HomeScreen extends ConsumerWidget {
               )
             else
               SliverToBoxAdapter(
-                child: _buildContent(
-                  context,
-                  ref,
-                  l,
-                  profileId,
-                  pad: pad,
-                  twoColumn: twoColumn,
-                ),
+                child: _buildContent(context, ref, l, profileId, pad: pad),
               ),
             const SliverToBoxAdapter(child: SizedBox(height: 28)),
           ],
@@ -175,7 +182,6 @@ class HomeScreen extends ConsumerWidget {
     AppLocalizations l,
     int profileId, {
     required double pad,
-    required bool twoColumn,
   }) {
     final continueItems =
         ref.watch(continueWatchingProvider).value ?? const <MediaItem>[];
@@ -194,8 +200,10 @@ class HomeScreen extends ConsumerWidget {
     final series =
         ref.watch(homeSeriesProvider).value ?? const <MediaItem>[];
     final hidden = ref.watch(hiddenCategoryIdsProvider);
+    final lockUnknown = ref.watch(parentalLockUnknownProvider);
     bool visible(MediaItem item) =>
-        item.categoryId == null || !hidden.contains(item.categoryId);
+        (item.categoryId == null || !hidden.contains(item.categoryId)) &&
+        !(lockUnknown && item.isAdult);
 
     final continueVisible = continueItems.where(visible).toList();
     final recentVisible = recent.where(visible).toList();
@@ -346,32 +354,6 @@ class HomeScreen extends ConsumerWidget {
         ),
       ],
     ];
-
-    if (twoColumn && left.isNotEmpty && right.isNotEmpty) {
-      return Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1180),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: left,
-                ),
-              ),
-              const SizedBox(width: 28),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: right,
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

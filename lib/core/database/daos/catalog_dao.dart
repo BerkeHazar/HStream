@@ -114,6 +114,8 @@ class CatalogDao extends DatabaseAccessor<AppDatabase>
     int? categoryId,
     MediaCursor? after,
     int limit = 60,
+    Set<int> excludedCategoryIds = const {},
+    bool hideAdult = false,
   }) {
     final profileSources = selectOnly(sources)
       ..addColumns([sources.id])
@@ -124,6 +126,17 @@ class CatalogDao extends DatabaseAccessor<AppDatabase>
       );
     if (categoryId != null) {
       query.where((m) => m.categoryId.equals(categoryId));
+    }
+    if (excludedCategoryIds.isNotEmpty) {
+      // NULL kategori her zaman görünür kalır (NOT IN NULL'u elemez).
+      query.where(
+        (m) =>
+            m.categoryId.isNull() |
+            m.categoryId.isNotIn(excludedCategoryIds),
+      );
+    }
+    if (hideAdult) {
+      query.where((m) => m.isAdult.equals(false));
     }
     if (after != null) {
       query.where(
@@ -164,25 +177,39 @@ class CatalogDao extends DatabaseAccessor<AppDatabase>
     required String query,
     MediaKind? kind,
     int limit = 40,
+    Set<int> excludedCategoryIds = const {},
+    bool hideAdult = false,
   }) async {
     final fts = buildFtsQuery(query);
     if (fts.isEmpty) return const [];
-    final kindFilter = kind == null ? '' : 'AND m.kind = ?';
+    final filters = <String>[];
+    final variables = <Variable<Object>>[
+      Variable.withString(fts),
+      Variable.withInt(profileId),
+    ];
+    if (kind != null) {
+      filters.add('AND m.kind = ?');
+      variables.add(Variable.withString(kind.name));
+    }
+    if (excludedCategoryIds.isNotEmpty) {
+      final placeholders = List.filled(excludedCategoryIds.length, '?').join(', ');
+      filters.add(
+        'AND (m.category_id IS NULL OR m.category_id NOT IN ($placeholders))',
+      );
+      variables.addAll(excludedCategoryIds.map(Variable.withInt));
+    }
+    if (hideAdult) filters.add('AND m.is_adult = 0');
+    variables.add(Variable.withInt(limit));
     final rows = await customSelect(
       '''
       SELECT m.* FROM media_fts f
       JOIN media_items m ON m.id = f.rowid
       JOIN sources s ON s.id = m.source_id
-      WHERE media_fts MATCH ? AND s.profile_id = ? $kindFilter
+      WHERE media_fts MATCH ? AND s.profile_id = ? ${filters.join(' ')}
       ORDER BY f.rank
       LIMIT ?
       ''',
-      variables: [
-        Variable.withString(fts),
-        Variable.withInt(profileId),
-        if (kind != null) Variable.withString(kind.name),
-        Variable.withInt(limit),
-      ],
+      variables: variables,
       readsFrom: {mediaItems, sources},
     ).get();
     return rows.map((row) => mediaItems.map(row.data)).toList();
@@ -311,16 +338,28 @@ class CatalogDao extends DatabaseAccessor<AppDatabase>
     MediaKind? kind,
     int limit = 200,
     int offset = 0,
+    Set<int> excludedCategoryIds = const {},
+    bool hideAdult = false,
   }) async {
-    final favRows =
-        await (select(favoriteItems)
-              ..where((f) => f.profileId.equals(profileId))
-              ..orderBy([(f) => OrderingTerm.desc(f.addedAt)])
-              ..limit(limit, offset: offset))
-            .get();
-    final items = await getMediaByIds([for (final f in favRows) f.mediaId]);
-    if (kind == null) return items;
-    return items.where((m) => m.kind == kind).toList();
+    // Tür filtresi SQL'de, LIMIT'ten önce uygulanır; aksi hâlde ilk sayfadaki
+    // başka tür favorileri yüzünden liste eksik görünebilir.
+    var condition = favoriteItems.profileId.equals(profileId);
+    if (kind != null) condition = condition & mediaItems.kind.equalsValue(kind);
+    if (excludedCategoryIds.isNotEmpty) {
+      condition =
+          condition &
+          (mediaItems.categoryId.isNull() |
+              mediaItems.categoryId.isNotIn(excludedCategoryIds));
+    }
+    if (hideAdult) condition = condition & mediaItems.isAdult.equals(false);
+    final query = select(mediaItems).join([
+      innerJoin(favoriteItems, favoriteItems.mediaId.equalsExp(mediaItems.id)),
+    ])
+      ..where(condition)
+      ..orderBy([OrderingTerm.desc(favoriteItems.addedAt)])
+      ..limit(limit, offset: offset);
+    final rows = await query.get();
+    return [for (final row in rows) row.readTable(mediaItems)];
   }
 
   /// Tüm profillerde bir medya öğesine ait favorileri temizler.
@@ -387,32 +426,35 @@ class CatalogDao extends DatabaseAccessor<AppDatabase>
     int profileId, {
     int limit = 20,
   }) async {
-    final rows = await (select(historyEntries)
-          ..where(
-            (h) =>
-                h.profileId.equals(profileId) &
-                h.completed.equals(false) &
-                h.positionMs.isBiggerThanValue(0),
-          )
-          ..orderBy([(h) => OrderingTerm.desc(h.updatedAt)])
-          ..limit(limit * 2))
-        .get();
-    final items = await getMediaByIds([for (final r in rows) r.mediaId]);
-    return items
-        .where((m) => m.kind == MediaKind.movie || m.kind == MediaKind.episode)
-        .take(limit)
-        .toList();
+    final query = select(mediaItems).join([
+      innerJoin(historyEntries, historyEntries.mediaId.equalsExp(mediaItems.id)),
+    ])
+      ..where(
+        historyEntries.profileId.equals(profileId) &
+            historyEntries.completed.equals(false) &
+            historyEntries.positionMs.isBiggerThanValue(0) &
+            (mediaItems.kind.equalsValue(MediaKind.movie) |
+                mediaItems.kind.equalsValue(MediaKind.episode)),
+      )
+      ..orderBy([OrderingTerm.desc(historyEntries.updatedAt)])
+      ..limit(limit);
+    final rows = await query.get();
+    return [for (final row in rows) row.readTable(mediaItems)];
   }
 
   /// Son izlenen canlı kanallar.
   Future<List<MediaItem>> getRecentChannels(int profileId, {int limit = 20}) async {
-    final rows = await (select(historyEntries)
-          ..where((h) => h.profileId.equals(profileId))
-          ..orderBy([(h) => OrderingTerm.desc(h.updatedAt)])
-          ..limit(limit * 3))
-        .get();
-    final items = await getMediaByIds([for (final r in rows) r.mediaId]);
-    return items.where((m) => m.kind == MediaKind.live).take(limit).toList();
+    final query = select(mediaItems).join([
+      innerJoin(historyEntries, historyEntries.mediaId.equalsExp(mediaItems.id)),
+    ])
+      ..where(
+        historyEntries.profileId.equals(profileId) &
+            mediaItems.kind.equalsValue(MediaKind.live),
+      )
+      ..orderBy([OrderingTerm.desc(historyEntries.updatedAt)])
+      ..limit(limit);
+    final rows = await query.get();
+    return [for (final row in rows) row.readTable(mediaItems)];
   }
 
   /// Geçmişi tek seferde özetler: tüm girdiler (en yeni önce).
@@ -594,13 +636,29 @@ class CatalogDao extends DatabaseAccessor<AppDatabase>
   }
 
   /// Verilen anahtarlara sahip eski içerikleri siler.
-  Future<void> deleteMediaByKeys(int sourceId, List<String> stableKeys) async {
-    for (final chunk in _chunks(stableKeys, 300)) {
-      await (delete(mediaItems)
-            ..where(
-              (m) => m.sourceId.equals(sourceId) & m.stableKey.isIn(chunk),
-            ))
-          .go();
+  ///
+  /// [kindKeys] öğeleri `tür|stableKey` biçimindedir (ör. `movie|movie:12`).
+  /// Aynı stableKey farklı türde hâlâ mevcutsa o satır korunur.
+  Future<void> deleteMediaByKeys(int sourceId, List<String> kindKeys) async {
+    final byKind = <MediaKind, List<String>>{};
+    for (final key in kindKeys) {
+      final pipe = key.indexOf('|');
+      if (pipe == -1) continue;
+      final kind = MediaKind.values.asNameMap()[key.substring(0, pipe)];
+      if (kind == null) continue;
+      (byKind[kind] ??= []).add(key.substring(pipe + 1));
+    }
+    for (final entry in byKind.entries) {
+      for (final chunk in _chunks(entry.value, 300)) {
+        await (delete(mediaItems)
+              ..where(
+                (m) =>
+                    m.sourceId.equals(sourceId) &
+                    m.kind.equalsValue(entry.key) &
+                    m.stableKey.isIn(chunk),
+              ))
+            .go();
+      }
     }
   }
 

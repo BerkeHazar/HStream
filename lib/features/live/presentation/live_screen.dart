@@ -32,7 +32,12 @@ final liveFavoritesProvider =
       if (profileId == null) return const [];
       return ref
           .watch(catalogRepositoryProvider)
-          .getFavorites(profileId: profileId, kind: MediaKind.live);
+          .getFavorites(
+            profileId: profileId,
+            kind: MediaKind.live,
+            excludedCategoryIds: ref.watch(hiddenCategoryIdsProvider),
+            hideAdult: ref.watch(parentalLockUnknownProvider),
+          );
     });
 
 class LiveScreen extends ConsumerStatefulWidget {
@@ -99,6 +104,13 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
       );
     }
 
+    // Profil değişince seçili kategori eski profile ait olabilir; sıfırla.
+    ref.listen<int?>(activeProfileIdProvider, (previous, next) {
+      if (previous != next && mounted) {
+        setState(() => _selectedCategoryId = null);
+      }
+    });
+
     final categories =
         ref
             .watch(
@@ -109,12 +121,20 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
             )
             .value ??
         const <Category>[];
-    final hidden = ref.watch(hiddenCategoryIdsProvider);
+    final lockUnknown = ref.watch(parentalLockUnknownProvider);
+    final hidden = {
+      ...ref.watch(hiddenCategoryIdsProvider),
+      // Kilit listesi henüz bilinmiyorsa yetişkin kategoriler temkinli gizlenir.
+      if (lockUnknown)
+        for (final category in categories)
+          if (category.isAdult) category.id,
+    };
     final layout = ref.watch(settingsControllerProvider).liveLayout;
     final count = ref.watch(catalogCountsProvider(profileId)).value?.live;
 
     bool visible(MediaItem item) =>
-        item.categoryId == null || !hidden.contains(item.categoryId);
+        (item.categoryId == null || !hidden.contains(item.categoryId)) &&
+        !(lockUnknown && item.isAdult);
 
     final Widget body;
     switch (_mode) {

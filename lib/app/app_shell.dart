@@ -1,12 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/motion/hstream_motion.dart';
+import '../core/platform/hstream_haptics.dart';
 import '../core/theme/hstream_colors.dart';
 import '../core/theme/hstream_theme.dart';
 import '../core/widgets/hstream_focus_card.dart';
 import '../core/widgets/hstream_logo.dart';
+import '../features/updater/data/update_service.dart';
+import '../features/updater/presentation/update_dialog.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'providers.dart';
 import 'router.dart';
@@ -19,12 +24,18 @@ import 'router.dart';
 /// - Geniş ekran / Android TV: solda tüm bölümleri gösteren geniş yan menü.
 ///
 /// Her iki düzen de D-pad ile odaklanabilir kartlar kullanır. TV'de ilk odak
-/// seçili menü öğesine verilir.
-class AppShell extends ConsumerWidget {
+/// seçili menü öğesine verilir. Kabuk ilk açıldığında sessizce güncelleme
+/// denetlenir; yeni sürüm varsa güncelleme penceresi gösterilir.
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
+  @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
   static const List<int> _phoneTabs = [
     HStreamTabs.home,
     HStreamTabs.live,
@@ -33,10 +44,37 @@ class AppShell extends ConsumerWidget {
     HStreamTabs.settings,
   ];
 
+  bool _updateCheckStarted = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_checkForUpdate());
+    });
+  }
+
+  /// Açılışta bir kez güncelleme denetler. Hata veya güncelleme yokluğu
+  /// kullanıcıya gösterilmez.
+  Future<void> _checkForUpdate() async {
+    if (_updateCheckStarted || !mounted) return;
+    _updateCheckStarted = true;
+    final check = ref.read(launchUpdateCheckProvider);
+    UpdateInfo? info;
+    try {
+      info = await check();
+    } catch (_) {
+      return;
+    }
+    if (!mounted || info == null) return;
+    await showUpdateDialog(context, info);
+  }
+
   void _go(int branch) {
-    navigationShell.goBranch(
+    final shell = widget.navigationShell;
+    shell.goBranch(
       branch,
-      initialLocation: branch == navigationShell.currentIndex,
+      initialLocation: branch == shell.currentIndex,
     );
   }
 
@@ -81,7 +119,7 @@ class AppShell extends ConsumerWidget {
   ];
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = context.hstreamColors;
     final size = MediaQuery.sizeOf(context);
@@ -92,14 +130,17 @@ class AppShell extends ConsumerWidget {
         size.width >= HStreamTokens.wideBreakpoint;
     final expandedRail = isTv || size.width >= HStreamTokens.tvBreakpoint;
     final destinations = _destinations(l);
-    final current = navigationShell.currentIndex;
+    final current = widget.navigationShell.currentIndex;
 
-    final content = navigationShell;
+    final content = widget.navigationShell;
     // Geri tuşu: ana sekmede değilken önce Ana Sayfa'ya döner; yalnızca Ana
     // Sayfa'dayken uygulamadan çıkar.
     Widget withBackHandling(Widget child) {
       return BackButtonListener(
         onBackButtonPressed: () async {
+          // Üstte açık bir rota varsa (oynatıcı, ayarlar alt sayfası, dizi
+          // ayrıntısı...) önce onu kapat; arkadaki sekmeyi değiştirme.
+          if (ModalRoute.of(context)?.isCurrent != true) return false;
           if (current == HStreamTabs.home) return false;
           _go(HStreamTabs.home);
           return true;
@@ -160,6 +201,11 @@ class _Destination {
 }
 
 /// Telefon alt gezinme çubuğu: düz yüzey, seçili öğe vurgu renkli.
+///
+/// Öğeler sabit yüksekliktedir; basıldığında kart çerçevesi veya yüzey
+/// kutusu belirmez. Yalnızca simgenin arkasındaki küçük hap ve simge ölçeği
+/// yumuşakça değişir; böylece çubuk zıplamaz, dokunuş çubuğun parçası gibi
+/// hissettirir.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.destinations,
@@ -179,21 +225,25 @@ class _BottomBar extends StatelessWidget {
         color: c.surface,
         border: Border(top: BorderSide(color: c.border, width: 1)),
       ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          child: Row(
-            children: [
-              for (final d in destinations)
-                Expanded(
-                  child: _BottomItem(
-                    destination: d,
-                    selected: d.branch == currentIndex,
-                    onTap: () => onSelect(d.branch),
+      child: Material(
+        color: hstreamTransparent,
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            child: Row(
+              children: [
+                for (final d in destinations)
+                  Expanded(
+                    child: _BottomItem(
+                      key: ValueKey('nav_item_${d.branch}'),
+                      destination: d,
+                      selected: d.branch == currentIndex,
+                      onTap: () => onSelect(d.branch),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -201,8 +251,9 @@ class _BottomBar extends StatelessWidget {
   }
 }
 
-class _BottomItem extends StatelessWidget {
+class _BottomItem extends StatefulWidget {
   const _BottomItem({
+    super.key,
     required this.destination,
     required this.selected,
     required this.onTap,
@@ -213,46 +264,133 @@ class _BottomItem extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_BottomItem> createState() => _BottomItemState();
+}
+
+class _BottomItemState extends State<_BottomItem> {
+  bool _pressed = false;
+  bool _focused = false;
+
+  void _setPressed(bool value) {
+    if (_pressed == value || !mounted) return;
+    setState(() => _pressed = value);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final c = context.hstreamColors;
     final text = Theme.of(context).textTheme;
+    final selected = widget.selected;
     final fg = selected ? c.accent : c.muted;
-    return HStreamFocusCard(
-      key: ValueKey('nav_item_${destination.branch}'),
-      onTap: onTap,
-      liftOnFocus: false,
+    final duration = HStreamMotion.of(context, HStreamMotion.fast);
+    final pillColor = selected
+        ? c.accent.withValues(alpha: _pressed ? 0.26 : 0.15)
+        : (_pressed
+              ? c.surfaceHigh.withValues(alpha: 0.9)
+              : hstreamTransparent);
+    return Semantics(
+      button: true,
       selected: selected,
-      backgroundColor: hstreamTransparent,
-      focusedBackgroundColor: c.surfaceHigh.withValues(alpha: 0.7),
-      normalBorderColor: hstreamTransparent,
-      focusedBorderColor: c.accent,
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-      borderRadius: HStreamTokens.radiusButton,
-      semanticLabel: destination.label,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            selected ? destination.selectedIcon : destination.icon,
-            size: 22,
-            color: fg,
-          ),
-          const SizedBox(height: 3),
-          SizedBox(
-            height: 15,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                destination.label,
-                maxLines: 1,
-                style: text.labelSmall?.copyWith(
-                  color: fg,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                ),
-              ),
+      label: widget.destination.label,
+      child: InkWell(
+        onTap: () {
+          HStreamHaptics.tap();
+          widget.onTap();
+        },
+        onTapDown: (_) => _setPressed(true),
+        onTapUp: (_) => _setPressed(false),
+        onTapCancel: () => _setPressed(false),
+        onFocusChange: (value) {
+          if (_focused != value && mounted) setState(() => _focused = value);
+        },
+        splashFactory: NoSplash.splashFactory,
+        highlightColor: hstreamTransparent,
+        hoverColor: hstreamTransparent,
+        focusColor: hstreamTransparent,
+        borderRadius: BorderRadius.circular(HStreamTokens.radiusButton),
+        // Kenarlık her zaman aynı kalınlıkta çizilir (normalde şeffaf);
+        // odak halkası belirdiğinde içerik kaymaz ve çubuk titremez.
+        child: AnimatedContainer(
+          duration: duration,
+          curve: HStreamMotion.curve,
+          height: 52,
+          decoration: BoxDecoration(
+            color: _focused
+                ? c.surfaceHigh.withValues(alpha: 0.7)
+                : hstreamTransparent,
+            borderRadius: BorderRadius.circular(HStreamTokens.radiusButton),
+            border: Border.all(
+              color: _focused ? c.accent : hstreamTransparent,
+              width: 1.5,
             ),
           ),
-        ],
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AnimatedScale(
+                scale: _pressed ? 0.9 : 1.0,
+                duration: duration,
+                curve: HStreamMotion.curve,
+                child: AnimatedContainer(
+                  duration: duration,
+                  curve: HStreamMotion.curve,
+                  width: 42,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: pillColor,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Center(
+                    child: AnimatedSwitcher(
+                      duration: duration,
+                      switchInCurve: HStreamMotion.curve,
+                      switchOutCurve: HStreamMotion.curve,
+                      transitionBuilder: (child, animation) =>
+                          FadeTransition(
+                            opacity: animation,
+                            child: ScaleTransition(
+                              scale: Tween<double>(
+                                begin: 0.86,
+                                end: 1.0,
+                              ).animate(animation),
+                              child: child,
+                            ),
+                          ),
+                      child: Icon(
+                        selected
+                            ? widget.destination.selectedIcon
+                            : widget.destination.icon,
+                        key: ValueKey(selected),
+                        size: 21,
+                        color: fg,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 3),
+              SizedBox(
+                height: 15,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: AnimatedDefaultTextStyle(
+                    duration: duration,
+                    curve: HStreamMotion.curve,
+                    style:
+                        text.labelSmall?.copyWith(
+                          color: fg,
+                          // Seçimde kalınlık değişmez; etiket genişliği ve
+                          // FittedBox ölçeği sabit kalır.
+                          fontWeight: FontWeight.w600,
+                        ) ??
+                        const TextStyle(fontWeight: FontWeight.w600),
+                    child: Text(widget.destination.label, maxLines: 1),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

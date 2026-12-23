@@ -134,16 +134,17 @@ class SegmentedDownloader {
     }
     final partsDir = Directory('$outputPath.parts');
     final probe = await _probe(uri, headers, stopped);
-    if (probe.total == null) {
-      // Sunucu 200 ile tüm dosyayı gönderdi ve boyut bilinmiyor ya da Range
-      // desteklenmiyor: tek akış.
+    if (probe.response != null) {
+      // Sunucu Range'i yok saydı (200): probe'un açtığı yanıtı doğrudan tek
+      // akış olarak kullan; yeni bir istek açma. Boyut bilinmese de bilinse de
+      // aynı yol izlenir.
       await _downloadSingle(
         uri: uri,
         headers: headers,
         outputPath: outputPath,
         partsDir: partsDir,
         firstResponse: probe.response,
-        knownTotal: null,
+        knownTotal: probe.total,
         isCancelled: isCancelled,
         onProgress: onProgress,
       );
@@ -334,6 +335,11 @@ class SegmentedDownloader {
         }
         await raf.close();
         raf = null;
+        // Sunucu gövdeyi eksik ama "temiz" kapattıysa yarım dosyayı nihai
+        // konuma taşıma; hata olarak yeniden dene.
+        if (total != null && received < total) {
+          throw DownloadException('Eksik indirme: $received / $total bayt');
+        }
       } on DownloadCancelledException {
         try {
           await raf?.close();
@@ -514,7 +520,14 @@ class SegmentedDownloader {
           }
           continue;
         }
-        _checkStop(stopped: stopped, aborted: () => control.abort);
+        // _checkStop burada try/catch dışında olduğu için _AbortSegment
+        // fırlatmak yerine aynı kararı vermeli; aksi hâlde Future.wait bu
+        // hatayla döner ve gerçek hata (403/503 → tek akış) maskelenir.
+        if (stopped()) {
+          setFailure(const DownloadCancelledException());
+          return;
+        }
+        if (control.abort) return;
       }
     }
 

@@ -88,6 +88,12 @@ class _CatalogBrowserState extends ConsumerState<CatalogBrowser> {
         child: Center(child: HStreamLoadingView()),
       );
     }
+    // Profil değişince seçili kategori eski profile ait olabilir; sıfırla.
+    ref.listen<int?>(activeProfileIdProvider, (previous, next) {
+      if (previous != next && mounted && _selectedCategoryId != null) {
+        setState(() => _selectedCategoryId = null);
+      }
+    });
 
     final categories =
         ref
@@ -99,7 +105,13 @@ class _CatalogBrowserState extends ConsumerState<CatalogBrowser> {
             )
             .value ??
         const <Category>[];
-    final hidden = ref.watch(hiddenCategoryIdsProvider);
+    final hidden = {
+      ...ref.watch(hiddenCategoryIdsProvider),
+      // Kilit listesi henüz bilinmiyorsa yetişkin kategoriler temkinli gizlenir.
+      if (ref.watch(parentalLockUnknownProvider))
+        for (final category in categories)
+          if (category.isAdult) category.id,
+    };
     final settings = ref.watch(settingsControllerProvider);
     final layout = widget.kind == MediaKind.movie
         ? settings.movieLayout

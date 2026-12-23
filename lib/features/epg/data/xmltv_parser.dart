@@ -63,20 +63,35 @@ DateTime? parseXmltvDate(String? raw) {
     final minute = int.parse(compact.group(5)!);
     final second = int.tryParse(compact.group(6) ?? '') ?? 0;
     if (month < 1 || month > 12 || day < 1 || day > 31) return null;
-    if (hour > 24 || minute > 59 || second > 60) return null;
+    if (hour > 23 || minute > 59 || second > 59) return null;
     final base = DateTime.utc(year, month, day, hour, minute, second);
+    // 31 Şubat gibi takvimde olmayan tarihler DateTime.utc tarafından
+    // sessizce kaydırılır; bileşenlerin geri okunması bunu yakalar.
+    if (base.year != year ||
+        base.month != month ||
+        base.day != day ||
+        base.hour != hour ||
+        base.minute != minute ||
+        base.second != second) {
+      return null;
+    }
     final tz = compact.group(7);
     if (tz == null || tz == 'Z') return base;
     final sign = tz.startsWith('-') ? -1 : 1;
     final digits = tz.substring(1).replaceAll(':', '');
     final offHours = int.parse(digits.substring(0, 2));
     final offMinutes = int.parse(digits.substring(2, 4));
+    if (offHours > 23 || offMinutes > 59) return null;
     final offset = Duration(hours: offHours, minutes: offMinutes);
     return sign > 0 ? base.subtract(offset) : base.add(offset);
   }
 
-  final iso = DateTime.tryParse(s);
-  return iso?.toUtc();
+  // ISO-8601: saat dilimi belirtilmemişse yerel saat değil UTC kabul edilir.
+  final iso = RegExp(
+    r'^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$',
+  ).hasMatch(s);
+  final parsed = DateTime.tryParse(iso ? '${s}Z' : s);
+  return parsed?.toUtc();
 }
 
 String? _localName(String name) {

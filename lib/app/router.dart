@@ -20,6 +20,7 @@ import '../features/settings/presentation/profiles_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/source_edit_screen.dart';
 import '../features/settings/presentation/sources_screen.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'app_shell.dart';
 import 'providers.dart';
 
@@ -63,9 +64,9 @@ GoRouter createHStreamRouter(Ref ref) {
         builder: (context, state) {
           final extra = state.extra;
           if (extra is PlayerLaunch) return PlayerScreen(launch: extra);
-          return const _RouteMessage(
+          return _RouteMessage(
             icon: Icons.play_disabled_outlined,
-            message: 'Oynatılacak içerik seçilmedi.',
+            message: (l) => l.noStreamUrl,
           );
         },
       ),
@@ -140,9 +141,9 @@ GoRouter createHStreamRouter(Ref ref) {
         builder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
           if (id == null) {
-            return const _RouteMessage(
+            return _RouteMessage(
               icon: Icons.video_library_outlined,
-              message: 'Dizi bulunamadı.',
+              message: (l) => l.errorEmpty,
             );
           }
           return SeriesDetailScreen(seriesId: id);
@@ -161,9 +162,9 @@ GoRouter createHStreamRouter(Ref ref) {
         builder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
           if (id == null) {
-            return const _RouteMessage(
+            return _RouteMessage(
               icon: Icons.playlist_remove,
-              message: 'Kaynak bulunamadı.',
+              message: (l) => l.errorGeneric,
             );
           }
           return SourceEditScreen(sourceId: id);
@@ -182,9 +183,9 @@ GoRouter createHStreamRouter(Ref ref) {
         builder: (context, state) => const AboutScreen(),
       ),
     ],
-    errorBuilder: (context, state) => const _RouteMessage(
+    errorBuilder: (context, state) => _RouteMessage(
       icon: Icons.error_outline,
-      message: 'Bu sayfa bulunamadı.',
+      message: (l) => l.errorGeneric,
     ),
   );
 }
@@ -194,12 +195,13 @@ class _RouteMessage extends StatelessWidget {
   const _RouteMessage({required this.icon, required this.message});
 
   final IconData icon;
-  final String message;
+  final String Function(AppLocalizations) message;
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     return Scaffold(
-      body: HStreamEmptyState(icon: icon, title: message, message: ''),
+      body: HStreamEmptyState(icon: icon, title: message(l), message: ''),
     );
   }
 }

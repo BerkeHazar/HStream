@@ -46,7 +46,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -60,6 +60,18 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(downloads);
         await customStatement(
           'CREATE INDEX IF NOT EXISTS idx_downloads_profile ON downloads(profile_id, created_at)',
+        );
+      }
+      if (from < 3) {
+        // Eski ayrıştırıcı, `added` zaman damgasındaki rakamlardan yıl
+        // çıkarıp filmlerin tamamına yanlışlıkla "2004" yazıyordu. Ayrıntısı
+        // henüz çekilmemiş Xtream filmlerindeki bu değeri temizle; doğru yıl
+        // bir sonraki senkronizasyon veya ayrıntı isteğiyle gelir. Ayrıntısı
+        // dolu kayıtlarda yıl `get_vod_info` yanıtından geldiği için korunur.
+        await customStatement(
+          "UPDATE media_items SET year = NULL "
+          "WHERE kind = 'movie' AND year = 2004 AND description IS NULL "
+          "AND source_id IN (SELECT id FROM sources WHERE kind = 'xtream')",
         );
       }
     },

@@ -52,6 +52,7 @@ void main() {
     int? season,
     int? episode,
     String? streamRef,
+    bool isAdult = false,
   }) {
     return db.catalogDao.upsertMediaBatch([
       MediaItemsCompanion.insert(
@@ -69,6 +70,7 @@ void main() {
         seasonNumber: Value(season),
         episodeNumber: Value(episode),
         sortOrder: Value(sortOrder ?? 0),
+        isAdult: Value(isAdult),
       ),
     ]);
   }
@@ -186,6 +188,150 @@ void main() {
 
     expect(await repo.toggleFavorite(profileId, item.id), isFalse);
     expect(await repo.getFavorites(profileId: profileId), isEmpty);
+  });
+
+  test('favori türü ve gizli kategori süzgeci limitten önce uygulanır', () async {
+    final categoryId = await addCategory(CategoryKind.movie, 'Gizli Filmler');
+    await addItem(kind: MediaKind.movie, name: 'Film 1', key: 'movie:1');
+    await addItem(
+      kind: MediaKind.movie,
+      name: 'Gizli Film',
+      key: 'movie:2',
+      categoryId: categoryId,
+    );
+    await addItem(kind: MediaKind.live, name: 'Canlı 1', key: 'live:1');
+    await addItem(kind: MediaKind.live, name: 'Canlı 2', key: 'live:2');
+    final movie = (await repo.getMediaPage(
+      profileId: profileId,
+      kind: MediaKind.movie,
+    )).firstWhere((e) => e.name == 'Film 1');
+    final lives = await repo.getMediaPage(
+      profileId: profileId,
+      kind: MediaKind.live,
+    );
+    final base = DateTime(2026, 1, 1);
+    var minute = 0;
+    Future<void> favorite(int id) {
+      return db.into(db.favoriteItems).insert(
+        FavoriteItemsCompanion.insert(
+          profileId: profileId,
+          mediaId: id,
+          addedAt: Value(base.add(Duration(minutes: minute++))),
+        ),
+      );
+    }
+
+    // En yeni iki favori canlı; film üçüncü sırada (limitin dışında).
+    await favorite(movie.id);
+    for (final live in lives) {
+      await favorite(live.id);
+    }
+
+    expect(
+      (await repo.getFavorites(
+        profileId: profileId,
+        kind: MediaKind.movie,
+        limit: 2,
+      )).map((e) => e.name),
+      ['Film 1'],
+    );
+    expect(
+      (await repo.getFavorites(profileId: profileId, limit: 2)).length,
+      2,
+    );
+    expect(
+      await repo.getFavorites(
+        profileId: profileId,
+        excludedCategoryIds: {categoryId},
+      ),
+      isNot(contains(predicate<MediaItem>((m) => m.name == 'Gizli Film'))),
+    );
+  });
+
+  test('son kanallar listesi geçmişteki yeni filmlerle dolmaz', () async {
+    await addItem(kind: MediaKind.live, name: 'Canlı 1', key: 'live:1');
+    for (var i = 1; i <= 3; i++) {
+      await addItem(kind: MediaKind.movie, name: 'Film $i', key: 'movie:$i');
+    }
+    final live = (await repo.getMediaPage(
+      profileId: profileId,
+      kind: MediaKind.live,
+    )).single;
+    final movies = await repo.getMediaPage(
+      profileId: profileId,
+      kind: MediaKind.movie,
+    );
+    final base = DateTime(2026, 1, 1);
+    Future<void> history(MediaItem item, int minutes) {
+      return db.into(db.historyEntries).insert(
+        HistoryEntriesCompanion.insert(
+          profileId: profileId,
+          mediaId: item.id,
+          positionMs: const Value(1000),
+          durationMs: const Value(10000),
+          updatedAt: Value(base.add(Duration(minutes: minutes))),
+        ),
+      );
+    }
+
+    // Filmler daha yeni; canlı kanal üç filmden sonra geliyor.
+    var minute = 0;
+    for (final movie in movies) {
+      await history(movie, ++minute);
+    }
+    await history(live, 0);
+
+    expect(
+      (await repo.getRecentChannels(profileId, limit: 1)).map((e) => e.name),
+      ['Canlı 1'],
+    );
+    expect(
+      (await repo.getContinueWatching(profileId, limit: 1)).map((e) => e.name),
+      ['Film 3'],
+    );
+  });
+
+  test('aynı anahtar farklı türde silinirken tür ayrılır', () async {
+    await addItem(kind: MediaKind.live, name: 'Canlı', key: 'same');
+    await addItem(kind: MediaKind.movie, name: 'Film', key: 'same');
+
+    await db.catalogDao.deleteMediaByKeys(sourceId, ['live|same']);
+
+    expect(
+      await repo.getMediaPage(profileId: profileId, kind: MediaKind.live),
+      isEmpty,
+    );
+    expect(
+      (await repo.getMediaPage(
+        profileId: profileId,
+        kind: MediaKind.movie,
+      )).map((e) => e.name),
+      ['Film'],
+    );
+  });
+
+  test('yetişkin içerik kilit bilinmezken temkinli gizlenir', () async {
+    await addItem(
+      kind: MediaKind.movie,
+      name: 'Yetişkin',
+      key: 'movie:adult',
+      isAdult: true,
+    );
+    await addItem(kind: MediaKind.movie, name: 'Normal', key: 'movie:normal');
+
+    expect(
+      (await repo.getMediaPage(profileId: profileId, kind: MediaKind.movie))
+          .length,
+      2,
+    );
+    expect(
+      (await repo.getMediaPage(
+        profileId: profileId,
+        kind: MediaKind.movie,
+        hideAdult: true,
+      )).map((e) => e.name),
+      ['Normal'],
+    );
   });
 
   test('izleme geçmişi, devam et ve son kanallar', () async {

@@ -107,6 +107,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   bool _wakeLockEnabled = false;
   bool _disposed = false;
   bool _completedHandled = false;
+  /// Kullanıcı "İzlendi" ile tamamlandı işaretledi ve oynatma ilerlemesi bunu
+  /// geri yazmamalı.
+  bool _watchedMarked = false;
   bool _userPaused = false;
   bool _locked = false;
   bool _showUnlock = false;
@@ -190,6 +193,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     _pipSupported = await HStreamNative.isPipSupported();
     if (_disposed) return;
     await HStreamNative.setAutoEnterPip(enabled: true);
+    // Bekleme sırasında ekran kapatıldıysa abonelik kurup sızdırma.
+    if (_disposed) return;
     _pipSubscription = HStreamNative.pipChanges.listen((inPip) {
       if (!mounted) return;
       if (inPip) {
@@ -205,11 +210,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     if (_settings.defaultSpeed != 1.0) {
       unawaited(_service.setSpeed(_settings.defaultSpeed));
     }
-    await _service.setQueue(
-      widget.launch.tracks,
-      widget.launch.index,
-      startPosition: widget.launch.startPosition,
-    );
+    try {
+      await _service.setQueue(
+        widget.launch.tracks,
+        widget.launch.index,
+        startPosition: widget.launch.startPosition,
+      );
+    } catch (_) {
+      // Kuyruk yüklenemedi (ör. ekran bu sırada kapandı); hata oynatıcı
+      // yüzeyinde gösterilir, burada işlenmemiş async hatası bırakma.
+      return;
+    }
+    if (_disposed || !mounted) return;
     _recordLiveOpened();
   }
 
@@ -310,6 +322,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     if (next.trackIndex != previous.trackIndex ||
         next.track?.mediaId != previous.track?.mediaId) {
       _completedHandled = false;
+      _watchedMarked = false;
       _userPaused = false;
       _playerSeason = null;
       _locked = false;
@@ -365,6 +378,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final snap = _snapshot;
     final track = snap.track;
     if (track == null || _profileId == 0) return;
+    // "İzlendi" işareti elle konduysa periyodik/çıkış kaydı onu geri almasın.
+    if (_watchedMarked && !completed) return;
     try {
       if (track.isLive) {
         return;
@@ -397,10 +412,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final snap = _snapshot;
     final track = snap.track;
     if (track == null || track.isLive || _profileId == 0) return;
-    final wasCompleted = entry?.completed ?? false;
+    var current = entry;
+    // Sağlayıcı henüz yüklenmediyse (autoDispose ilk okuma) gerçek kaydı
+    // doğrudan oku; aksi hâlde işaretli içerik yeniden "izlendi" yapılır.
+    if (current == null) {
+      current = await _repository.getHistoryEntry(_profileId, track.mediaId);
+      if (!mounted || _disposed) return;
+    }
+    final wasCompleted = current?.completed ?? false;
     var durationMs = snap.duration.inMilliseconds;
-    if (durationMs <= 0) durationMs = entry?.durationMs ?? 0;
+    if (durationMs <= 0) durationMs = current?.durationMs ?? 0;
     if (wasCompleted) {
+      _watchedMarked = false;
       await _repository.saveProgress(
         profileId: _profileId,
         mediaId: track.mediaId,
@@ -410,11 +433,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       );
     } else {
       var target = durationMs;
-      if (target <= 0) target = entry?.durationMs ?? 0;
+      if (target <= 0) target = current?.durationMs ?? 0;
       if (target <= 0) {
         target = snap.position.inMilliseconds;
       }
       if (target <= 0) target = 1;
+      _watchedMarked = true;
       await _repository.saveProgress(
         profileId: _profileId,
         mediaId: track.mediaId,
@@ -443,7 +467,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     }
     if (_disposed || !mounted) return;
     if (_statsVisible) setState(() {});
-    await _service.playIndex(index, startPosition: startPosition);
+    try {
+      await _service.playIndex(index, startPosition: startPosition);
+    } catch (_) {
+      return;
+    }
+    if (_disposed || !mounted) return;
     _recordLiveOpened();
   }
 
@@ -1145,8 +1174,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   /// Oynatıcı ayarları sayfası; seçilen eylem sayfa kapandıktan sonra açılır.
   Future<void> _openPlayerSettings() async {
+    final track = _snapshot.track;
+    // "İzlendi" işaretinin doğru görünmesi için kaydı sayfa açılmadan oku.
+    final entry = track == null || track.isLive
+        ? null
+        : await _repository.getHistoryEntry(_profileId, track.mediaId);
+    if (!mounted || _disposed) return;
     final action = await _openSheet<String>(
-      (sheetContext) => _buildPlayerSettingsSheet(sheetContext),
+      (sheetContext) => _buildPlayerSettingsSheet(sheetContext, entry),
     );
     if (!mounted || _disposed || action == null) return;
     switch (action) {
@@ -1163,11 +1198,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       case 'stats':
         setState(() => _statsVisible = !_statsVisible);
       case 'watched':
-        final track = _snapshot.track;
-        if (track != null) {
-          final entry = ref.read(_playerHistoryProvider(track.mediaId)).value;
-          await _toggleWatched(entry);
-        }
+        await _toggleWatched(entry);
       case 'pip':
         await _enterPip();
       case 'lock':
@@ -1412,8 +1443,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   _PlayerButton(
                     icon: Icons.chevron_left,
                     tooltip: _l10n.back,
-                    size: 40,
-                    iconSize: 22,
+                    size: 38,
+                    iconSize: 20,
                     onTap: _popPlayer,
                   ),
                   const Spacer(),
@@ -1424,8 +1455,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   _PlayerButton(
                     icon: Icons.subtitles_outlined,
                     tooltip: _l10n.audioAndSubtitles,
-                    size: 40,
-                    iconSize: 22,
+                    size: 38,
+                    iconSize: 20,
                     onTap: () => unawaited(_openAudioSubtitleTracks()),
                   ),
                   if (_pipSupported) ...[
@@ -1433,8 +1464,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     _PlayerButton(
                       icon: Icons.picture_in_picture_alt_outlined,
                       tooltip: _l10n.pip,
-                      size: 40,
-                      iconSize: 22,
+                      size: 38,
+                      iconSize: 20,
                       onTap: () => unawaited(_enterPip()),
                     ),
                   ],
@@ -1461,16 +1492,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               tooltip: isLive
                                   ? _l10n.prevChannel
                                   : _l10n.previousEpisode,
-                              size: 44,
-                              iconSize: 24,
+                              size: 40,
+                              iconSize: 20,
                               onTap: _zapPrevious,
                             ),
                           if (canSeek)
                             _PlayerButton(
                               icon: Icons.replay_10,
                               tooltip: _l10n.seekBack,
-                              size: 44,
-                              iconSize: 24,
+                              size: 40,
+                              iconSize: 20,
                               onTap: () =>
                                   _seekBy(const Duration(seconds: -10)),
                             ),
@@ -1489,16 +1520,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                 : _l10n.playPause,
                             filled: true,
                             large: true,
-                            size: 60,
-                            iconSize: 32,
+                            size: 54,
+                            iconSize: 27,
                             onTap: () => unawaited(_togglePlayPause()),
                           ),
                           if (canSeek)
                             _PlayerButton(
                               icon: Icons.forward_10,
                               tooltip: _l10n.seekForward,
-                              size: 44,
-                              iconSize: 24,
+                              size: 40,
+                              iconSize: 20,
                               onTap: () =>
                                   _seekBy(const Duration(seconds: 10)),
                             ),
@@ -1508,8 +1539,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               tooltip: isLive
                                   ? _l10n.nextChannel
                                   : _l10n.nextEpisode,
-                              size: 44,
-                              iconSize: 24,
+                              size: 40,
+                              iconSize: 20,
                               onTap: _zapNext,
                             ),
                         ],
@@ -2056,8 +2087,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   _PlayerButton(
                     icon: Icons.chevron_left,
                     tooltip: l.back,
-                    size: 40,
-                    iconSize: 22,
+                    size: 38,
+                    iconSize: 20,
                     onTap: _popPlayer,
                   ),
                   const SizedBox(width: 8),
@@ -2111,8 +2142,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             _PlayerButton(
                               icon: Icons.subtitles_outlined,
                               tooltip: l.audioAndSubtitles,
-                              size: 40,
-                              iconSize: 22,
+                              size: 38,
+                              iconSize: 20,
                               onTap: () =>
                                   unawaited(_openAudioSubtitleTracks()),
                             ),
@@ -2122,8 +2153,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                                 icon: Icons.speed,
                                 tooltip:
                                     '${l.videoSpeed} · ${_speedLabel(snap.speed)}',
-                                size: 40,
-                                iconSize: 22,
+                                size: 38,
+                                iconSize: 20,
                                 onTap: () => unawaited(_openSpeedSheet()),
                               ),
                             ],
@@ -2131,8 +2162,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             _PlayerButton(
                               icon: Icons.tune,
                               tooltip: l.playerSettings,
-                              size: 40,
-                              iconSize: 22,
+                              size: 38,
+                              iconSize: 20,
                               onTap: () => unawaited(_openPlayerSettings()),
                             ),
                           ],
@@ -2162,8 +2193,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                           _PlayerButton(
                             icon: Icons.tune,
                             tooltip: l.playerSettings,
-                            size: 40,
-                            iconSize: 22,
+                            size: 38,
+                            iconSize: 20,
                             onTap: () => unawaited(_openPlayerSettings()),
                           ),
                         ],
@@ -2185,22 +2216,22 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: _withGaps(
-                          gap: 16,
+                          gap: 14,
                           [
                             if (canPrev)
                               _PlayerButton(
                                 icon: Icons.skip_previous,
                                 tooltip: prevLabel,
-                                size: 52,
-                                iconSize: 26,
+                                size: 44,
+                                iconSize: 22,
                                 onTap: _zapPrevious,
                               ),
                             if (canSeek)
                               _PlayerButton(
                                 icon: Icons.replay_10,
                                 tooltip: l.seekBack,
-                                size: 52,
-                                iconSize: 26,
+                                size: 44,
+                                iconSize: 22,
                                 onTap: () =>
                                     _seekBy(const Duration(seconds: -10)),
                               ),
@@ -2210,16 +2241,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               tooltip: isError ? l.playerRetry : l.playPause,
                               filled: true,
                               large: true,
-                              size: 76,
-                              iconSize: 36,
+                              size: 64,
+                              iconSize: 31,
                               onTap: () => unawaited(_togglePlayPause()),
                             ),
                             if (canSeek)
                               _PlayerButton(
                                 icon: Icons.forward_10,
                                 tooltip: l.seekForward,
-                                size: 52,
-                                iconSize: 26,
+                                size: 44,
+                                iconSize: 22,
                                 onTap: () =>
                                     _seekBy(const Duration(seconds: 10)),
                               ),
@@ -2227,8 +2258,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               _PlayerButton(
                                 icon: Icons.skip_next,
                                 tooltip: nextLabel,
-                                size: 52,
-                                iconSize: 26,
+                                size: 44,
+                                iconSize: 22,
                                 onTap: _zapNext,
                               ),
                           ],
@@ -2250,7 +2281,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   _PlayerButton(
                     icon: Icons.lock_outline,
                     tooltip: l.lockControls,
-                    size: 40,
+                    size: 38,
                     iconSize: 20,
                     onTap: _toggleLock,
                   ),
@@ -2923,18 +2954,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   }
 
   /// Yatay oynatıcıdaki dişli düğmesinin açtığı oynatıcı ayarları.
-  Widget _buildPlayerSettingsSheet(BuildContext sheetContext) {
+  Widget _buildPlayerSettingsSheet(
+    BuildContext sheetContext,
+    HistoryEntry? entry,
+  ) {
     final snap = _snapshot;
     final sleepLeft = _sleepMinutesLeft;
     final isLandscape =
         MediaQuery.orientationOf(sheetContext) == Orientation.landscape;
     final watched = snap.track == null || snap.isLive
         ? false
-        : (ref
-                  .read(_playerHistoryProvider(snap.track!.mediaId))
-                  .value
-                  ?.completed ??
-              false);
+        : (entry?.completed ?? false);
     final options =
         <({String label, String? subtitle, bool selected, VoidCallback onTap})>[
           (
@@ -3102,9 +3132,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
 /// Oynatıcıdaki dairesel, odaklanabilir denetim düğmesi.
 ///
-/// İkincil düğmeler videonun üzerinde okunaklı kalsın diye yarı saydam koyu
-/// bir disk taşır; ana düğme (oynat/duraklat) vurgu rengiyle doludur. Odakta
-/// disk aydınlanır ve kenarlık eklenir.
+/// Tüm düğmeler videonun üzerinde okunaklı kalsın diye yarı saydam koyu bir
+/// disk taşır. Ana düğme (oynat/duraklat) mor bir dolgu yerine aynı yarı
+/// saydam yüzeyi kullanır; vurgu rengi yalnızca ince çerçevesinde kalır.
+/// Odakta disk biraz koyulaşır ve kenarlık belirginleşir.
 class _PlayerButton extends StatelessWidget {
   const _PlayerButton({
     required this.icon,
@@ -3131,11 +3162,10 @@ class _PlayerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.hstreamColors;
-    final dimension = size ?? (large ? 60.0 : 44.0);
-    final background = filled
-        ? c.accent
-        : c.playerSurface.withValues(alpha: 0.68);
-    final foreground = filled ? c.onAccent : c.text;
+    final dimension = size ?? (large ? 56.0 : 42.0);
+    final background = c.playerSurface.withValues(
+      alpha: filled ? 0.54 : 0.44,
+    );
     return Tooltip(
       message: tooltip,
       child: HStreamFocusCard(
@@ -3145,10 +3175,12 @@ class _PlayerButton extends StatelessWidget {
         padding: EdgeInsets.zero,
         borderRadius: dimension / 2,
         backgroundColor: background,
-        focusedBackgroundColor: filled
-            ? Color.alphaBlend(c.text.withValues(alpha: 0.14), c.accent)
-            : c.surfaceHigh.withValues(alpha: 0.95),
-        normalBorderColor: Colors.transparent,
+        focusedBackgroundColor: c.playerSurface.withValues(
+          alpha: filled ? 0.84 : 0.78,
+        ),
+        normalBorderColor: filled
+            ? c.accent.withValues(alpha: 0.72)
+            : c.text.withValues(alpha: 0.12),
         focusedBorderColor: filled ? c.text : c.accent,
         semanticLabel: tooltip,
         child: SizedBox(
@@ -3157,8 +3189,8 @@ class _PlayerButton extends StatelessWidget {
           child: Center(
             child: Icon(
               icon,
-              size: iconSize ?? (large ? 32 : 22),
-              color: foreground,
+              size: iconSize ?? (large ? 30 : 20),
+              color: c.text,
             ),
           ),
         ),

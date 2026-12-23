@@ -66,7 +66,8 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final c = context.hstreamColors;
-    final series = ref.watch(_seriesByIdProvider(widget.seriesId)).value;
+    final seriesValue = ref.watch(_seriesByIdProvider(widget.seriesId));
+    final series = seriesValue.value;
     final profileId = ref.watch(activeProfileIdProvider);
 
     return Scaffold(
@@ -85,14 +86,32 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
               ],
             ),
             Expanded(
-              child: series == null
-                  ? const Center(child: HStreamLoadingView())
-                  : _SeriesContent(
-                      series: series,
-                      selectedSeason: _selectedSeason,
-                      onSeasonSelected: (season) =>
-                          setState(() => _selectedSeason = season),
-                    ),
+              child: seriesValue.when(
+                loading: () => const Center(child: HStreamLoadingView()),
+                error: (_, _) => Center(
+                  child: HStreamEmptyState(
+                    icon: Icons.error_outline,
+                    title: l.errorGeneric,
+                    message: l.errorNetwork,
+                  ),
+                ),
+                data: (series) => series == null
+                    // Kayıt silinmiş (ör. kaynak yeniden eşitlendi): sonsuz
+                    // yükleme yerine bulunamadı durumu göster.
+                    ? Center(
+                        child: HStreamEmptyState(
+                          icon: Icons.video_library_outlined,
+                          title: l.errorEmpty,
+                          message: l.noSeriesMessage,
+                        ),
+                      )
+                    : _SeriesContent(
+                        series: series,
+                        selectedSeason: _selectedSeason,
+                        onSeasonSelected: (season) =>
+                            setState(() => _selectedSeason = season),
+                      ),
+              ),
             ),
           ],
         ),

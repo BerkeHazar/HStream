@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/database/app_database.dart';
@@ -73,6 +74,26 @@ final syncServiceProvider = Provider<SourceSyncService>(
 final updateServiceProvider = Provider<UpdateService>(
   (ref) => UpdateService(dio: ref.watch(dioProvider)),
 );
+
+/// Açılışta bir kez çalışan güncelleme denetimi.
+///
+/// Sürüm okunamazsa ya da ağ hatasında sessizce `null` döner; hata kullanıcıya
+/// gösterilmez. Testler bu sağlayıcıyı sahte bir işlevle değiştirebilir.
+typedef LaunchUpdateCheck = Future<UpdateInfo?> Function();
+
+final launchUpdateCheckProvider = Provider<LaunchUpdateCheck>((ref) {
+  return () async {
+    try {
+      final package = await PackageInfo.fromPlatform();
+      if (package.version.isEmpty) return null;
+      return await ref
+          .read(updateServiceProvider)
+          .checkForUpdate(package.version);
+    } catch (_) {
+      return null;
+    }
+  };
+});
 
 /// Oynatma motoru fabrikası. Testler bunu sahte motorla değiştirebilir.
 final playerEngineFactoryProvider = Provider<PlayerEngine Function()>((ref) {
@@ -421,4 +442,15 @@ final hiddenCategoryIdsProvider = Provider<Set<int>>((ref) {
       const <int>{};
   final unlocked = ref.watch(parentalUnlockedProvider);
   return locked.difference(unlocked);
+});
+
+/// Ebeveyn kilidi listesi henüz yüklenmediyse ya da okunamadıysa true.
+///
+/// Kategori kimlikleri bilinemediği için arayüz bu durumda yetişkin işaretli
+/// içeriği temkinli biçimde gizler (fail-closed); kilit bilgisi gelince normal
+/// süzme devam eder.
+final parentalLockUnknownProvider = Provider<bool>((ref) {
+  final profileId = ref.watch(activeProfileIdProvider);
+  if (profileId == null) return false;
+  return !ref.watch(lockedCategoryIdsStreamProvider(profileId)).hasValue;
 });

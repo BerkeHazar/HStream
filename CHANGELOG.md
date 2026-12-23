@@ -475,3 +475,40 @@ Paket: `io.github.berkehazar.hstream` · Sürüm: 2.0.0 (versionCode 3) · Kotli
 - **Testler:** `flutter analyze` temiz; tüm test paketi geçti (75 test). Yeni `test/segmented_downloader_test.dart` gerçek yerel HTTP sunucusuyla paralel indirme, Range'siz sunucuda tek akış, yarım parçadan sürme, kopan bağlantıda yeniden deneme ve iptali doğrular. Karşılama (telefon + tablet), oynatıcı ve dikey ses göstergesi geçici bir test betiğiyle görsele çevrilip kontrol edildi; betik ve görseller silindi.
 - **APK:** `output/HStream-2.0.1.apk` bu değişikliklerle yeniden derlendi: 49.610.602 bayt, SHA-256 `3bceb2838a4226fe9e8645ee9738ccb7f70ae11b061ed559ecb69312161e341b`, sürüm 2.0.1 (versionCode 4), imza sertifikası 2.0.0 ile aynı (`2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9`).
 - **Doğrulanamayanlar:** Bağlı Android cihaz yok; indirme hızı gerçek bir IPTV sunucusunda ölçülmedi (testler yerel sunucuyla yapıldı) ve arayüz gerçek cihazda görülmedi. Yayın (push/release) yapılmadı; APK yalnızca `output/` klasöründe hazır.
+
+## 24. Karşılama çerçevesi, poster yılı, oynatıcı düğmesi, açılışta güncelleme ve yatay tek sütun
+
+**Kullanıcı (özet):**
+- Karşılama ekranındaki çerçevesiz yapı tasarımla uyuşmuyor; tüm cihazlarda tasarıma uyan çerçeveli düzen olsun.
+- Tüm film posterlerinin köşesinde yıl yerine "2004" yazıyor; düzeltilsin, eski kayıtlar da temizlensin.
+- Oynatıcıdaki oynat/duraklat düğmesi mor ve kocaman; daha saydam ve estetik olsun, ince bir vurgu detayı yeterli.
+- Güncelleme gelince uygulamaya girince pop-up olarak çıksın; indirme/kurma pop-up içinden yapılabilsin.
+- Yatay TV/tablet düzenindeki iki sütun kaldırılsın, her şey alt alta olsun; çift logo teke düşsün.
+
+**Yapılanlar:**
+- **Poster yılı (`xtream_models.dart`, `app_database.dart`):** `_parseYear` artık yalnız rakamlardan bağımsız dört haneli yılı (1900–2100) kabul ediyor; Xtream film listesinde `added` zaman damgası yıl olarak kullanılmıyor, `releaseDate` yedek kalıyor. Dizi/film ayrıntılarında `year` alanı da okunuyor. Şema sürümü 3 oldu; ayrıntısı henüz çekilmemiş Xtream filmlerindeki yanlış `2004` değeri göçte temizleniyor.
+- **Karşılama (`source_wizard_screen.dart`):** Telefon ve tablet aynı çerçeveli kartı kullanıyor; özellik kutusu `surfaceHigh` + ince kenarlıkla kart yüzeyinden ayrışıyor. Dış boşluk ve iç dolgu cihaz boyuna göre ölçekleniyor.
+- **Oynatıcı (`player_screen.dart`):** Mor dolgulu ana düğme kaldırıldı; oynat/duraklat ve diğer düğmeler yarı saydam koyu yüzey + ince vurgu kenarlığı kullanıyor. Düğmeler küçültüldü: dikey oynat 54 (yan 40), yatay oynat 64 (yan 44), üst/alt düğmeler 38.
+- **Güncelleme pop-up (`update_dialog.dart`, `app_shell.dart`, `providers.dart`):** Açılışta `launchUpdateCheckProvider` bir kez denetliyor; hata/güncelleme yokluğu sessiz. Yeni sürüm varsa Hakkında ekranıyla aynı indirme, SHA-256 doğrulama, izin ve sistem yükleyicisine devretme akışını sunan pencere açılıyor.
+- **Yatay düzen ve logo (`home_screen.dart`):** İki sütunlu düzen kaldırıldı; tüm bölümler tek sütun alt alta. Yan menü görünürken (tablet/TV) ana sayfa başlığındaki logo gizleniyor; logo tek yerde kalıyor.
+- **Testler:** `test/xtream_models_test.dart` ve `test/update_dialog_test.dart` eklendi; `home_catalog_test.dart` tek sütun ve tek logoyu doğruluyor. `flutter analyze` temiz, 80 test geçti.
+- **Doğrulanamayanlar:** APK yeniden derlenmedi; bağlı Android cihaz/emülatör yok, yeni karşılama kartı, oynatıcı düğmeleri ve güncelleme penceresi gerçek cihazda görülmedi. Commit atılmadı.
+
+## 25. Alt bar titremesi ve derin hata taraması
+
+**Kullanıcı:** "bug taraması yapsana derin birde altbar titriyor gibi oluyor mobilde ha birde mobilde altbara basınca böyle bir buton görünümü çıkması çok memnun etmiyor animasyonunu iyileştir altbara benzesin ondan sonrada derin bug taraması yaparsın"
+
+**Yapılanlar:**
+- **Alt bar (`app_shell.dart`):** Basıldığında oluşan kart/çerçeve görünümü kaldırıldı. Öğeler sabit 52 px yükseklikte; yalnızca simgenin arkasındaki hap ve hafif ölçek yumuşakça değişiyor. Kenarlık her zaman aynı kalınlıkta çizildiği için çubuk titremiyor; dokunuşta kısa titreşim geri bildirimi var.
+- **Derin tarama:** Veri/senkronizasyon, oynatıcı/indirme ve arayüz/navigasyon alanlarında üç paralel salt-okuma incelemesi yapıldı; bulgular kodda tek tek doğrulandı.
+- **Veri kaybı (kritik):** Boş M3U gövdesi ya da geçici `[]` dönen Xtream listesi artık katalogu silmiyor; boş içerik veritabanına dokunmadan hata veriyor. Tanınamayan (HTML hata sayfası gibi) M3U yanıtları reddediliyor.
+- **Yeniden eşitleme:** Dizi bölümleri ve bu yanıtta hiç gelmeyen türler silinmiyor; kategorileri de korunuyor. Eski içerik temizliği `tür|anahtar` bazında yapılıyor, aynı adres farklı türde yeniden eklendiyse yeni satır silinmiyor.
+- **Favoriler / son kanallar / devam et:** Tür süzgeci `LIMIT`'ten sonra değil SQL içinde uygulanıyor; liste eksik görünmüyor.
+- **Ebeveyn kilidi:** Kilit bilgisi yüklenmediyse veya okunamadıysa yetişkin içerik temkinli gizleniyor ve gizli kategoriler sorgudan önce eleniyor. Profil değişince listeler, arama sonuçları ve seçili kategoriler sıfırlanıyor.
+- **İndirmeler (`download_service.dart`, `segmented_downloader.dart`):** Çift dokunuşta iki indirme başlaması engellendi; tamamlanan indirme kaydı haritadan koşullu siliniyor. Dosya adına profil kimliği eklendi (profiller birbirinin dosyasını silmiyor). Sunucu Range'i yok saydığında probe yanıtı yeniden kullanılıyor, parça durdurma hatası gerçek hatayı maskelemiyor ve tek akışta eksik gövde doğrulanıyor. İndirme bitişiyle silme çakışırsa yetim dosya kalmıyor.
+- **Oynatıcı (`player_screen.dart`, `pooled_player_service.dart`, `playback_launcher.dart`):** PiP aboneliği dispose sonrası sızamıyor; kuyruk yükleme ve dizin açma hataları işlenmemiş async hatası bırakmıyor. "İzlendi" işareti periyodik ilerleme kaydıyla geri alınmıyor ve menüde doğru durum gösteriliyor. Tamamlanmış ön yükleme kayıtları temizleniyor. Çift dokunuşta iki oynatıcı rotası açılmıyor.
+- **Arayüz:** Geri tuşu üstteki rotayı (oynatıcı, ayarlar alt sayfası...) kapatıyor; sekme değiştirmiyor. Liste düzeninde film/dizi ayrıntısı açılıyor, doğrudan oynatıcıya girilmiyor. Sihirbazda klavyeden "İleri" geçersiz girdiyle ilerlemiyor ve çok kısa ekranda kart taşmıyor. Silinmiş dizi ayrıntısı sonsuz yükleme yerine "bulunamadı" gösteriyor. Rota hata mesajları sabit Türkçe yerine uygulama dilini kullanıyor.
+- **Yerel Android (`MainActivity.kt`):** APK SHA-256 özeti artık belleğe almadan, arka planda parça parça hesaplanıyor (OOM/ANR riski yok). İndirme bildirim kimlikleri büyük katalogda çakışmıyor.
+- **Ayrıştırma (`xmltv_parser.dart`, `source_credentials.dart`):** XMLTV tarihleri takvimsel olarak doğrulanıyor (31 Şubat, 24:xx, bozuk saat dilimi reddediliyor); saat dilimsiz ISO tarihleri UTC sayılıyor. Bozuk giriş bilgisi kaydı çökme yerine `null` dönüyor.
+- **Testler:** `repository_test.dart` (tür/limit sırası, son kanallar, tür bazlı silme, yetişkin gizleme), `xmltv_parser_test.dart` (geçersiz tarih, UTC) ve yeni `source_credentials_test.dart` eklendi. `flutter analyze` temiz, 87 test geçti.
+- **Doğrulanamayanlar:** Bağlı Android cihaz/emülatör yok; alt bar animasyonu, profil değişimi ve yeni davranışlar gerçek cihazda denenmedi. Kotlin değişiklikleri bu ortamda derlenmedi. APK yeniden üretilmedi.

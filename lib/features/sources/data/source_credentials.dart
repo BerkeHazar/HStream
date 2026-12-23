@@ -36,10 +36,12 @@ class SourceCredentialsStore {
     final raw = await _secrets.read(keyFor(sourceId));
     if (raw == null || raw.isEmpty) return null;
     try {
-      final map = jsonDecode(raw) as Map<String, dynamic>;
-      final username = map['username'] as String?;
-      final password = map['password'] as String?;
-      if (username == null || password == null) return null;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return null;
+      final username = decoded['username'];
+      final password = decoded['password'];
+      if (username is! String || password is! String) return null;
+      if (username.isEmpty || password.isEmpty) return null;
       return SourceCredentials(username: username, password: password);
     } on FormatException {
       return null;

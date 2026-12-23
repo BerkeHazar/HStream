@@ -710,6 +710,8 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
             categoryId: widget.categoryId,
             after: reset ? null : _cursor,
             limit: widget.limit,
+            excludedCategoryIds: ref.read(hiddenCategoryIdsProvider),
+            hideAdult: ref.read(parentalLockUnknownProvider),
           );
       if (!mounted || requestId != _requestId) return;
       setState(() {
@@ -815,7 +817,9 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
           } else if (item.kind == MediaKind.live) {
             unawaited(launchPlayer(context, ref, items: visible, index: index));
           } else {
-            unawaited(launchSingleItem(context, ref, item: item));
+            // Liste düzeninde de ızgarayla aynı davranış: film ayrıntısı,
+            // dizi ayrıntı sayfası açılır; doğrudan oynatıcıya girilmez.
+            _defaultOpen(context, ref, item);
           }
         },
         onToggleFavorite: profileId == null
@@ -890,7 +894,13 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
   @override
   Widget build(BuildContext context) {
     final profileId = ref.watch(activeProfileIdProvider);
+    // Profil değişince eski profilin listesi ekranda kalmamalı (kilitli
+    // kategoriler yeni profilin kilidine göre süzülemezdi).
+    ref.listen<int?>(activeProfileIdProvider, (previous, next) {
+      if (previous != next) _resetAndLoad();
+    });
     final hidden = ref.watch(hiddenCategoryIdsProvider);
+    final lockUnknown = ref.watch(parentalLockUnknownProvider);
 
     // Kaynaklar değiştiğinde (yeni kaynak / yeniden eşitleme) listeyi tazele.
     if (profileId != null) {
@@ -918,13 +928,11 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
       );
     }
 
-    final visible = hidden.isEmpty
-        ? _items
-        : [
-            for (final item in _items)
-              if (item.categoryId == null || !hidden.contains(item.categoryId))
-                item,
-          ];
+    final visible = [
+      for (final item in _items)
+        if (item.categoryId == null || !hidden.contains(item.categoryId))
+          if (!(lockUnknown && item.isAdult)) item,
+    ];
 
     final Widget body;
     if (_loadingInitial && _items.isEmpty) {

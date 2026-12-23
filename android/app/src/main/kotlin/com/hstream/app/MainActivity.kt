@@ -13,6 +13,8 @@ import android.content.res.Configuration
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.Rational
 import android.view.WindowManager
@@ -23,6 +25,7 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.Executors
 import kotlin.math.roundToInt
 
 /**
@@ -39,6 +42,10 @@ class MainActivity : FlutterActivity() {
     private var autoEnterPip = false
     private var pipAspect = 16.0 / 9.0
     private var pendingNotificationPermission: MethodChannel.Result? = null
+
+    /// APK özeti gibi ağır dosya işleri ana iş parçacığını kilitlememeli.
+    private val ioExecutor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     companion object {
         private const val DOWNLOAD_CHANNEL_ID = "hstream_downloads"
@@ -158,7 +165,7 @@ class MainActivity : FlutterActivity() {
                 "verifyAndInstall" -> {
                     val path = call.argument<String>("path")
                     val sha256 = call.argument<String>("sha256")
-                    result.success(verifyAndInstall(path, sha256))
+                    verifyAndInstall(path, sha256, result)
                 }
                 else -> result.notImplemented()
             }
@@ -246,7 +253,7 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun notificationId(id: Int): Int = 50000 + (id and 0x3FFF)
+    private fun notificationId(id: Int): Int = 0x40000000 + (id and 0x3FFFFFFF)
 
     private fun buildNotification(id: Int, title: String, text: String): Notification.Builder {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -395,19 +402,47 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun verifyAndInstall(path: String?, expectedSha256: String?): Map<String, String> {
-        if (path.isNullOrEmpty()) return mapOf("status" to "invalidFile")
+    /// APK dosyasını arka planda akışlı özetleyip doğrulamayı ana iş
+    /// parçacığında sürdürür. Büyük APK'lar belleğe alınmaz.
+    private fun verifyAndInstall(
+        path: String?,
+        expectedSha256: String?,
+        result: MethodChannel.Result,
+    ) {
+        if (path.isNullOrEmpty()) {
+            result.success(mapOf("status" to "invalidFile"))
+            return
+        }
         val file = File(path)
-        if (!file.exists() || file.length() <= 0) return mapOf("status" to "invalidFile")
-
-        // İsteğe bağlı SHA-256 doğrulaması.
-        if (!expectedSha256.isNullOrEmpty()) {
-            val actual = sha256Hex(file.readBytes())
-            if (!actual.equals(expectedSha256, ignoreCase = true)) {
-                return mapOf("status" to "verifyFailed")
+        if (!file.exists() || file.length() <= 0) {
+            result.success(mapOf("status" to "invalidFile"))
+            return
+        }
+        ioExecutor.execute {
+            val digest = try {
+                sha256Hex(file)
+            } catch (_: Exception) {
+                null
+            }
+            mainHandler.post {
+                if (digest == null) {
+                    result.success(mapOf("status" to "invalidFile"))
+                    return@post
+                }
+                // İsteğe bağlı SHA-256 doğrulaması.
+                if (!expectedSha256.isNullOrEmpty() &&
+                    !digest.equals(expectedSha256, ignoreCase = true)
+                ) {
+                    result.success(mapOf("status" to "verifyFailed"))
+                    return@post
+                }
+                result.success(installVerifiedApk(path))
             }
         }
+    }
 
+    /// İmza ve izin kontrollerinden sonra sistem yükleyicisini açar.
+    private fun installVerifiedApk(path: String): Map<String, String> {
         // İmza doğrulaması: indirilen APK mevcut uygulamayla aynı sertifikayla imzalı olmalı.
         val archiveCerts = signingDigests(path)
         val selfCerts = signingDigests(null)
@@ -421,6 +456,7 @@ class MainActivity : FlutterActivity() {
         }
 
         return try {
+            val file = File(path)
             val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/vnd.android.package-archive")
@@ -464,5 +500,19 @@ class MainActivity : FlutterActivity() {
     private fun sha256Hex(bytes: ByteArray): String {
         val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
         return digest.joinToString("") { "%02x".format(it) }
+    }
+
+    /// Dosyayı belleğe almadan parça parça özetler.
+    private fun sha256Hex(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(1024 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 }

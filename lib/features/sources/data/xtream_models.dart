@@ -195,8 +195,16 @@ int? _int(Object? value) {
 
 int? _parseYear(String? text) {
   if (text == null) return null;
-  final match = RegExp(r'(19|20)\d{2}').firstMatch(text);
-  return match == null ? null : int.tryParse(match.group(0)!);
+  // Yalnızca rakamlardan bağımsız dört haneli bir yıl kabul edilir. Uzun bir
+  // sayının (ör. Unix zaman damgası "1720045678") içinden yıl çıkarmak
+  // yanlışlıkla "2004" gibi değerler üretiyordu.
+  final match = RegExp(
+    r'(?<!\d)(19\d{2}|20\d{2})(?!\d)',
+  ).firstMatch(text.trim());
+  if (match == null) return null;
+  final year = int.tryParse(match.group(0)!);
+  if (year == null || year < 1900 || year > 2100) return null;
+  return year;
 }
 
 /// Xtream `rating` alanı "7.2" veya "7.2 / 10" gibi gelebilir.
@@ -338,7 +346,11 @@ List<XtreamVodStreamDto> parseXtreamVodStreams(String jsonText) {
         icon: _str(row['stream_icon']),
         rating: _parseRating(row['rating']),
         containerExtension: _str(row['container_extension']),
-        year: _parseYear(_str(row['year']) ?? _str(row['added']) ?? _str(row['releaseDate'])),
+        // `added` bir zaman damgasıdır; yıl olarak kullanılmaz. Yıl yoksa
+        // posterde gösterilmez, ayrıntı yanıtı gelince güncellenir.
+        year:
+            _parseYear(_str(row['year'])) ??
+            _parseYear(_str(row['releaseDate'])),
       ),
     );
   }
@@ -365,7 +377,7 @@ List<XtreamSeriesDto> parseXtreamSeries(String jsonText) {
         releaseDate: releaseDate,
         rating: _parseRating(row['rating']),
         episodeRunTime: _int(row['episode_run_time']),
-        year: _parseYear(releaseDate),
+        year: _parseYear(releaseDate) ?? _parseYear(_str(row['year'])),
       ),
     );
   }
@@ -441,9 +453,10 @@ XtreamSeriesInfoDto parseXtreamSeriesInfo(
     genre: _str(seriesInfo['genre']),
     cast: _str(seriesInfo['cast']),
     rating: _parseRating(seriesInfo['rating']),
-    year: _parseYear(
-      _str(seriesInfo['releaseDate']) ?? _str(seriesInfo['releasedate']),
-    ),
+    year:
+        _parseYear(_str(seriesInfo['releaseDate'])) ??
+        _parseYear(_str(seriesInfo['releasedate'])) ??
+        _parseYear(_str(seriesInfo['year'])),
   );
 }
 
@@ -472,11 +485,11 @@ XtreamVodInfoDto parseXtreamVodInfo(String jsonText) {
         ? duration
         : _durationFromText(_str(info['duration'])),
     rating: _parseRating(info['rating']),
-    year: _parseYear(
-      _str(info['releasedate']) ??
-          _str(info['release_date']) ??
-          _str(data['year']),
-    ),
+    year:
+        _parseYear(_str(info['releasedate'])) ??
+        _parseYear(_str(info['release_date'])) ??
+        _parseYear(_str(info['year'])) ??
+        _parseYear(_str(data['year'])),
     containerExtension: _str(data['container_extension']),
     genre: _str(info['genre']),
     cast: _str(info['cast']),

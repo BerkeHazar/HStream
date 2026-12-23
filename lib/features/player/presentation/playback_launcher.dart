@@ -85,11 +85,38 @@ Future<Duration?> resolveResumePosition(
   return Duration(milliseconds: entry.positionMs);
 }
 
+/// Aynı anda iki oynatıcı rotasının üst üste açılmasını engelleyen kilit.
+bool _launching = false;
+
 /// Oynatma kuyruğunu başlatır ve oynatıcı rotasını açar.
 ///
 /// Film ve bölümlerde kayıtlı konumdan devam edilir; canlı kanalda geçmişe
 /// "son izlenen" kaydı düşülür (oynatıcı açıldığında).
+///
+/// Çift dokunuşta ikinci çağrı yoksayılır; oynatıcı kapanınca kilit açılır.
 Future<void> launchPlayer(
+  BuildContext context,
+  WidgetRef ref, {
+  required List<MediaItem> items,
+  required int index,
+  Map<int, String> episodeSeriesNames = const {},
+}) async {
+  if (_launching) return;
+  _launching = true;
+  try {
+    await _launchPlayerRoute(
+      context,
+      ref,
+      items: items,
+      index: index,
+      episodeSeriesNames: episodeSeriesNames,
+    );
+  } finally {
+    _launching = false;
+  }
+}
+
+Future<void> _launchPlayerRoute(
   BuildContext context,
   WidgetRef ref, {
   required List<MediaItem> items,

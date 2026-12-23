@@ -102,6 +102,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             query: text,
             kind: _filter,
             limit: 60,
+            excludedCategoryIds: ref.read(hiddenCategoryIdsProvider),
+            hideAdult: ref.read(parentalLockUnknownProvider),
           );
       if (!mounted || requestId != _requestId) return;
       setState(() {
@@ -134,7 +136,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final l = AppLocalizations.of(context);
     final c = context.hstreamColors;
     final profileId = ref.watch(activeProfileIdProvider);
+    // Profil değişince önceki profilin arama sonuçları gösterilmemeli.
+    ref.listen<int?>(activeProfileIdProvider, (previous, next) {
+      if (previous == next) return;
+      setState(() => _results = const []);
+      if (_query.trim().isNotEmpty) unawaited(_runSearch());
+    });
     final hidden = ref.watch(hiddenCategoryIdsProvider);
+    final lockUnknown = ref.watch(parentalLockUnknownProvider);
 
     // Kaynak / favori değişikliklerinde açık aramayı tazele.
     ref.listen<AsyncValue<void>>(catalogChangesProvider, (_, _) {
@@ -146,7 +155,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
         : [
             for (final item in _results)
               if (item.categoryId == null || !hidden.contains(item.categoryId))
-                item,
+                if (!(lockUnknown && item.isAdult)) item,
           ];
     final liveItems = visible
         .where((item) => item.kind == MediaKind.live)

@@ -1083,8 +1083,17 @@ class PooledPlayerService implements PlayerService {
         headers: source.headers,
         play: false,
       );
-      _pendingOpens[engine] = openFuture.catchError((Object _) {});
-      await openFuture;
+      final pending = openFuture.catchError((Object _) {});
+      _pendingOpens[engine] = pending;
+      try {
+        await openFuture;
+      } finally {
+        // Tamamlanan açılış kaydı haritada kalırsa sonraki bir açılışta
+        // yanlışlıkla "bekleyen açılış" sanılabilir.
+        if (identical(_pendingOpens[engine], pending)) {
+          _pendingOpens.remove(engine);
+        }
+      }
       if (_speed != 1.0 && !_disposed) {
         await engine.setSpeed(_speed);
       }

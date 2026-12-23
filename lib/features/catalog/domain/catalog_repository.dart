@@ -20,6 +20,8 @@ abstract interface class CatalogRepository {
     int? categoryId,
     MediaCursor? after,
     int limit = 60,
+    Set<int> excludedCategoryIds = const {},
+    bool hideAdult = false,
   });
 
   Future<MediaItem?> getMediaById(int id);
@@ -33,6 +35,8 @@ abstract interface class CatalogRepository {
     required String query,
     MediaKind? kind,
     int limit = 40,
+    Set<int> excludedCategoryIds = const {},
+    bool hideAdult = false,
   });
 
   Future<List<MediaItem>> getGuideChannels(int profileId);
@@ -64,6 +68,8 @@ abstract interface class CatalogRepository {
     MediaKind? kind,
     int limit = 200,
     int offset = 0,
+    Set<int> excludedCategoryIds = const {},
+    bool hideAdult = false,
   });
 
   Future<HistoryEntry?> getHistoryEntry(int profileId, int mediaId);
