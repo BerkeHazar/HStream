@@ -1,43 +1,49 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/database/daos/download_dao.dart';
 import '../../../core/database/enums.dart';
-import '../../../core/network/dio_factory.dart';
 import '../../../core/platform/native_bridge.dart';
 import '../../catalog/domain/catalog_repository.dart';
 import '../../player/domain/player_service.dart';
+import 'segmented_downloader.dart';
 
 /// Film ve bölümleri cihaza indirir.
 ///
-/// İndirmeler sırayla yapılır; dosyalar uygulama belgeler klasöründeki
-/// `downloads/` dizinine yazılır. Tamamlanan dosya oynatılırken kaynak adresi
-/// yerine yerel yol kullanılır.
+/// İndirmeler sırayla kuyruktan işlenir; aynı anda en fazla [_maxConcurrent]
+/// indirme çalışır. Her indirme [SegmentedDownloader] ile birden çok
+/// bağlantı kullanabilir, kaldığı yerden sürebilir ve verileri tamponlayarak
+/// diske yazar. Dosyalar uygulama belgeler klasöründeki `downloads/` dizinine
+/// yazılır; tamamlanan dosya oynatılırken kaynak adresi yerine yerel yol
+/// kullanılır.
 class DownloadService {
   DownloadService({
     required this._db,
     required this._repository,
     required this._resolver,
-  }) : _dio = createHStreamDio();
+  });
 
   final AppDatabase _db;
   final CatalogRepository _repository;
   final PlaybackTrackResolver _resolver;
-  final Dio _dio;
 
-  final Map<String, CancelToken> _tokens = {};
+  final Map<String, SegmentedDownloader> _active = {};
   final Map<int, int> _lastNotifiedPercent = {};
   final Map<String, DateTime> _lastDbProgressWrite = {};
   final List<Future<void> Function()> _queue = [];
 
-  /// Aynı anda indirilen dosya sayısı. Sırayla tek dosya yerine iki dosya
-  /// indirilir; kuyruk yine sırayla işlenir.
+  /// Aynı anda işlenen indirme sayısı. Her indirme kendi içinde birkaç
+  /// bağlantı kullanabildiği için iki indirme yeterlidir.
   static const int _maxConcurrent = 2;
+
+  /// Veritabanına ilerleme yazma aralığı. Sık yazmak arayüzü gereksiz yere
+  /// yeniden çizdiriyordu; saniyede bir güncelleme yeterlidir.
+  static const Duration _progressWriteInterval = Duration(seconds: 1);
+
   int _activeRuns = 0;
   bool _resumed = false;
   bool _disposed = false;
@@ -191,9 +197,12 @@ class DownloadService {
       return;
     }
     final key = _key(profileId, item.id);
-    final cancel = CancelToken();
-    _tokens[key] = cancel;
-    final temp = File('${file.path}.part');
+    final downloader = SegmentedDownloader();
+    _active[key] = downloader;
+    // Tamamlanan dosya önce geçici ada yazılır; kayıt hâlâ geçerliyse asıl
+    // dosyaya taşınır. Parçalar `...download.parts` klasöründe tutulur.
+    final staged = File('${file.path}.download');
+    final partsDir = Directory('${staged.path}.parts');
     unawaited(_initNotifications());
     try {
       final source = await _resolver.resolve(
@@ -214,25 +223,20 @@ class DownloadService {
       _sendProgress(item.id, item.name, 0, 0, force: true);
       final dir = file.parent;
       if (!await dir.exists()) await dir.create(recursive: true);
-      if (await temp.exists()) await temp.delete();
-      final response = await _dio.download(
-        source.url,
-        temp.path,
-        cancelToken: cancel,
-        options: Options(
-          headers: source.headers.isEmpty ? null : source.headers,
-          receiveTimeout: const Duration(minutes: 30),
-          sendTimeout: const Duration(minutes: 2),
-        ),
-        onReceiveProgress: (received, total) {
+      // Eski sürümden kalan yarım dosya yeni biçimle uyumsuzdur.
+      await _deleteQuietly(File('${file.path}.part'));
+      await downloader.download(
+        url: source.url,
+        headers: source.headers,
+        outputPath: staged.path,
+        isCancelled: () => _disposed || downloader.isCancelled,
+        onProgress: (received, total) {
           if (_disposed) return;
           final safeTotal = total < 0 ? 0 : total;
-          // Veritabanına her parçada yazmak indirmeyi yavaşlatır; saniyede
-          // en fazla iki kez güncellenir.
           final now = DateTime.now();
           final last = _lastDbProgressWrite[key];
           if (last == null ||
-              now.difference(last) >= const Duration(milliseconds: 500)) {
+              now.difference(last) >= _progressWriteInterval) {
             _lastDbProgressWrite[key] = now;
             unawaited(
               _dao
@@ -248,25 +252,19 @@ class DownloadService {
           _sendProgress(item.id, item.name, received, safeTotal);
         },
       );
-      final status = response.statusCode ?? 0;
-      if (status < 200 || status >= 300) {
-        throw DioException(
-          requestOptions: response.requestOptions,
-          response: response,
-          message: 'HTTP $status',
-        );
-      }
       // İndirme sürerken kayıt silinmiş veya iptal edilmiş olabilir.
       final current = await _dao.getEntry(profileId, item.id);
       if (_disposed ||
           current == null ||
           current.status == DownloadStatus.cancelled) {
-        await _deleteQuietly(temp);
+        await _deleteQuietly(staged);
+        await _deleteDirQuietly(partsDir);
         return;
       }
       if (await file.exists()) await file.delete();
-      await temp.rename(file.path);
+      await staged.rename(file.path);
       final size = await file.length();
+      await _deleteDirQuietly(partsDir);
       await _dao.setStatus(
         profileId: profileId,
         mediaId: item.id,
@@ -280,30 +278,31 @@ class DownloadService {
       unawaited(
         HStreamNative.showDownloadComplete(id: item.id, title: item.name),
       );
-    } on DioException catch (error) {
-      await _deleteQuietly(temp);
-      if (error.type == DioExceptionType.cancel) {
-        _cancelNotification(item.id);
-        return;
+    } on DownloadCancelledException {
+      // Kullanıcı iptal ettiyse geçici dosyalar silinir. Uygulama kapanırken
+      // iptal edildiyse parçalar korunur; açılışta indirme kaldığı yerden sürer.
+      if (!_disposed) {
+        await _deleteQuietly(staged);
+        await _deleteDirQuietly(partsDir);
       }
-      await _markFailed(profileId, item.id, _errorText(error));
+      _cancelNotification(item.id);
+    } on DownloadHttpException catch (error) {
+      await _deleteQuietly(staged);
+      await _markFailed(profileId, item.id, 'HTTP ${error.statusCode}');
+      _cancelNotification(item.id);
+    } on DownloadException catch (error) {
+      // Parçalar diskte kalır; kullanıcı yeniden denediğinde indirme kaldığı
+      // yerden devam eder.
+      await _markFailed(profileId, item.id, error.message);
       _cancelNotification(item.id);
     } catch (error) {
-      await _deleteQuietly(temp);
       await _markFailed(profileId, item.id, error.toString());
       _cancelNotification(item.id);
     } finally {
-      _tokens.remove(key);
+      _active.remove(key);
       _lastDbProgressWrite.remove(key);
+      downloader.close();
     }
-  }
-
-  String _errorText(DioException error) {
-    final code = error.response?.statusCode;
-    if (code != null) return 'HTTP $code';
-    final message = error.message;
-    if (message != null && message.isNotEmpty) return message;
-    return error.type.name;
   }
 
   Future<void> _markFailed(int profileId, int mediaId, String message) async {
@@ -320,7 +319,7 @@ class DownloadService {
 
   /// Aktif indirmeyi iptal eder; kayıt ve yarım dosya silinir.
   Future<void> cancel(int profileId, int mediaId) async {
-    _tokens[_key(profileId, mediaId)]?.cancel('cancelled');
+    _active[_key(profileId, mediaId)]?.cancel();
     _cancelNotification(mediaId);
     final entry = await _dao.getEntry(profileId, mediaId);
     if (entry == null) return;
@@ -332,7 +331,7 @@ class DownloadService {
 
   /// İndirmeyi ve dosyasını siler.
   Future<void> delete(int profileId, int mediaId) async {
-    _tokens[_key(profileId, mediaId)]?.cancel('deleted');
+    _active[_key(profileId, mediaId)]?.cancel();
     _cancelNotification(mediaId);
     final entry = await _dao.getEntry(profileId, mediaId);
     await _dao.deleteEntry(profileId, mediaId);
@@ -343,12 +342,20 @@ class DownloadService {
       final item = await _repository.getMediaById(mediaId);
       if (item != null) {
         final file = await _targetFile(item);
-        await _deleteQuietly(file);
-        await _deleteQuietly(File('${file.path}.part'));
+        await _cleanupDownloadFiles(file);
       }
     } catch (_) {
       // Dosya zaten yoksa sorun değil.
     }
+  }
+
+  /// İndirmeye ait tüm geçici dosyaları (eski `.part`, geçici çıktı ve parça
+  /// klasörü) sessizce siler.
+  Future<void> _cleanupDownloadFiles(File file) async {
+    await _deleteQuietly(file);
+    await _deleteQuietly(File('${file.path}.part'));
+    await _deleteQuietly(File('${file.path}.download'));
+    await _deleteDirQuietly(Directory('${file.path}.download.parts'));
   }
 
   Future<void> _deleteQuietly(File file) async {
@@ -356,6 +363,14 @@ class DownloadService {
       if (await file.exists()) await file.delete();
     } catch (_) {
       // Silme başarısız olsa da akış devam eder.
+    }
+  }
+
+  Future<void> _deleteDirQuietly(Directory dir) async {
+    try {
+      if (await dir.exists()) await dir.delete(recursive: true);
+    } catch (_) {
+      // Klasör silinemezse akış devam eder.
     }
   }
 
@@ -394,9 +409,9 @@ class DownloadService {
 
   Future<void> dispose() async {
     _disposed = true;
-    for (final token in _tokens.values) {
-      token.cancel('dispose');
+    for (final downloader in _active.values) {
+      downloader.cancel();
     }
-    _tokens.clear();
+    _active.clear();
   }
 }

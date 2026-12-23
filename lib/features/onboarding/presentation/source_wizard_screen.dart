@@ -449,7 +449,9 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
                       Expanded(
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.only(top: 20, bottom: 16),
-                          child: body,
+                          child: _step == _WizardStep.welcome
+                              ? Center(child: body)
+                              : body,
                         ),
                       ),
                       footer,
@@ -809,53 +811,87 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
     );
   }
 
+  /// Karşılama: tek sol hizalı sütun. Logo, başlık, alt başlık ve üç özellik
+  /// aynı hizadan başlar; özellikler kenarlıksız tek bir yüzeyde, eşit aralıklı
+  /// satırlar hâlinde durur.
   Widget _buildWelcome(AppLocalizations l, HStreamColors c) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
+    final text = Theme.of(context).textTheme;
+    final features = <({IconData icon, String label})>[
+      (icon: Icons.movie_outlined, label: l.summaryMovies),
+      (icon: Icons.live_tv_outlined, label: l.navLive),
+      (icon: Icons.video_library_outlined, label: l.summarySeries),
+    ];
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 400),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          HStreamMark(size: 72, color: c.accent),
-          const SizedBox(height: 24),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: HStreamMark(size: 44, color: c.accent),
+          ),
+          const SizedBox(height: 26),
           Text(
             l.welcomeTitle,
-            textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: HStreamTheme.displayFont,
               fontWeight: FontWeight.w800,
-              fontSize: 32,
-              height: 1.18,
-              letterSpacing: -0.9,
+              fontSize: 34,
+              height: 1.1,
+              letterSpacing: -1.0,
               color: c.text,
             ),
           ),
           const SizedBox(height: 12),
           Text(
             l.welcomeSubtitle,
-            textAlign: TextAlign.center,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyLarge?.copyWith(color: c.muted, fontSize: 17),
+            style: text.bodyLarge?.copyWith(
+              color: c.muted,
+              fontSize: 17,
+              height: 1.45,
+            ),
           ),
-          const SizedBox(height: 24),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            alignment: WrapAlignment.center,
-            children: [
-              _WelcomeFeature(
-                icon: Icons.movie_outlined,
-                label: l.summaryMovies,
+          const SizedBox(height: 28),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(HStreamTokens.radiusCard),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final feature in features)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 24,
+                            child: Icon(
+                              feature.icon,
+                              size: 20,
+                              color: c.accent,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              feature.label,
+                              style: text.bodyLarge?.copyWith(
+                                color: c.text,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
               ),
-              _WelcomeFeature(
-                icon: Icons.live_tv_outlined,
-                label: l.navLive,
-              ),
-              _WelcomeFeature(
-                icon: Icons.video_library_outlined,
-                label: l.summarySeries,
-              ),
-            ],
+            ),
           ),
         ],
       ),
@@ -1232,40 +1268,6 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
             _errorMessage(l, error),
             textAlign: TextAlign.center,
             style: text.bodyLarge?.copyWith(color: c.muted),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Karşılama ekranındaki içerik türü rozeti (ikon + etiket).
-class _WelcomeFeature extends StatelessWidget {
-  const _WelcomeFeature({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.hstreamColors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: c.surface,
-        borderRadius: BorderRadius.circular(HStreamTokens.radiusButton),
-        border: Border.all(color: c.border, width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: c.accent),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: Theme.of(
-              context,
-            ).textTheme.labelMedium?.copyWith(color: c.text),
           ),
         ],
       ),

@@ -59,7 +59,7 @@
 - **Dikey düzen:** en üstte 16:9 video (kontroller video üzerinde: geri, canlı, altyazı, PiP; ortada kanal/bölüm ve ±10 sn, altta süre/çubuk) + poster/başlık/progress/tek sıra işlemler/açıklama/bölümler paneli (bölümler yalnızca dizilerde).
 - **Yatay düzen:** tam ekran, üstte geri/başlık ve "Ses ve Altyazı / hız / kalite / ayarlar" hapları, ortada ±10 sn ve oynat/duraklat, altta ilerleme çubuğu, kilit ve sonraki bölüm. Seçim sayfaları sağ kenarda dar panel olarak açılır.
 - **İşlemler:** tek sıradadır (Oynat, Favori, İndir, Hız, Seçenekler). Diğer araçlar (ses, altyazı, izlendi, oran, uyku, kilit, istatistik, PiP, ekran) Seçenekler sayfasında toplanır. Kaplama düğmeleri saydamdır; dokunuşta zıplamaz. Yükleme ve hata sırasında ortadaki düğmeler gizlenir.
-- **Jestler:** sağ kenardan yukarı/aşağı kaydırınca ses, sol kenardan kaydırınca parlaklık değişir (yüzdelik göstergesiyle); orta bölgede canlıda dikey kaydırma kanal değiştirir.
+- **Jestler:** sağ kenardan yukarı/aşağı kaydırınca ses, sol kenardan kaydırınca parlaklık değişir. Gösterge ekranın ilgili kenarında dikey ince bir şerit olarak çıkar; bu sırada oynatıcı kumandası gizlenir. Orta bölgede canlıda dikey kaydırma kanal değiştirir.
 - **Ses ve altyazı:** parça listesinde ham kodlar yerine arayüze göre tam dil adları görünür. Altyazı varsayılan olarak kapalıdır; ses, uygulama diline göre seçilir. Dizi bölümlerinde seçilen ses/altyazı tercihi o dizi için hatırlanır.
 - **Tampon ayarı:** Ayarlar > Oynatma içinde Düşük gecikme / Dengeli / Yüksek tampon profilleri; donanım çözme ve varsayılan hız/oran da burada ayarlanır.
 
@@ -77,8 +77,9 @@
 - **Tasarım:** Bricolage Grotesque + Instrument Sans + JetBrains Mono, düz yüzeyler, gradyan/gölge/blur yok.
 
 ### İndirmeler
-- Film ve bölümleri indirme (en fazla iki dosya eşzamanlı; ilerleme saniyede en fazla iki kez kaydedilir).
-- Yüzdelik ilerleme, iptal/yeniden dene/silme, ayrı indirilenler sayfası (`/downloads`).
+- Film ve bölüm indirme: sunucu HTTP Range destekliyorsa dosya en fazla dört paralel bağlantıya bölünür; veriler 256 KB'lık tamponlarla diske yazılır. Tek bağlantıyı yavaşlatan sunucularda hız artar, küçük yazma çağrılarının yol açtığı takılma azalır.
+- Bağlantı kopunca yalnızca eksik parça kaldığı bayttan yeniden istenir. Ağ hatası veya uygulamanın kapanması durumunda indirme kaldığı yerden sürer; Range desteklemeyen sunucularda tek akışa düşer.
+- En fazla iki dosya eşzamanlı; ilerleme saniyede en fazla bir kez veritabanına kaydedilir. Yüzdelik ilerleme, iptal/yeniden dene/silme ve ayrı indirilenler sayfası (`/downloads`).
 - Tamamlanan içerik yerel dosyadan, yalnızca indirildiği profilde oynatılır.
 - İzin verildiyse Android bildirimlerinde ilerleme ve tamamlanma bildirimi gösterilir (`POST_NOTIFICATIONS`).
 
@@ -247,6 +248,7 @@ flutter test
 | `test/home_catalog_test.dart` | Ana sayfa film/dizi rafları, sekmeler, detaylar, tablet düzeni |
 | `test/player_flow_test.dart` | Dizi bölümünden oynatıcıya geçiş |
 | `test/player_audio_sync_test.dart` | Dizi/filmin duraklatılmış açılması, canlı yayının doğrudan açılması, ses gecikmesi |
+| `test/segmented_downloader_test.dart` | Paralel indirme, Range'siz sunucuda tek akış, kaldığı yerden sürme, kopan bağlantıda yeniden deneme, iptal |
 | `test/preferences_test.dart` | Tema modları, hızlı erişim kalıcılığı, ayar denetleyicisi, tampon profili |
 | `test/hstream_text_field_test.dart` | TV klavyesi kapanınca odak koruma, D-pad ile metin kutusundan çıkış |
 | `test/ui_fixes_test.dart` | Onay diyaloğu düğmeleri, indirilenler sayfası, açıklama, çoklu seçim |

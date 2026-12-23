@@ -1242,7 +1242,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeLightDesc => 'Bright, minimal interface.';
 
   @override
-  String get themeDarkDesc => 'Dark violet night look.';
+  String get themeDarkDesc => 'Dark neutral surfaces with amber accent.';
 
   @override
   String get themeDarkRedDesc => 'Deep red tones.';

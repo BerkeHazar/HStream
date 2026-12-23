@@ -121,6 +121,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   double _gestureStartValue = 0;
   bool _gestureMoved = false;
   bool _osdVisible = false;
+  bool _osdOnRight = true;
   IconData _osdIcon = Icons.volume_up_rounded;
   String _osdLabel = '';
   double _osdValue = 0;
@@ -499,6 +500,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     }
     _gestureStartY = details.localPosition.dy;
     _gestureMoved = false;
+    // Ses/parlaklık ayarı sırasında oynatıcı kumandası gizlenir; ekranda
+    // yalnızca kenardaki dikey gösterge kalır.
+    if ((_gestureZone == _GestureZone.volume ||
+            _gestureZone == _GestureZone.brightness) &&
+        _controlsVisible) {
+      _hideControls();
+    }
   }
 
   void _onVideoDragUpdate(DragUpdateDetails details) {
@@ -514,11 +522,21 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     if (zone == _GestureZone.volume) {
       _volume = value;
       unawaited(HStreamNative.setSystemVolume(_volume));
-      _showGestureOsd(Icons.volume_up_rounded, _l10n.volume, value);
+      _showGestureOsd(
+        Icons.volume_up_rounded,
+        _l10n.volume,
+        value,
+        onRight: true,
+      );
     } else if (zone == _GestureZone.brightness) {
       _brightness = value;
       unawaited(HStreamNative.setBrightness(_brightness));
-      _showGestureOsd(Icons.brightness_6_rounded, _l10n.brightness, value);
+      _showGestureOsd(
+        Icons.brightness_6_rounded,
+        _l10n.brightness,
+        value,
+        onRight: false,
+      );
     }
   }
 
@@ -533,64 +551,93 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     }
   }
 
-  void _showGestureOsd(IconData icon, String label, double value) {
+  void _showGestureOsd(
+    IconData icon,
+    String label,
+    double value, {
+    required bool onRight,
+  }) {
     _osdTimer?.cancel();
     setState(() {
       _osdVisible = true;
       _osdIcon = icon;
       _osdLabel = label;
       _osdValue = value;
+      _osdOnRight = onRight;
     });
-    _osdTimer = Timer(const Duration(milliseconds: 900), () {
+    _osdTimer = Timer(const Duration(milliseconds: 1100), () {
       if (mounted && !_disposed) setState(() => _osdVisible = false);
     });
   }
 
+  /// Ses ve parlaklık göstergesi: ekranın kenarında dikey ince bir şerit.
+  /// Ses sağ kenarda, parlaklık sol kenarda çıkar; oynatıcı kumandasının
+  /// üstüne binmez.
   Widget _buildGestureOsd() {
     final c = _chromeColors(context.hstreamColors);
-    final text = Theme.of(context).textTheme;
-    return SafeArea(
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: Padding(
-          padding: const EdgeInsets.only(top: 18),
-          child: SizedBox(
-            width: 220,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Icon(_osdIcon, size: 20, color: c.text),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _osdLabel,
-                        style: text.labelLarge?.copyWith(color: c.text),
+    final percent = (_osdValue.clamp(0.0, 1.0) * 100).round();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxHeight = constraints.maxHeight.isFinite
+            ? constraints.maxHeight
+            : 320.0;
+        final barHeight = (maxHeight * 0.28).clamp(48.0, 128.0).toDouble();
+        return SafeArea(
+          child: Align(
+            alignment: _osdOnRight
+                ? Alignment.centerRight
+                : Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Semantics(
+                label: _osdLabel,
+                value: '$percent%',
+                liveRegion: true,
+                child: Container(
+                  width: 54,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: c.playerSurface.withValues(alpha: 0.88),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(_osdIcon, size: 18, color: c.text),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(3),
+                        child: SizedBox(
+                          width: 6,
+                          height: barHeight,
+                          child: RotatedBox(
+                            quarterTurns: 3,
+                            child: LinearProgressIndicator(
+                              value: _osdValue.clamp(0.0, 1.0),
+                              minHeight: 6,
+                              backgroundColor: c.track,
+                              color: c.accent,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    HStreamMonoText(
-                      '${(_osdValue * 100).round()}%',
-                      fontSize: 12,
-                      color: c.muted,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: _osdValue,
-                    minHeight: 4,
-                    backgroundColor: c.track,
-                    color: c.accent,
+                      const SizedBox(height: 8),
+                      HStreamMonoText(
+                        '$percent%',
+                        fontSize: 11,
+                        color: c.text,
+                      ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -1190,13 +1237,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     );
   }
 
-  /// Oynatıcı kaplaması için koyu palet: seçili temanın vurgu rengini korur,
-  /// metin ve yüzeyleri her temada okunur koyu tonlara sabitler.
-  HStreamColors _chromeColors(HStreamColors c) => HStreamColors.dark.copyWith(
-    accent: c.accent,
-    onAccent: c.onAccent,
-    live: c.live,
-  );
+  /// Oynatıcı kaplaması her temada aynı görünür: nötr koyu yüzeyler ve amber
+  /// vurgu. Oynat/duraklat düğmesi ve ilerleme çubuğu hiçbir temada eski mor
+  /// tonu almaz.
+  HStreamColors _chromeColors(HStreamColors c) => HStreamColors.dark;
 
   Widget _chrome(HStreamColors c, Widget child) {
     final palette = _chromeColors(c);
