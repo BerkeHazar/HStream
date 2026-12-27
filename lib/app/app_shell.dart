@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/motion/hstream_motion.dart';
@@ -72,50 +73,25 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   void _go(int branch) {
     final shell = widget.navigationShell;
-    shell.goBranch(
-      branch,
-      initialLocation: branch == shell.currentIndex,
-    );
+    shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
   }
 
   List<_Destination> _destinations(AppLocalizations l) => [
-    _Destination(HStreamTabs.home, Icons.home_outlined, Icons.home, l.navHome),
-    _Destination(
-      HStreamTabs.live,
-      Icons.live_tv_outlined,
-      Icons.live_tv,
-      l.navLive,
-    ),
-    _Destination(
-      HStreamTabs.movies,
-      Icons.movie_outlined,
-      Icons.movie,
-      l.navMovies,
-    ),
+    _Destination(HStreamTabs.home, Symbols.home_rounded, l.navHome),
+    _Destination(HStreamTabs.live, Symbols.live_tv_rounded, l.navLive),
+    _Destination(HStreamTabs.movies, Symbols.movie_rounded, l.navMovies),
     _Destination(
       HStreamTabs.series,
-      Icons.video_library_outlined,
-      Icons.video_library,
+      Symbols.video_library_rounded,
       l.navSeries,
     ),
     _Destination(
       HStreamTabs.guide,
-      Icons.calendar_view_week_outlined,
-      Icons.calendar_view_week,
+      Symbols.calendar_view_week_rounded,
       l.navGuide,
     ),
-    _Destination(
-      HStreamTabs.search,
-      Icons.search_outlined,
-      Icons.search,
-      l.navSearch,
-    ),
-    _Destination(
-      HStreamTabs.settings,
-      Icons.settings_outlined,
-      Icons.settings,
-      l.navSettings,
-    ),
+    _Destination(HStreamTabs.search, Symbols.search_rounded, l.navSearch),
+    _Destination(HStreamTabs.settings, Symbols.settings_rounded, l.navSettings),
   ];
 
   @override
@@ -192,20 +168,19 @@ class _AppShellState extends ConsumerState<AppShell> {
 }
 
 class _Destination {
-  const _Destination(this.branch, this.icon, this.selectedIcon, this.label);
+  const _Destination(this.branch, this.icon, this.label);
 
   final int branch;
   final IconData icon;
-  final IconData selectedIcon;
   final String label;
 }
 
-/// Telefon alt gezinme çubuğu: düz yüzey, seçili öğe vurgu renkli.
+/// Telefon alt gezinme çubuğu (İnce Çizgi): düz yüzey, seçili öğenin
+/// üstünde kısa vurgu çizgisi.
 ///
-/// Öğeler sabit yüksekliktedir; basıldığında kart çerçevesi veya yüzey
-/// kutusu belirmez. Yalnızca simgenin arkasındaki küçük hap ve simge ölçeği
-/// yumuşakça değişir; böylece çubuk zıplamaz, dokunuş çubuğun parçası gibi
-/// hissettirir.
+/// Öğeler sabit yüksekliktedir; basıldığında kart çerçevesi veya dolgu
+/// kutusu belirmez. Çizginin yalnızca genişliği ve rengi, simgenin de ölçeği
+/// yumuşakça değişir; böylece çubuk titremez.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({
     required this.destinations,
@@ -230,16 +205,19 @@ class _BottomBar extends StatelessWidget {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
             child: Row(
               children: [
                 for (final d in destinations)
                   Expanded(
-                    child: _BottomItem(
-                      key: ValueKey('nav_item_${d.branch}'),
-                      destination: d,
-                      selected: d.branch == currentIndex,
-                      onTap: () => onSelect(d.branch),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: _BottomItem(
+                        key: ValueKey('nav_item_${d.branch}'),
+                        destination: d,
+                        selected: d.branch == currentIndex,
+                        onTap: () => onSelect(d.branch),
+                      ),
                     ),
                   ),
               ],
@@ -282,12 +260,8 @@ class _BottomItemState extends State<_BottomItem> {
     final text = Theme.of(context).textTheme;
     final selected = widget.selected;
     final fg = selected ? c.accent : c.muted;
-    final duration = HStreamMotion.of(context, HStreamMotion.fast);
-    final pillColor = selected
-        ? c.accent.withValues(alpha: _pressed ? 0.26 : 0.15)
-        : (_pressed
-              ? c.surfaceHigh.withValues(alpha: 0.9)
-              : hstreamTransparent);
+    final duration = HStreamMotion.of(context, HStreamMotion.standard);
+    final pressDuration = HStreamMotion.of(context, HStreamMotion.fast);
     return Semantics(
       button: true,
       selected: selected,
@@ -311,7 +285,7 @@ class _BottomItemState extends State<_BottomItem> {
         // Kenarlık her zaman aynı kalınlıkta çizilir (normalde şeffaf);
         // odak halkası belirdiğinde içerik kaymaz ve çubuk titremez.
         child: AnimatedContainer(
-          duration: duration,
+          duration: pressDuration,
           curve: HStreamMotion.curve,
           height: 52,
           decoration: BoxDecoration(
@@ -324,68 +298,92 @@ class _BottomItemState extends State<_BottomItem> {
               width: 1.5,
             ),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Stack(
+            alignment: Alignment.center,
             children: [
-              AnimatedScale(
-                scale: _pressed ? 0.9 : 1.0,
-                duration: duration,
-                curve: HStreamMotion.curve,
-                child: AnimatedContainer(
-                  duration: duration,
-                  curve: HStreamMotion.curve,
-                  width: 42,
-                  height: 26,
-                  decoration: BoxDecoration(
-                    color: pillColor,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Center(
-                    child: AnimatedSwitcher(
-                      duration: duration,
-                      switchInCurve: HStreamMotion.curve,
-                      switchOutCurve: HStreamMotion.curve,
-                      transitionBuilder: (child, animation) =>
-                          FadeTransition(
-                            opacity: animation,
-                            child: ScaleTransition(
-                              scale: Tween<double>(
-                                begin: 0.86,
-                                end: 1.0,
-                              ).animate(animation),
-                              child: child,
-                            ),
-                          ),
-                      child: Icon(
-                        selected
-                            ? widget.destination.selectedIcon
-                            : widget.destination.icon,
-                        key: ValueKey(selected),
-                        size: 21,
-                        color: fg,
-                      ),
+              // İnce Çizgi: seçili öğenin üstünde, simgeden ve çubuk
+              // kenarından yeterince ayrık kısa vurgu çizgisi. Konum sabit;
+              // yalnızca genişlik ve renk değişir, çubuk titremez.
+              Positioned(
+                top: 1,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: duration,
+                    curve: HStreamMotion.curve,
+                    width: selected ? 24 : 8,
+                    height: 2.5,
+                    decoration: BoxDecoration(
+                      color: selected ? c.accent : hstreamTransparent,
+                      borderRadius: BorderRadius.circular(2),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 3),
-              SizedBox(
-                height: 15,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: AnimatedDefaultTextStyle(
-                    duration: duration,
-                    curve: HStreamMotion.curve,
-                    style:
-                        text.labelSmall?.copyWith(
-                          color: fg,
-                          // Seçimde kalınlık değişmez; etiket genişliği ve
-                          // FittedBox ölçeği sabit kalır.
-                          fontWeight: FontWeight.w600,
-                        ) ??
-                        const TextStyle(fontWeight: FontWeight.w600),
-                    child: Text(widget.destination.label, maxLines: 1),
-                  ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedScale(
+                      scale: _pressed ? 0.9 : 1.0,
+                      duration: pressDuration,
+                      curve: HStreamMotion.curve,
+                      child: SizedBox(
+                        width: 42,
+                        height: 22,
+                        child: Center(
+                          child: AnimatedSwitcher(
+                            duration: duration,
+                            switchInCurve: HStreamMotion.curve,
+                            switchOutCurve: HStreamMotion.curve,
+                            transitionBuilder: (child, animation) =>
+                                FadeTransition(
+                                  opacity: animation,
+                                  child: ScaleTransition(
+                                    scale: Tween<double>(
+                                      begin: 0.9,
+                                      end: 1.0,
+                                    ).animate(animation),
+                                    child: child,
+                                  ),
+                                ),
+                            child: Icon(
+                              widget.destination.icon,
+                              key: ValueKey(selected),
+                              size: 21,
+                              color: fg,
+                              // Seçili öğede simge dolar ve biraz kalınlaşır.
+                              fill: selected ? 1 : 0,
+                              weight: selected ? 500 : 400,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    SizedBox(
+                      height: 15,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: AnimatedDefaultTextStyle(
+                          duration: duration,
+                          curve: HStreamMotion.curve,
+                          style:
+                              text.labelSmall?.copyWith(
+                                color: fg,
+                                // Seçimde kalınlık değişmez; etiket genişliği ve
+                                // FittedBox ölçeği sabit kalır.
+                                fontWeight: FontWeight.w600,
+                              ) ??
+                              const TextStyle(fontWeight: FontWeight.w600),
+                          child: Text(widget.destination.label, maxLines: 1),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -417,6 +415,7 @@ class _SideRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.hstreamColors;
     final text = Theme.of(context).textTheme;
+    final duration = HStreamMotion.of(context, HStreamMotion.standard);
     return Container(
       width: compact ? 92 : 224,
       decoration: BoxDecoration(
@@ -458,85 +457,178 @@ class _SideRail extends StatelessWidget {
                       selected: d.branch == currentIndex,
                       autofocus: autofocusCurrent && d.branch == currentIndex,
                       liftOnFocus: false,
-                      backgroundColor: d.branch == currentIndex
-                          ? c.accent.withValues(alpha: 0.12)
+                      backgroundColor: !compact && d.branch == currentIndex
+                          ? c.accent.withValues(alpha: 0.08)
                           : hstreamTransparent,
-                      focusedBackgroundColor: d.branch == currentIndex
-                          ? c.accent.withValues(alpha: 0.2)
+                      focusedBackgroundColor:
+                          !compact && d.branch == currentIndex
+                          ? c.accent.withValues(alpha: 0.14)
                           : c.surfaceHigh.withValues(alpha: 0.7),
                       normalBorderColor: hstreamTransparent,
                       focusedBorderColor: c.accent,
                       padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 4 : 14,
+                        horizontal: compact ? 4 : 6,
                         vertical: compact ? 10 : 12,
                       ),
                       borderRadius: compact
                           ? HStreamTokens.radiusCard
                           : HStreamTokens.radiusButton,
                       semanticLabel: d.label,
-                      child: compact
-                          ? Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  d.branch == currentIndex
-                                      ? d.selectedIcon
-                                      : d.icon,
-                                  size: 22,
-                                  color: d.branch == currentIndex
-                                      ? c.accent
-                                      : c.muted,
-                                ),
-                                const SizedBox(height: 5),
-                                SizedBox(
-                                  height: 14,
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(
-                                      d.label,
-                                      maxLines: 1,
-                                      style: text.labelSmall?.copyWith(
-                                        color: d.branch == currentIndex
-                                            ? c.accent
-                                            : c.muted,
-                                        fontWeight: d.branch == currentIndex
-                                            ? FontWeight.w600
-                                            : FontWeight.w500,
-                                      ),
-                                    ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: Stack(
+                          alignment: compact
+                              ? Alignment.center
+                              : Alignment.centerLeft,
+                          children: [
+                            // İnce Çizgi: seçili öğenin solunda kısa çizgi.
+                            Positioned(
+                              left: 0,
+                              top: 0,
+                              bottom: 0,
+                              child: Center(
+                                child: AnimatedContainer(
+                                  duration: duration,
+                                  curve: HStreamMotion.curve,
+                                  width: 3,
+                                  height: 20,
+                                  decoration: BoxDecoration(
+                                    color: d.branch == currentIndex
+                                        ? c.accent
+                                        : hstreamTransparent,
+                                    borderRadius: BorderRadius.circular(2),
                                   ),
                                 ),
-                              ],
-                            )
-                          : Row(
-                              children: [
-                                Icon(
-                                  d.branch == currentIndex
-                                      ? d.selectedIcon
-                                      : d.icon,
-                                  size: 22,
-                                  color: d.branch == currentIndex
-                                      ? c.accent
-                                      : c.muted,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    d.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: text.titleSmall?.copyWith(
-                                      color: d.branch == currentIndex
-                                          ? c.accent
-                                          : c.muted,
-                                      fontWeight: d.branch == currentIndex
-                                          ? FontWeight.w600
-                                          : FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
+                            Padding(
+                              padding: EdgeInsets.only(left: compact ? 0 : 10),
+                              child: compact
+                                  ? Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        AnimatedSwitcher(
+                                          duration: duration,
+                                          switchInCurve: HStreamMotion.curve,
+                                          switchOutCurve: HStreamMotion.curve,
+                                          transitionBuilder:
+                                              (child, animation) =>
+                                                  FadeTransition(
+                                                    opacity: animation,
+                                                    child: ScaleTransition(
+                                                      scale: Tween<double>(
+                                                        begin: 0.9,
+                                                        end: 1.0,
+                                                      ).animate(animation),
+                                                      child: child,
+                                                    ),
+                                                  ),
+                                          child: Icon(
+                                            d.icon,
+                                            key: ValueKey(
+                                              d.branch == currentIndex,
+                                            ),
+                                            size: 22,
+                                            color: d.branch == currentIndex
+                                                ? c.accent
+                                                : c.muted,
+                                            fill: d.branch == currentIndex
+                                                ? 1
+                                                : 0,
+                                            weight: d.branch == currentIndex
+                                                ? 500
+                                                : 400,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 5),
+                                        SizedBox(
+                                          height: 14,
+                                          child: FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            child: AnimatedDefaultTextStyle(
+                                              duration: duration,
+                                              curve: HStreamMotion.curve,
+                                              style:
+                                                  text.labelSmall?.copyWith(
+                                                    color:
+                                                        d.branch == currentIndex
+                                                        ? c.accent
+                                                        : c.muted,
+                                                    fontWeight: FontWeight.w600,
+                                                  ) ??
+                                                  const TextStyle(
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                              child: Text(d.label, maxLines: 1),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : Row(
+                                      children: [
+                                        AnimatedSwitcher(
+                                          duration: duration,
+                                          switchInCurve: HStreamMotion.curve,
+                                          switchOutCurve: HStreamMotion.curve,
+                                          transitionBuilder:
+                                              (child, animation) =>
+                                                  FadeTransition(
+                                                    opacity: animation,
+                                                    child: ScaleTransition(
+                                                      scale: Tween<double>(
+                                                        begin: 0.9,
+                                                        end: 1.0,
+                                                      ).animate(animation),
+                                                      child: child,
+                                                    ),
+                                                  ),
+                                          child: Icon(
+                                            d.icon,
+                                            key: ValueKey(
+                                              d.branch == currentIndex,
+                                            ),
+                                            size: 22,
+                                            color: d.branch == currentIndex
+                                                ? c.accent
+                                                : c.muted,
+                                            fill: d.branch == currentIndex
+                                                ? 1
+                                                : 0,
+                                            weight: d.branch == currentIndex
+                                                ? 500
+                                                : 400,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: AnimatedDefaultTextStyle(
+                                            duration: duration,
+                                            curve: HStreamMotion.curve,
+                                            style:
+                                                text.titleSmall?.copyWith(
+                                                  color:
+                                                      d.branch == currentIndex
+                                                      ? c.accent
+                                                      : c.muted,
+                                                  fontWeight: FontWeight.w600,
+                                                ) ??
+                                                const TextStyle(
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                            child: Text(
+                                              d.label,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 4),
                   ],

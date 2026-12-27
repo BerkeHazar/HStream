@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
@@ -225,7 +226,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                         ),
                         const SizedBox(height: 24),
                         _InfoCard(
-                          icon: Icons.new_releases_outlined,
+                          icon: Symbols.new_releases_rounded,
                           title: l.releaseNotesTitle,
                           child: Text(
                             l.releaseNotesBody,
@@ -237,7 +238,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                         ),
                         const SizedBox(height: 12),
                         _InfoCard(
-                          icon: Icons.system_update_alt,
+                          icon: Symbols.system_update_alt_rounded,
                           title: l.updateTitle,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -261,7 +262,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                                 Row(
                                   children: [
                                     Icon(
-                                      Icons.check_circle_outline,
+                                      Symbols.check_circle_rounded,
                                       size: 20,
                                       color: c.accent,
                                     ),
@@ -324,7 +325,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                                             : l.updateDownload,
                                         icon: _downloading
                                             ? null
-                                            : Icons.download_outlined,
+                                            : Symbols.download_rounded,
                                         busy: _downloading,
                                         onPressed: _downloading
                                             ? null
@@ -337,7 +338,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                                             : l.updateInstall,
                                         icon: _installing
                                             ? null
-                                            : Icons.install_mobile_outlined,
+                                            : Symbols.install_mobile_rounded,
                                         busy: _installing,
                                         onPressed: _installing
                                             ? null
@@ -359,9 +360,7 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                                 ],
                               ],
                               if (_errorText != null) ...[
-                                if (info != null ||
-                                    _upToDate ||
-                                    _checking) ...[
+                                if (info != null || _upToDate || _checking) ...[
                                   const SizedBox(height: 10),
                                 ],
                                 Text(
@@ -376,12 +375,11 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                                 alignment: Alignment.centerLeft,
                                 child: HStreamButton(
                                   label: l.checkUpdates,
-                                  icon: Icons.refresh,
+                                  icon: Symbols.refresh_rounded,
                                   variant: HStreamButtonVariant.secondary,
                                   busy: _checking,
-                                  onPressed: _checking ||
-                                          _downloading ||
-                                          _installing
+                                  onPressed:
+                                      _checking || _downloading || _installing
                                       ? null
                                       : () => unawaited(_check()),
                                 ),
@@ -391,13 +389,13 @@ class _AboutScreenState extends ConsumerState<AboutScreen> {
                         ),
                         const SizedBox(height: 12),
                         _InfoCard(
-                          icon: Icons.description_outlined,
+                          icon: Symbols.description_rounded,
                           title: l.licenses,
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: HStreamButton(
                               label: l.licenses,
-                              icon: Icons.open_in_new,
+                              icon: Symbols.open_in_new_rounded,
                               variant: HStreamButtonVariant.secondary,
                               onPressed: () => showLicensePage(
                                 context: context,

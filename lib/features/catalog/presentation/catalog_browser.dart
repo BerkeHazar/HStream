@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_preferences.dart';
@@ -44,9 +45,8 @@ class _CatalogBrowserState extends ConsumerState<CatalogBrowser> {
   int? _selectedCategoryId;
   bool _showFavorites = false;
 
-  CategoryKind get _categoryKind => widget.kind == MediaKind.movie
-      ? CategoryKind.movie
-      : CategoryKind.series;
+  CategoryKind get _categoryKind =>
+      widget.kind == MediaKind.movie ? CategoryKind.movie : CategoryKind.series;
 
   Future<void> _onLockedTap(int categoryId) async {
     final profileId = ref.read(activeProfileIdProvider);
@@ -136,8 +136,8 @@ class _CatalogBrowserState extends ConsumerState<CatalogBrowser> {
               actions: [
                 HStreamIconButton(
                   icon: layout == AppLayout.list
-                      ? Icons.grid_view_outlined
-                      : Icons.view_list_outlined,
+                      ? Symbols.grid_view_rounded
+                      : Symbols.view_list_rounded,
                   tooltip: layout == AppLayout.list ? l.gridView : l.listView,
                   onPressed: () {
                     final next = layout == AppLayout.list
@@ -155,31 +155,31 @@ class _CatalogBrowserState extends ConsumerState<CatalogBrowser> {
                 ),
                 const SizedBox(width: 4),
                 HStreamIconButton(
-                  icon: Icons.search,
+                  icon: Symbols.search_rounded,
                   tooltip: l.search,
                   onPressed: () => context.go('/search'),
                 ),
               ],
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               // Mod çipleri dar ekranlarda taşmaz; yatay kaydırılabilir.
               child: SizedBox(
-                height: 48,
+                height: 44,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   clipBehavior: Clip.none,
                   children: [
                     HStreamChip(
                       label: l.favorites,
-                      icon: Icons.favorite_border,
+                      icon: Symbols.favorite_rounded,
                       selected: _showFavorites,
                       onTap: () => setState(() => _showFavorites = true),
                     ),
                     const SizedBox(width: 8),
                     HStreamChip(
-                      label: l.allCategories,
-                      icon: Icons.grid_view_outlined,
+                      label: l.all,
+                      icon: Symbols.grid_view_rounded,
                       selected: !_showFavorites,
                       onTap: () => setState(() => _showFavorites = false),
                     ),
@@ -196,7 +196,6 @@ class _CatalogBrowserState extends ConsumerState<CatalogBrowser> {
                 onSelected: (id) => setState(() => _selectedCategoryId = id),
                 onLockedTap: (id) => unawaited(_onLockedTap(id)),
               ),
-              const SizedBox(height: 4),
             ],
             Expanded(
               child: _showFavorites
@@ -238,7 +237,7 @@ class _FavoritesGrid extends ConsumerWidget {
     return future.when(
       loading: () => const Center(child: HStreamLoadingView()),
       error: (_, _) => HStreamEmptyState(
-        icon: Icons.error_outline,
+        icon: Symbols.error_rounded,
         title: l.errorGeneric,
         message: l.errorNetwork,
       ),
@@ -250,7 +249,7 @@ class _FavoritesGrid extends ConsumerWidget {
         ];
         if (items.isEmpty) {
           return HStreamEmptyState(
-            icon: Icons.favorite_border,
+            icon: Symbols.favorite_rounded,
             title: l.noFavoritesTitle,
             message: l.noFavoritesMessage,
           );
@@ -267,10 +266,7 @@ class _FavoritesGrid extends ConsumerWidget {
           itemBuilder: (context, index) {
             final item = items[index];
             return RepaintBoundary(
-              child: HStreamPosterCard(
-                item: item,
-                onTap: () => onOpen(item),
-              ),
+              child: HStreamPosterCard(item: item, onTap: () => onOpen(item)),
             );
           },
         );

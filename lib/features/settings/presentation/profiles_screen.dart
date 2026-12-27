@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/providers.dart';
@@ -152,7 +153,7 @@ class ProfilesScreen extends ConsumerWidget {
               onBack: () => Navigator.of(context).maybePop(),
               actions: [
                 HStreamIconButton(
-                  icon: Icons.add,
+                  icon: Symbols.add_rounded,
                   tooltip: l.addProfile,
                   filled: true,
                   color: c.accent,
@@ -164,9 +165,8 @@ class ProfilesScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
                 l.profilesDesc,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: c.muted),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: c.muted),
               ),
             ),
             Expanded(
@@ -177,7 +177,8 @@ class ProfilesScreen extends ConsumerWidget {
                       ? ListView.separated(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
                           itemCount: profiles.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: 10),
                           itemBuilder: (context, index) {
                             final profile = profiles[index];
                             final isActive = profile.id == activeId;
@@ -259,9 +260,10 @@ class _ProfileCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                isActive ? Icons.person : Icons.person_outline,
+                Symbols.person_rounded,
                 size: 26,
                 color: isActive ? c.accent : c.muted,
+                fill: isActive ? 1 : 0,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -296,18 +298,18 @@ class _ProfileCard extends StatelessWidget {
               if (!isActive)
                 HStreamButton(
                   label: l.switchProfile,
-                  icon: Icons.check_circle_outline,
+                  icon: Symbols.check_circle_rounded,
                   onPressed: onSwitch,
                 ),
               HStreamButton(
                 label: l.renameProfile,
-                icon: Icons.edit_outlined,
+                icon: Symbols.edit_rounded,
                 variant: HStreamButtonVariant.secondary,
                 onPressed: onRename,
               ),
               HStreamButton(
                 label: l.delete,
-                icon: Icons.delete_outline,
+                icon: Symbols.delete_rounded,
                 variant: HStreamButtonVariant.secondary,
                 onPressed: onDelete,
               ),
@@ -361,6 +363,7 @@ class _NameDialogState extends State<_NameDialog> {
     final c = context.hstreamColors;
     final l = AppLocalizations.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.title),
       content: SizedBox(
         width: 320,

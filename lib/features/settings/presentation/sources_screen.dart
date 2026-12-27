@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/providers.dart';
@@ -95,7 +96,7 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
               onBack: () => Navigator.of(context).maybePop(),
               actions: [
                 HStreamIconButton(
-                  icon: Icons.add,
+                  icon: Symbols.add_rounded,
                   tooltip: l.addSource,
                   filled: true,
                   color: c.accent,
@@ -131,7 +132,7 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
     }
     if (sourcesAsync.hasError && sources == null) {
       return HStreamEmptyState(
-        icon: Icons.error_outline,
+        icon: Symbols.error_rounded,
         title: l.errorGeneric,
         message: l.errorNetwork,
       );
@@ -139,12 +140,12 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
     final list = sources ?? const <Source>[];
     if (list.isEmpty) {
       return HStreamEmptyState(
-        icon: Icons.playlist_add,
+        icon: Symbols.playlist_add_rounded,
         title: l.noSourcesTitle,
         message: l.noSourcesMessageShort,
         action: HStreamButton(
           label: l.addSource,
-          icon: Icons.add,
+          icon: Symbols.add_rounded,
           onPressed: () => unawaited(context.push('/settings/sources/add')),
         ),
       );
@@ -211,7 +212,7 @@ class _SourceCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.dns_outlined, size: 24, color: c.muted),
+              Icon(Symbols.dns_rounded, size: 24, color: c.muted),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -250,10 +251,7 @@ class _SourceCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            lastSyncText,
-            style: text.bodySmall?.copyWith(color: c.muted),
-          ),
+          Text(lastSyncText, style: text.bodySmall?.copyWith(color: c.muted)),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -261,19 +259,19 @@ class _SourceCard extends StatelessWidget {
             children: [
               HStreamButton(
                 label: refreshing ? l.syncRunning : l.refresh,
-                icon: refreshing ? null : Icons.refresh,
+                icon: refreshing ? null : Symbols.refresh_rounded,
                 busy: refreshing,
                 onPressed: refreshing ? null : onRefresh,
               ),
               HStreamButton(
                 label: l.edit,
-                icon: Icons.edit_outlined,
+                icon: Symbols.edit_rounded,
                 variant: HStreamButtonVariant.secondary,
                 onPressed: refreshing ? null : onEdit,
               ),
               HStreamButton(
                 label: l.delete,
-                icon: Icons.delete_outline,
+                icon: Symbols.delete_rounded,
                 variant: HStreamButtonVariant.secondary,
                 onPressed: refreshing ? null : onDelete,
               ),

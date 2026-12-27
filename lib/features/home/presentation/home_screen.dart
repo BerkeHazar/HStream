@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -75,31 +76,26 @@ class HomeScreen extends ConsumerWidget {
                 child: Row(
                   children: [
                     if (showLogo) ...[
-                      const HStreamLogo(
-                        markSize: 19,
-                        wordmarkSize: 14,
-                        gap: 6,
-                      ),
+                      const HStreamLogo(markSize: 19, wordmarkSize: 14, gap: 6),
                       const Spacer(),
                     ] else
                       const Spacer(),
                     HStreamIconButton(
-                      icon: Icons.download_outlined,
+                      icon: Symbols.download_rounded,
                       tooltip: l.downloads,
                       onPressed: () => unawaited(context.push('/downloads')),
                     ),
                     const SizedBox(width: 4),
                     HStreamIconButton(
-                      icon: Icons.search,
+                      icon: Symbols.search_rounded,
                       tooltip: l.search,
                       onPressed: () => context.go('/search'),
                     ),
                     const SizedBox(width: 4),
                     if (profile != null)
                       HStreamFocusCard(
-                        onTap: () => unawaited(
-                          showProfileSwitcher(context, ref),
-                        ),
+                        onTap: () =>
+                            unawaited(showProfileSwitcher(context, ref)),
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         borderRadius: HStreamTokens.radiusButton,
                         backgroundColor: c.surfaceHigh.withValues(alpha: 0.65),
@@ -113,7 +109,7 @@ class HomeScreen extends ConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.person_outline,
+                                Symbols.person_rounded,
                                 size: 18,
                                 color: c.muted,
                               ),
@@ -132,7 +128,7 @@ class HomeScreen extends ConsumerWidget {
                               ),
                               const SizedBox(width: 2),
                               Icon(
-                                Icons.expand_more,
+                                Symbols.expand_more_rounded,
                                 size: 18,
                                 color: c.muted,
                               ),
@@ -153,15 +149,14 @@ class HomeScreen extends ConsumerWidget {
               SliverFillRemaining(
                 hasScrollBody: false,
                 child: HStreamEmptyState(
-                  icon: Icons.playlist_add,
+                  icon: Symbols.playlist_add_rounded,
                   title: l.noSourcesTitle,
                   message: l.noSourcesMessage,
                   action: HStreamButton(
                     label: l.addSource,
-                    icon: Icons.add,
-                    onPressed: () => unawaited(
-                      context.push('/settings/sources/add'),
-                    ),
+                    icon: Symbols.add_rounded,
+                    onPressed: () =>
+                        unawaited(context.push('/settings/sources/add')),
                   ),
                 ),
               )
@@ -195,10 +190,8 @@ class HomeScreen extends ConsumerWidget {
     final favorites =
         ref.watch(favoriteMediaProvider).value ?? const <MediaItem>[];
     final quickAccess = ref.watch(settingsControllerProvider).quickAccess;
-    final movies =
-        ref.watch(homeMoviesProvider).value ?? const <MediaItem>[];
-    final series =
-        ref.watch(homeSeriesProvider).value ?? const <MediaItem>[];
+    final movies = ref.watch(homeMoviesProvider).value ?? const <MediaItem>[];
+    final series = ref.watch(homeSeriesProvider).value ?? const <MediaItem>[];
     final hidden = ref.watch(hiddenCategoryIdsProvider);
     final lockUnknown = ref.watch(parentalLockUnknownProvider);
     bool visible(MediaItem item) =>
@@ -227,8 +220,7 @@ class HomeScreen extends ConsumerWidget {
           items: downloadItems,
           horizontalPadding: pad,
           onTap: (entry) => unawaited(_openDownload(context, ref, entry)),
-          onDelete: (entry) =>
-              unawaited(_deleteDownload(context, ref, entry)),
+          onDelete: (entry) => unawaited(_deleteDownload(context, ref, entry)),
         ),
       ],
       if (continueVisible.isNotEmpty) ...[
@@ -240,11 +232,9 @@ class HomeScreen extends ConsumerWidget {
           items: continueVisible,
           historyById: historyById,
           horizontalPadding: pad,
-          onTap: (item) => unawaited(
-            launchSingleItem(context, ref, item: item),
-          ),
-          onLongPress: (item) =>
-              unawaited(_removeHistory(context, ref, item)),
+          onTap: (item) =>
+              unawaited(launchSingleItem(context, ref, item: item)),
+          onLongPress: (item) => unawaited(_removeHistory(context, ref, item)),
         ),
       ],
       if (movieVisible.isNotEmpty) ...[
@@ -287,9 +277,8 @@ class HomeScreen extends ConsumerWidget {
           onTap: (index) => unawaited(
             launchPlayer(context, ref, items: recentVisible, index: index),
           ),
-          onLongPress: (index) => unawaited(
-            _removeHistory(context, ref, recentVisible[index]),
-          ),
+          onLongPress: (index) =>
+              unawaited(_removeHistory(context, ref, recentVisible[index])),
         ),
       ],
       if (favoriteVisible.isNotEmpty) ...[
@@ -304,18 +293,12 @@ class HomeScreen extends ConsumerWidget {
             onTap: (item) => _openMedia(context, ref, item),
           ),
         if (favoriteChannels.isNotEmpty) ...[
-          if (favoriteMovies.isNotEmpty)
-            const SizedBox(height: 4),
+          if (favoriteMovies.isNotEmpty) const SizedBox(height: 4),
           _ChannelRow(
             items: favoriteChannels,
             horizontalPadding: pad,
             onTap: (index) => unawaited(
-              launchPlayer(
-                context,
-                ref,
-                items: favoriteChannels,
-                index: index,
-              ),
+              launchPlayer(context, ref, items: favoriteChannels, index: index),
             ),
           ),
         ],
@@ -332,8 +315,7 @@ class HomeScreen extends ConsumerWidget {
               const spacing = 10.0;
               final width = constraints.maxWidth;
               final columns = width >= 560 ? 3 : (width >= 250 ? 2 : 1);
-              final cardWidth =
-                  (width - spacing * (columns - 1)) / columns;
+              final cardWidth = (width - spacing * (columns - 1)) / columns;
               return Wrap(
                 spacing: spacing,
                 runSpacing: spacing,
@@ -362,12 +344,12 @@ class HomeScreen extends ConsumerWidget {
   }
 
   IconData _quickIcon(QuickAccessItem item) => switch (item) {
-    QuickAccessItem.guide => Icons.calendar_view_week_outlined,
-    QuickAccessItem.search => Icons.search,
-    QuickAccessItem.downloads => Icons.download_outlined,
-    QuickAccessItem.live => Icons.live_tv_outlined,
-    QuickAccessItem.movies => Icons.movie_outlined,
-    QuickAccessItem.series => Icons.video_library_outlined,
+    QuickAccessItem.guide => Symbols.calendar_view_week_rounded,
+    QuickAccessItem.search => Symbols.search_rounded,
+    QuickAccessItem.downloads => Symbols.download_rounded,
+    QuickAccessItem.live => Symbols.live_tv_rounded,
+    QuickAccessItem.movies => Symbols.movie_rounded,
+    QuickAccessItem.series => Symbols.video_library_rounded,
   };
 
   String _quickLabel(AppLocalizations l, QuickAccessItem item) =>
@@ -443,8 +425,7 @@ class HomeScreen extends ConsumerWidget {
       await launchSingleItem(context, ref, item: entry.item);
       return;
     }
-    if (status == DownloadStatus.failed ||
-        status == DownloadStatus.cancelled) {
+    if (status == DownloadStatus.failed || status == DownloadStatus.cancelled) {
       final profileId = ref.read(activeProfileIdProvider);
       if (profileId != null) {
         await ref
@@ -604,9 +585,7 @@ class _DownloadCard extends StatelessWidget {
       case DownloadStatus.downloading:
         final total = download.totalBytes;
         final percent = total > 0
-            ? ((download.downloadedBytes / total) * 100)
-                  .clamp(0, 100)
-                  .round()
+            ? ((download.downloadedBytes / total) * 100).clamp(0, 100).round()
             : 0;
         return l.downloading(percent);
       case DownloadStatus.queued:
@@ -655,8 +634,8 @@ class _DownloadCard extends StatelessWidget {
                   fit: BoxFit.cover,
                   cacheWidth: 320,
                   fallbackIcon: item.kind == MediaKind.episode
-                      ? Icons.play_circle_outline
-                      : Icons.movie_outlined,
+                      ? Symbols.play_circle_rounded
+                      : Symbols.movie_rounded,
                   fallbackIconSize: 28,
                 ),
                 if (ratio != null)
@@ -673,9 +652,7 @@ class _DownloadCard extends StatelessWidget {
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              ColoredBox(
-                                color: c.text.withValues(alpha: 0.22),
-                              ),
+                              ColoredBox(color: c.text.withValues(alpha: 0.22)),
                               FractionallySizedBox(
                                 alignment: Alignment.centerLeft,
                                 widthFactor: ratio,
@@ -784,7 +761,7 @@ class _ChannelRow extends StatelessWidget {
                         fit: BoxFit.contain,
                         cacheWidth: 200,
                         borderRadius: BorderRadius.circular(6),
-                        fallbackIcon: Icons.live_tv_outlined,
+                        fallbackIcon: Symbols.live_tv_rounded,
                         fallbackIconSize: 22,
                       ),
                     ),
@@ -862,12 +839,8 @@ class _QuickAccessCard extends StatelessWidget {
                   label,
                   maxLines: 1,
                   softWrap: false,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodyMedium?.copyWith(
-                    color: c.text,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: c.text, fontWeight: FontWeight.w500),
                 ),
               ),
             ),

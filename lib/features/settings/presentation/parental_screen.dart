@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/providers.dart';
@@ -181,7 +182,11 @@ class _ParentalScreenState extends ConsumerState<ParentalScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.lock_outline, color: c.accent, size: 22),
+                            Icon(
+                              Symbols.lock_rounded,
+                              color: c.accent,
+                              size: 22,
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -202,7 +207,7 @@ class _ParentalScreenState extends ConsumerState<ParentalScreen> {
                         const SizedBox(height: 16),
                         HStreamButton(
                           label: l.parentalCreatePin,
-                          icon: Icons.pin_outlined,
+                          icon: Symbols.pin_rounded,
                           onPressed: () =>
                               unawaited(_createOrChangePin(change: false)),
                         ),
@@ -224,7 +229,11 @@ class _ParentalScreenState extends ConsumerState<ParentalScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.lock, color: c.accent, size: 22),
+                            Icon(
+                              Symbols.lock_rounded,
+                              color: c.accent,
+                              size: 22,
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -257,13 +266,13 @@ class _ParentalScreenState extends ConsumerState<ParentalScreen> {
                           children: [
                             HStreamButton(
                               label: l.parentalChangePin,
-                              icon: Icons.password,
+                              icon: Symbols.password_rounded,
                               onPressed: () =>
                                   unawaited(_createOrChangePin(change: true)),
                             ),
                             HStreamButton(
                               label: l.parentalRemovePin,
-                              icon: Icons.lock_open_outlined,
+                              icon: Symbols.lock_open_rounded,
                               variant: HStreamButtonVariant.secondary,
                               onPressed: () => unawaited(_removePin()),
                             ),
@@ -278,10 +287,7 @@ class _ParentalScreenState extends ConsumerState<ParentalScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          l.parentalLockCategories,
-                          style: text.titleMedium,
-                        ),
+                        Text(l.parentalLockCategories, style: text.titleMedium),
                         const SizedBox(height: 4),
                         Text(
                           l.parentalLockCategoriesDesc,
@@ -366,10 +372,7 @@ class _CategoryKindBlock extends ConsumerWidget {
     final categories =
         ref
             .watch(
-              allCategoriesStreamProvider((
-                profileId: profileId,
-                kind: kind,
-              )),
+              allCategoriesStreamProvider((profileId: profileId, kind: kind)),
             )
             .value ??
         const <Category>[];
@@ -399,8 +402,8 @@ class _CategoryKindBlock extends ConsumerWidget {
                   if (i > 0) Divider(height: 1, color: c.border),
                   SettingsSwitchTile(
                     icon: lockedIds.contains(categories[i].id)
-                        ? Icons.lock
-                        : Icons.lock_open_outlined,
+                        ? Symbols.lock_rounded
+                        : Symbols.lock_open_rounded,
                     title: categories[i].name,
                     value: lockedIds.contains(categories[i].id),
                     onChanged: (value) => onToggle(categories[i].id, value),
@@ -430,10 +433,7 @@ class _NoCategoriesHint extends ConsumerWidget {
       total +=
           ref
               .watch(
-                allCategoriesStreamProvider((
-                  profileId: profileId,
-                  kind: kind,
-                )),
+                allCategoriesStreamProvider((profileId: profileId, kind: kind)),
               )
               .value
               ?.length ??
@@ -444,9 +444,7 @@ class _NoCategoriesHint extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Text(
         l.parentalNoCategories,
-        style: Theme.of(
-          context,
-        ).textTheme.bodyMedium?.copyWith(color: c.muted),
+        style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: c.muted),
       ),
     );
   }
@@ -464,7 +462,9 @@ class _PinDialog extends StatefulWidget {
 
 class _PinDialogState extends State<_PinDialog> {
   final TextEditingController _controller = TextEditingController();
-  final HStreamInputFocusNode _focus = HStreamInputFocusNode(debugLabel: 'new-pin');
+  final HStreamInputFocusNode _focus = HStreamInputFocusNode(
+    debugLabel: 'new-pin',
+  );
   String? _error;
 
   @override
@@ -491,6 +491,7 @@ class _PinDialogState extends State<_PinDialog> {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return AlertDialog(
+      scrollable: true,
       titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
       contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
       actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
@@ -502,7 +503,7 @@ class _PinDialogState extends State<_PinDialog> {
       ),
       title: Row(
         children: [
-          Icon(Icons.lock_outline, size: 22, color: c.accent),
+          Icon(Symbols.lock_rounded, size: 22, color: c.accent),
           const SizedBox(width: 10),
           Expanded(child: Text(widget.title, style: text.titleLarge)),
         ],

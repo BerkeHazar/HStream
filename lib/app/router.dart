@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/widgets/hstream_common.dart';
@@ -56,8 +57,7 @@ GoRouter createHStreamRouter(Ref ref) {
     routes: [
       GoRoute(
         path: '/welcome',
-        builder: (context, state) =>
-            const SourceWizardScreen(onboarding: true),
+        builder: (context, state) => const SourceWizardScreen(onboarding: true),
       ),
       GoRoute(
         path: '/player',
@@ -65,7 +65,7 @@ GoRouter createHStreamRouter(Ref ref) {
           final extra = state.extra;
           if (extra is PlayerLaunch) return PlayerScreen(launch: extra);
           return _RouteMessage(
-            icon: Icons.play_disabled_outlined,
+            icon: Symbols.play_disabled_rounded,
             message: (l) => l.noStreamUrl,
           );
         },
@@ -142,7 +142,7 @@ GoRouter createHStreamRouter(Ref ref) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
           if (id == null) {
             return _RouteMessage(
-              icon: Icons.video_library_outlined,
+              icon: Symbols.video_library_rounded,
               message: (l) => l.errorEmpty,
             );
           }
@@ -155,7 +155,8 @@ GoRouter createHStreamRouter(Ref ref) {
       ),
       GoRoute(
         path: '/settings/sources/add',
-        builder: (context, state) => const SourceWizardScreen(onboarding: false),
+        builder: (context, state) =>
+            const SourceWizardScreen(onboarding: false),
       ),
       GoRoute(
         path: '/settings/sources/:id',
@@ -163,7 +164,7 @@ GoRouter createHStreamRouter(Ref ref) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
           if (id == null) {
             return _RouteMessage(
-              icon: Icons.playlist_remove,
+              icon: Symbols.playlist_remove_rounded,
               message: (l) => l.errorGeneric,
             );
           }
@@ -184,7 +185,7 @@ GoRouter createHStreamRouter(Ref ref) {
       ),
     ],
     errorBuilder: (context, state) => _RouteMessage(
-      icon: Icons.error_outline,
+      icon: Symbols.error_rounded,
       message: (l) => l.errorGeneric,
     ),
   );

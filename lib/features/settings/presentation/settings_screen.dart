@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -157,11 +158,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final activeProfile = ref.watch(activeProfileProvider);
     final hasPin = ref.watch(hasPinProvider);
     final player = settings.player;
-    final systemLanguage = WidgetsBinding
-        .instance
-        .platformDispatcher
-        .locale
-        .languageCode;
+    final systemLanguage =
+        WidgetsBinding.instance.platformDispatcher.locale.languageCode;
     final deviceLanguageName = systemLanguage == 'tr'
         ? l.languageTurkish
         : l.languageEnglish;
@@ -182,12 +180,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       AppThemeMode.darkEmerald => l.themeDarkEmeraldDesc,
     };
     IconData themeIcon(AppThemeMode mode) => switch (mode) {
-      AppThemeMode.system => Icons.brightness_auto_outlined,
-      AppThemeMode.light => Icons.light_mode_outlined,
-      AppThemeMode.darkRed => Icons.wine_bar_outlined,
-      AppThemeMode.darkNavy => Icons.water_outlined,
-      AppThemeMode.darkEmerald => Icons.diamond_outlined,
-      AppThemeMode.dark => Icons.dark_mode_outlined,
+      AppThemeMode.system => Symbols.brightness_auto_rounded,
+      AppThemeMode.light => Symbols.light_mode_rounded,
+      AppThemeMode.darkRed => Symbols.wine_bar_rounded,
+      AppThemeMode.darkNavy => Symbols.water_rounded,
+      AppThemeMode.darkEmerald => Symbols.diamond_rounded,
+      AppThemeMode.dark => Symbols.dark_mode_rounded,
     };
     final languageLabel = settings.localeCode == 'tr'
         ? l.languageTurkish
@@ -200,6 +198,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           : speed.toString();
       return '$text×';
     }
+
     String audioDelayLabel(int ms) {
       if (ms == 0) return '0 ms';
       return ms > 0 ? '+$ms ms' : '$ms ms';
@@ -216,9 +215,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       BufferMode.highStability => l.bufferHighStabilityDesc,
     };
     IconData bufferIcon(BufferMode mode) => switch (mode) {
-      BufferMode.lowLatency => Icons.bolt_outlined,
-      BufferMode.balanced => Icons.balance,
-      BufferMode.highStability => Icons.shield_outlined,
+      BufferMode.lowLatency => Symbols.bolt_rounded,
+      BufferMode.balanced => Symbols.balance_rounded,
+      BufferMode.highStability => Symbols.shield_rounded,
     };
     String aspectLabel(AspectMode mode) => switch (mode) {
       AspectMode.contain => l.aspectContain,
@@ -227,10 +226,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       AspectMode.ratio4x3 => l.aspect4x3,
     };
     IconData aspectIcon(AspectMode mode) => switch (mode) {
-      AspectMode.contain => Icons.fit_screen_outlined,
-      AspectMode.cover => Icons.fullscreen,
-      AspectMode.ratio16x9 => Icons.crop_16_9,
-      AspectMode.ratio4x3 => Icons.crop_landscape,
+      AspectMode.contain => Symbols.fit_screen_rounded,
+      AspectMode.cover => Symbols.fullscreen_rounded,
+      AspectMode.ratio16x9 => Symbols.crop_16_9_rounded,
+      AspectMode.ratio4x3 => Symbols.crop_landscape_rounded,
     };
     String quickAccessLabel(QuickAccessItem item) => switch (item) {
       QuickAccessItem.guide => l.navGuide,
@@ -241,12 +240,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       QuickAccessItem.series => l.navSeries,
     };
     IconData quickAccessIcon(QuickAccessItem item) => switch (item) {
-      QuickAccessItem.guide => Icons.calendar_view_week_outlined,
-      QuickAccessItem.search => Icons.search,
-      QuickAccessItem.downloads => Icons.download_outlined,
-      QuickAccessItem.live => Icons.live_tv_outlined,
-      QuickAccessItem.movies => Icons.movie_outlined,
-      QuickAccessItem.series => Icons.video_library_outlined,
+      QuickAccessItem.guide => Symbols.calendar_view_week_rounded,
+      QuickAccessItem.search => Symbols.search_rounded,
+      QuickAccessItem.downloads => Symbols.download_rounded,
+      QuickAccessItem.live => Symbols.live_tv_rounded,
+      QuickAccessItem.movies => Symbols.movie_rounded,
+      QuickAccessItem.series => Symbols.video_library_rounded,
     };
 
     return ColoredBox(
@@ -274,7 +273,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         title: l.appearance,
                         children: [
                           SettingsMenuTile<AppThemeMode>(
-                            icon: Icons.contrast,
+                            icon: Symbols.contrast_rounded,
                             title: l.theme,
                             valueLabel: themeLabel(settings.themeMode),
                             subtitle: themeDesc(settings.themeMode),
@@ -294,25 +293,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             },
                           ),
                           SettingsMenuTile<String>(
-                            icon: Icons.translate,
+                            icon: Symbols.translate_rounded,
                             title: l.language,
                             valueLabel: languageLabel,
                             options: [
                               (
                                 value: '',
-                                icon: Icons.phone_android_outlined,
+                                icon: Symbols.phone_android_rounded,
                                 label: l.languageDevice,
                                 subtitle: deviceLanguageName,
                               ),
                               (
                                 value: 'tr',
-                                icon: Icons.language,
+                                icon: Symbols.language_rounded,
                                 label: l.languageTurkish,
                                 subtitle: null,
                               ),
                               (
                                 value: 'en',
-                                icon: Icons.language,
+                                icon: Symbols.language_rounded,
                                 label: l.languageEnglish,
                                 subtitle: null,
                               ),
@@ -322,16 +321,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 unawaited(controller.setLocaleCode(code)),
                           ),
                           SettingsSwitchTile(
-                            icon: Icons.vibration,
+                            icon: Symbols.vibration_rounded,
                             title: l.hapticFeedback,
                             subtitle: l.hapticFeedbackDesc,
                             value: settings.hapticsEnabled,
-                            onChanged: (value) => unawaited(
-                              controller.setHapticsEnabled(value),
-                            ),
+                            onChanged: (value) =>
+                                unawaited(controller.setHapticsEnabled(value)),
                           ),
                           SettingsSwitchTile(
-                            icon: Icons.animation,
+                            icon: Symbols.animation_rounded,
                             title: l.animations,
                             subtitle: l.animationsDesc,
                             value: settings.animationsEnabled,
@@ -345,7 +343,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         title: l.quickAccess,
                         children: [
                           SettingsMultiMenuTile<QuickAccessItem>(
-                            icon: Icons.dashboard_customize_outlined,
+                            icon: Symbols.dashboard_customize_rounded,
                             title: l.quickAccess,
                             subtitle: l.quickAccessDesc,
                             valueLabel: l.quickAccessSelected(
@@ -375,7 +373,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         title: l.playback,
                         children: [
                           SettingsMenuTile<bool>(
-                            icon: Icons.memory,
+                            icon: Symbols.memory_rounded,
                             title: l.hardwareDecoding,
                             subtitle: l.hardwareDecodingDesc,
                             valueLabel: player.hardwareDecoding
@@ -384,13 +382,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             options: [
                               (
                                 value: true,
-                                icon: Icons.auto_awesome_outlined,
+                                icon: Symbols.auto_awesome_rounded,
                                 label: l.hwAuto,
                                 subtitle: null,
                               ),
                               (
                                 value: false,
-                                icon: Icons.code,
+                                icon: Symbols.code_rounded,
                                 label: l.hwSoftware,
                                 subtitle: null,
                               ),
@@ -403,7 +401,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                           ),
                           SettingsMenuTile<BufferMode>(
-                            icon: Icons.speed,
+                            icon: Symbols.speed_rounded,
                             title: l.bufferSettings,
                             subtitle: bufferDesc(player.bufferMode),
                             valueLabel: bufferLabel(player.bufferMode),
@@ -424,7 +422,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                           ),
                           SettingsSwitchTile(
-                            icon: Icons.skip_next_outlined,
+                            icon: Symbols.skip_next_rounded,
                             title: l.autoPlayNext,
                             subtitle: l.autoPlayNextDesc,
                             value: player.autoPlayNext,
@@ -435,43 +433,43 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                           ),
                           SettingsMenuTile<double>(
-                            icon: Icons.fast_forward_outlined,
+                            icon: Symbols.fast_forward_rounded,
                             title: l.defaultSpeed,
                             valueLabel: speedLabel(player.defaultSpeed),
                             options: const [
                               (
                                 value: 0.5,
-                                icon: Icons.slow_motion_video,
+                                icon: Symbols.slow_motion_video_rounded,
                                 label: '0.5×',
                                 subtitle: null,
                               ),
                               (
                                 value: 0.75,
-                                icon: Icons.slow_motion_video,
+                                icon: Symbols.slow_motion_video_rounded,
                                 label: '0.75×',
                                 subtitle: null,
                               ),
                               (
                                 value: 1.0,
-                                icon: Icons.speed,
+                                icon: Symbols.speed_rounded,
                                 label: '1×',
                                 subtitle: null,
                               ),
                               (
                                 value: 1.25,
-                                icon: Icons.fast_forward,
+                                icon: Symbols.fast_forward_rounded,
                                 label: '1.25×',
                                 subtitle: null,
                               ),
                               (
                                 value: 1.5,
-                                icon: Icons.fast_forward,
+                                icon: Symbols.fast_forward_rounded,
                                 label: '1.5×',
                                 subtitle: null,
                               ),
                               (
                                 value: 2.0,
-                                icon: Icons.fast_forward,
+                                icon: Symbols.fast_forward_rounded,
                                 label: '2×',
                                 subtitle: null,
                               ),
@@ -484,7 +482,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                           ),
                           SettingsMenuTile<int>(
-                            icon: Icons.sync_alt,
+                            icon: Symbols.sync_alt_rounded,
                             title: l.audioDelay,
                             subtitle: l.audioDelayDesc,
                             valueLabel: audioDelayLabel(player.audioDelayMs),
@@ -503,10 +501,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 (
                                   value: ms,
                                   icon: ms == 0
-                                      ? Icons.sync
+                                      ? Symbols.sync_rounded
                                       : ms < 0
-                                      ? Icons.fast_rewind_outlined
-                                      : Icons.fast_forward_outlined,
+                                      ? Symbols.fast_rewind_rounded
+                                      : Symbols.fast_forward_rounded,
                                   label: audioDelayLabel(ms),
                                   subtitle: null,
                                 ),
@@ -519,7 +517,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                             ),
                           ),
                           SettingsMenuTile<AspectMode>(
-                            icon: Icons.aspect_ratio,
+                            icon: Symbols.aspect_ratio_rounded,
                             title: l.defaultAspect,
                             valueLabel: aspectLabel(player.aspectMode),
                             options: [
@@ -545,16 +543,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         children: [
                           if (profiles.isNotEmpty)
                             SettingsMenuTile<int>(
-                              icon: Icons.person_outline,
+                              icon: Symbols.person_rounded,
                               title: l.activeProfile,
-                              valueLabel: activeProfile?.name ?? l.activeProfile,
+                              valueLabel:
+                                  activeProfile?.name ?? l.activeProfile,
                               options: [
                                 for (final profile in profiles)
                                   (
                                     value: profile.id,
-                                    icon: profile.id == activeProfile?.id
-                                        ? Icons.person
-                                        : Icons.person_outline,
+                                    icon: Symbols.person_rounded,
                                     label: profile.name,
                                     subtitle: null,
                                   ),
@@ -570,12 +567,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               },
                             ),
                           SettingsNavTile(
-                            icon: Icons.manage_accounts_outlined,
+                            icon: Symbols.manage_accounts_rounded,
                             title: l.manageProfiles,
                             subtitle: l.profilesDesc,
-                            onTap: () => unawaited(
-                              context.push('/settings/profiles'),
-                            ),
+                            onTap: () =>
+                                unawaited(context.push('/settings/profiles')),
                           ),
                         ],
                       ),
@@ -583,22 +579,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         title: l.sourcesSection,
                         children: [
                           SettingsNavTile(
-                            icon: Icons.playlist_play,
+                            icon: Symbols.playlist_play_rounded,
                             title: l.manageSources,
                             subtitle: l.sourcesDesc,
-                            onTap: () => unawaited(
-                              context.push('/settings/sources'),
-                            ),
+                            onTap: () =>
+                                unawaited(context.push('/settings/sources')),
                           ),
                           SettingsNavTile(
-                            icon: Icons.add,
+                            icon: Symbols.add_rounded,
                             title: l.addSource,
                             onTap: () => unawaited(
                               context.push('/settings/sources/add'),
                             ),
                           ),
                           SettingsActionTile(
-                            icon: Icons.sync,
+                            icon: Symbols.sync_rounded,
                             title: _resyncing ? l.syncRunning : l.resyncAll,
                             busy: _resyncing,
                             onTap: _resyncing
@@ -611,7 +606,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         title: l.guideSection,
                         children: [
                           SettingsActionTile(
-                            icon: Icons.calendar_view_week_outlined,
+                            icon: Symbols.calendar_view_week_rounded,
                             title: _refreshingGuide
                                 ? l.guideRefreshing
                                 : l.refreshAllGuides,
@@ -627,14 +622,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         title: l.parentalSection,
                         children: [
                           SettingsNavTile(
-                            icon: Icons.lock_outline,
+                            icon: Symbols.lock_rounded,
                             title: l.manageParental,
                             subtitle: hasPin
                                 ? '${l.parentalDesc} · ${l.active}'
                                 : l.parentalDesc,
-                            onTap: () => unawaited(
-                              context.push('/settings/parental'),
-                            ),
+                            onTap: () =>
+                                unawaited(context.push('/settings/parental')),
                           ),
                         ],
                       ),
@@ -642,12 +636,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         title: l.storageSection,
                         children: [
                           SettingsNavTile(
-                            icon: Icons.download_outlined,
+                            icon: Symbols.download_rounded,
                             title: l.downloads,
                             onTap: () => unawaited(context.push('/downloads')),
                           ),
                           SettingsActionTile(
-                            icon: Icons.history,
+                            icon: Symbols.history_rounded,
                             title: l.clearHistory,
                             subtitle: l.clearHistoryDesc,
                             onTap: profileId == null
@@ -660,17 +654,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         title: l.aboutSection,
                         children: [
                           SettingsNavTile(
-                            icon: Icons.info_outline,
+                            icon: Symbols.info_rounded,
                             title: l.aboutSection,
                             subtitle: _version.isEmpty
                                 ? null
                                 : l.versionLabel(_version),
-                            onTap: () => unawaited(
-                              context.push('/settings/about'),
-                            ),
+                            onTap: () =>
+                                unawaited(context.push('/settings/about')),
                           ),
                           SettingsNavTile(
-                            icon: Icons.description_outlined,
+                            icon: Symbols.description_rounded,
                             title: l.licenses,
                             onTap: () => showLicensePage(
                               context: context,

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -124,10 +125,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
       ],
       null => const [_WizardStep.kind],
     };
-    return [
-      if (widget.onboarding) _WizardStep.welcome,
-      ...kindSteps,
-    ];
+    return [if (widget.onboarding) _WizardStep.welcome, ...kindSteps];
   }
 
   _WizardStep get _lastInputStep {
@@ -405,8 +403,9 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
     final l = AppLocalizations.of(context);
     final size = MediaQuery.sizeOf(context);
     final tablet = size.shortestSide >= 600;
-    final isTv =
-        size.width >= HStreamTokens.tvBreakpoint && size.shortestSide >= 800;
+    // Gerçek TV kontrolü yerel kanaldan gelir; yatay büyük tablet TV
+    // sanılmaz ve klavye kendiliğinden açılmaz.
+    final isTv = ref.watch(isTvDeviceProvider);
     final reduceMotion = HStreamMotion.reduced(context);
     final motion = HStreamMotion.of(context, HStreamMotion.standard);
 
@@ -461,7 +460,10 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
                         child: LayoutBuilder(
                           builder: (context, constraints) {
                             return SingleChildScrollView(
-                              padding: const EdgeInsets.only(top: 20, bottom: 16),
+                              padding: const EdgeInsets.only(
+                                top: 20,
+                                bottom: 16,
+                              ),
                               child: ConstrainedBox(
                                 constraints: BoxConstraints(
                                   minHeight: math.max(
@@ -505,9 +507,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
       },
       child: Scaffold(
         backgroundColor: c.background,
-        body: SafeArea(
-          child: FocusTraversalGroup(child: content),
-        ),
+        body: SafeArea(child: FocusTraversalGroup(child: content)),
       ),
     );
   }
@@ -525,7 +525,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
             child: Align(
               alignment: Alignment.centerRight,
               child: HStreamIconButton(
-                icon: Icons.close,
+                icon: Symbols.close_rounded,
                 tooltip: l.close,
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
@@ -552,7 +552,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
     if (_step == _WizardStep.welcome) {
       child = HStreamButton(
         label: l.getStarted,
-        icon: Icons.play_arrow_rounded,
+        icon: Symbols.play_arrow_rounded,
         expand: true,
         autofocus: isTv,
         onPressed: _handlePrimary,
@@ -560,7 +560,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
     } else if (_step == _WizardStep.syncing) {
       child = HStreamButton(
         label: l.cancel,
-        icon: Icons.close,
+        icon: Symbols.close_rounded,
         variant: HStreamButtonVariant.secondary,
         expand: true,
         onPressed: _cancelSync,
@@ -572,7 +572,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
             Expanded(
               child: HStreamButton(
                 label: l.edit,
-                icon: Icons.edit_outlined,
+                icon: Symbols.edit_rounded,
                 variant: HStreamButtonVariant.secondary,
                 expand: true,
                 onPressed: _backToEdit,
@@ -582,7 +582,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
             Expanded(
               child: HStreamButton(
                 label: l.retry,
-                icon: Icons.refresh,
+                icon: Symbols.refresh_rounded,
                 expand: true,
                 onPressed: () => unawaited(_submit()),
               ),
@@ -592,7 +592,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
       } else {
         child = HStreamButton(
           label: l.finish,
-          icon: Icons.check_rounded,
+          icon: Symbols.check_rounded,
           expand: true,
           autofocus: isTv,
           onPressed: () => unawaited(_finish()),
@@ -607,7 +607,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
               flex: 2,
               child: HStreamButton(
                 label: l.back,
-                icon: Icons.arrow_back,
+                icon: Symbols.arrow_back_rounded,
                 variant: HStreamButtonVariant.secondary,
                 expand: true,
                 onPressed: _handleBack,
@@ -619,7 +619,9 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
             flex: 3,
             child: HStreamButton(
               label: submit ? l.connect : l.next,
-              icon: submit ? Icons.link : Icons.arrow_forward,
+              icon: submit
+                  ? Symbols.link_rounded
+                  : Symbols.arrow_forward_rounded,
               expand: true,
               onPressed: _canGoNext ? _handlePrimary : null,
             ),
@@ -652,8 +654,8 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
             _buildHStreamTextField(
               controller: _nameController,
               label: l.sourceNameLabel,
-              icon: Icons.label_outline,
-              autofocus: true,
+              icon: Symbols.label_rounded,
+              autofocus: isTv,
               textInputAction: TextInputAction.next,
               onSubmitted: (_) => _handlePrimary(),
             ),
@@ -671,8 +673,8 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
               controller: _serverController,
               label: l.serverLabel,
               hint: l.serverHint,
-              icon: Icons.link,
-              autofocus: true,
+              icon: Symbols.link_rounded,
+              autofocus: isTv,
               keyboardType: TextInputType.url,
               errorText: invalid ? l.serverInvalid : null,
               textInputAction: TextInputAction.next,
@@ -689,8 +691,8 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
             _buildHStreamTextField(
               controller: _usernameController,
               label: l.usernameLabel,
-              icon: Icons.person_outline,
-              autofocus: true,
+              icon: Symbols.person_rounded,
+              autofocus: isTv,
               textInputAction: TextInputAction.next,
               onSubmitted: (_) => _handlePrimary(),
             ),
@@ -705,8 +707,8 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
             _buildHStreamTextField(
               controller: _passwordController,
               label: l.passwordLabel,
-              icon: Icons.lock_outline,
-              autofocus: true,
+              icon: Symbols.lock_rounded,
+              autofocus: isTv,
               obscureText: _obscurePassword,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _handlePrimary(),
@@ -716,8 +718,8 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
                     setState(() => _obscurePassword = !_obscurePassword),
                 icon: Icon(
                   _obscurePassword
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
+                      ? Symbols.visibility_rounded
+                      : Symbols.visibility_off_rounded,
                   size: 20,
                   color: c.muted,
                 ),
@@ -729,15 +731,14 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(top: 1),
-                  child: Icon(Icons.shield_outlined, size: 16, color: c.muted),
+                  child: Icon(Symbols.shield_rounded, size: 16, color: c.muted),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     l.credentialsNote,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodySmall?.copyWith(color: c.muted),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: c.muted),
                   ),
                 ),
               ],
@@ -755,8 +756,8 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
             _buildHStreamTextField(
               controller: _linkController,
               label: l.m3uLinkLabel,
-              icon: Icons.link,
-              autofocus: true,
+              icon: Symbols.link_rounded,
+              autofocus: isTv,
               keyboardType: TextInputType.url,
               errorText: invalid ? l.m3uLinkInvalid : null,
               textInputAction: TextInputAction.done,
@@ -792,9 +793,8 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
           const SizedBox(height: 8),
           Text(
             subtitle,
-            style: Theme.of(
-              context,
-            ).textTheme.bodyLarge?.copyWith(color: c.muted, height: 1.4),
+            style: Theme.of(context).textTheme.bodyLarge
+                ?.copyWith(color: c.muted, height: 1.4),
           ),
         ],
       ],
@@ -822,9 +822,9 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
   Widget _buildWelcome(AppLocalizations l, HStreamColors c) {
     final text = Theme.of(context).textTheme;
     final features = <({IconData icon, String label})>[
-      (icon: Icons.movie_outlined, label: l.summaryMovies),
-      (icon: Icons.live_tv_outlined, label: l.navLive),
-      (icon: Icons.video_library_outlined, label: l.summarySeries),
+      (icon: Symbols.movie_rounded, label: l.summaryMovies),
+      (icon: Symbols.live_tv_rounded, label: l.navLive),
+      (icon: Symbols.video_library_rounded, label: l.summarySeries),
     ];
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 400),
@@ -906,31 +906,28 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
     );
   }
 
-  Widget _buildKind(
-    AppLocalizations l,
-    HStreamColors c, {
-    required bool isTv,
-  }) {
-    final options = <({SourceKind kind, IconData icon, String title, String desc})>[
-      (
-        kind: SourceKind.xtream,
-        icon: Icons.vpn_key_outlined,
-        title: l.kindXtream,
-        desc: l.sourceXtreamDesc,
-      ),
-      (
-        kind: SourceKind.m3uUrl,
-        icon: Icons.link,
-        title: l.kindM3uUrl,
-        desc: l.sourceM3uUrlDesc,
-      ),
-      (
-        kind: SourceKind.m3uFile,
-        icon: Icons.folder_open_outlined,
-        title: l.kindM3uFile,
-        desc: l.sourceM3uFileDesc,
-      ),
-    ];
+  Widget _buildKind(AppLocalizations l, HStreamColors c, {required bool isTv}) {
+    final options =
+        <({SourceKind kind, IconData icon, String title, String desc})>[
+          (
+            kind: SourceKind.xtream,
+            icon: Symbols.vpn_key_rounded,
+            title: l.kindXtream,
+            desc: l.sourceXtreamDesc,
+          ),
+          (
+            kind: SourceKind.m3uUrl,
+            icon: Symbols.link_rounded,
+            title: l.kindM3uUrl,
+            desc: l.sourceM3uUrlDesc,
+          ),
+          (
+            kind: SourceKind.m3uFile,
+            icon: Symbols.folder_open_rounded,
+            title: l.kindM3uFile,
+            desc: l.sourceM3uFileDesc,
+          ),
+        ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -992,9 +989,8 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
           padding: const EdgeInsets.only(left: 2, bottom: 8),
           child: Text(
             label,
-            style: Theme.of(
-              context,
-            ).textTheme.labelMedium?.copyWith(color: c.muted),
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: c.muted),
           ),
         ),
         HStreamTextField(
@@ -1066,8 +1062,8 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
             children: [
               Icon(
                 picked
-                    ? Icons.description_outlined
-                    : Icons.folder_open_outlined,
+                    ? Symbols.description_rounded
+                    : Symbols.folder_open_rounded,
                 size: 24,
                 color: picked ? c.accent : c.muted,
               ),
@@ -1077,9 +1073,8 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
                   picked ? _pickedName ?? _pickedPath! : l.chooseFile,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: picked ? c.text : c.muted,
-                  ),
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(color: picked ? c.text : c.muted),
                 ),
               ),
             ],
@@ -1089,9 +1084,8 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
           const SizedBox(height: 10),
           Text(
             l.fileRequired,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: c.muted),
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: c.muted),
           ),
         ],
         const SizedBox(height: 16),
@@ -1099,7 +1093,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
           alignment: Alignment.centerLeft,
           child: HStreamButton(
             label: picked ? l.changeFile : l.chooseFile,
-            icon: Icons.folder_open_outlined,
+            icon: Symbols.folder_open_rounded,
             variant: HStreamButtonVariant.secondary,
             onPressed: () => unawaited(_pickFile()),
           ),
@@ -1114,9 +1108,10 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
         _kind == SourceKind.m3uFile
             ? l.syncStageReadingFile
             : l.syncStageConnecting,
-      SyncStage.fetching => _kind == SourceKind.m3uFile
-          ? l.syncStageReadingFile
-          : l.syncStageFetching,
+      SyncStage.fetching =>
+        _kind == SourceKind.m3uFile
+            ? l.syncStageReadingFile
+            : l.syncStageFetching,
       SyncStage.parsing => l.syncStageParsing,
       SyncStage.saving => l.syncStageSaving,
       SyncStage.epg => l.syncStageEpg,
@@ -1167,10 +1162,10 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
                 children: [
                   Icon(
                     currentIndex > i || _stage == SyncStage.done
-                        ? Icons.check_circle
+                        ? Symbols.check_circle_rounded
                         : (currentIndex == i
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_unchecked),
+                              ? Symbols.radio_button_checked_rounded
+                              : Symbols.radio_button_unchecked_rounded),
                     size: 18,
                     color: currentIndex > i || currentIndex == i
                         ? c.accent
@@ -1204,9 +1199,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Icon(Icons.check_rounded, size: 44, color: c.accent),
-          ),
+          Center(child: Icon(Symbols.check_rounded, size: 44, color: c.accent)),
           const SizedBox(height: 16),
           _centeredTitle(l.sourceAddedTitle, c),
           if (summary != null) ...[
@@ -1227,7 +1220,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, size: 18, color: c.muted),
+                    Icon(Symbols.info_rounded, size: 18, color: c.muted),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -1266,9 +1259,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Icon(Icons.error_outline, size: 40, color: c.text),
-          ),
+          Center(child: Icon(Symbols.error_rounded, size: 40, color: c.text)),
           const SizedBox(height: 16),
           _centeredTitle(l.syncFailedTitle, c),
           const SizedBox(height: 10),
@@ -1316,9 +1307,7 @@ class _KindCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       borderRadius: HStreamTokens.radiusCard,
       backgroundColor: background,
-      normalBorderColor: selected
-          ? c.accent.withValues(alpha: 0.7)
-          : c.border,
+      normalBorderColor: selected ? c.accent.withValues(alpha: 0.7) : c.border,
       focusedBorderColor: c.accent,
       semanticLabel: title,
       child: Row(
@@ -1330,9 +1319,7 @@ class _KindCard extends StatelessWidget {
               color: c.surfaceHigh,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: selected
-                    ? c.accent.withValues(alpha: 0.4)
-                    : c.border,
+                color: selected ? c.accent.withValues(alpha: 0.4) : c.border,
                 width: 1,
               ),
             ),
@@ -1365,7 +1352,9 @@ class _KindCard extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Icon(
-            selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+            selected
+                ? Symbols.check_circle_rounded
+                : Symbols.radio_button_unchecked_rounded,
             size: 22,
             color: selected ? c.accent : c.muted,
           ),

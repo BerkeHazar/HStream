@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -161,7 +162,7 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog> {
       ),
       title: Row(
         children: [
-          Icon(Icons.system_update_alt, size: 22, color: c.accent),
+          Icon(Symbols.system_update_alt_rounded, size: 22, color: c.accent),
           const SizedBox(width: 10),
           Expanded(child: Text(l.updateTitle, style: text.titleLarge)),
         ],
@@ -245,7 +246,7 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog> {
                               : l.updateInstall,
                           icon: _installing
                               ? null
-                              : Icons.install_mobile_outlined,
+                              : Symbols.install_mobile_rounded,
                           busy: _installing,
                           expand: true,
                           onPressed: _installing
@@ -256,7 +257,7 @@ class _UpdateDialogState extends ConsumerState<_UpdateDialog> {
                           label: _downloading
                               ? l.updateDownloading(_percent)
                               : l.updateDownload,
-                          icon: _downloading ? null : Icons.download_outlined,
+                          icon: _downloading ? null : Symbols.download_rounded,
                           busy: _downloading,
                           expand: true,
                           onPressed: _downloading

@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/hstream_colors.dart';
@@ -36,7 +37,7 @@ class HStreamPageHeader extends StatelessWidget {
         children: [
           if (showBack) ...[
             HStreamIconButton(
-              icon: Icons.arrow_back,
+              icon: Symbols.arrow_back_rounded,
               tooltip: l.back,
               onPressed:
                   onBack ??

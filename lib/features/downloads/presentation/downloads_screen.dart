@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/app_database.dart';
@@ -116,7 +117,7 @@ class DownloadsScreen extends ConsumerWidget {
       );
     } else if (items.isEmpty) {
       body = HStreamEmptyState(
-        icon: Icons.download_outlined,
+        icon: Symbols.download_rounded,
         title: l.downloadEmptyTitle,
         message: l.downloadEmptyMessage,
       );
@@ -125,7 +126,10 @@ class DownloadsScreen extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
         children: [
           if (active.isNotEmpty) ...[
-            _SectionTitle(label: l.activeDownloads, icon: Icons.downloading),
+            _SectionTitle(
+              label: l.activeDownloads,
+              icon: Symbols.downloading_rounded,
+            ),
             for (final entry in active)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -142,7 +146,7 @@ class DownloadsScreen extends ConsumerWidget {
           ],
           if (other.isNotEmpty) ...[
             if (active.isNotEmpty) const SizedBox(height: 14),
-            _SectionTitle(label: l.otherDownloads, icon: Icons.error_outline),
+            _SectionTitle(label: l.otherDownloads, icon: Symbols.error_rounded),
             for (final entry in other)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
@@ -162,7 +166,7 @@ class DownloadsScreen extends ConsumerWidget {
               const SizedBox(height: 14),
             _SectionTitle(
               label: l.completedDownloads,
-              icon: Icons.download_done,
+              icon: Symbols.download_done_rounded,
             ),
             for (final entry in completed)
               Padding(
@@ -233,9 +237,8 @@ class _SectionTitle extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: Theme.of(
-                context,
-              ).textTheme.titleSmall?.copyWith(color: c.muted),
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(color: c.muted),
             ),
           ),
         ],
@@ -301,8 +304,8 @@ class _DownloadTile extends StatelessWidget {
             cacheWidth: 200,
             borderRadius: BorderRadius.circular(6),
             fallbackIcon: item.kind == MediaKind.episode
-                ? Icons.play_circle_outline
-                : Icons.movie_outlined,
+                ? Symbols.play_circle_rounded
+                : Symbols.movie_rounded,
             fallbackIconSize: 20,
           ),
           const SizedBox(width: 12),
@@ -334,11 +337,7 @@ class _DownloadTile extends StatelessWidget {
                       ),
                     ),
                     if (active && percent != null)
-                      HStreamMonoText(
-                        '%$percent',
-                        fontSize: 12,
-                        color: c.text,
-                      ),
+                      HStreamMonoText('%$percent', fontSize: 12, color: c.text),
                   ],
                 ),
                 if (active) ...[
@@ -359,13 +358,13 @@ class _DownloadTile extends StatelessWidget {
           const SizedBox(width: 6),
           if (active && onCancel != null)
             HStreamIconButton(
-              icon: Icons.close,
+              icon: Symbols.close_rounded,
               tooltip: l.cancel,
               onPressed: onCancel,
             )
           else if (completed) ...[
             HStreamIconButton(
-              icon: Icons.play_arrow,
+              icon: Symbols.play_arrow_rounded,
               tooltip: l.play,
               filled: true,
               onPressed: onTap,
@@ -373,7 +372,7 @@ class _DownloadTile extends StatelessWidget {
             const SizedBox(width: 4),
             if (onDelete != null)
               HStreamIconButton(
-                icon: Icons.delete_outline,
+                icon: Symbols.delete_rounded,
                 tooltip: l.deleteDownload,
                 color: c.muted,
                 onPressed: onDelete,
@@ -381,14 +380,14 @@ class _DownloadTile extends StatelessWidget {
           ] else ...[
             if (onRetry != null)
               HStreamIconButton(
-                icon: Icons.refresh,
+                icon: Symbols.refresh_rounded,
                 tooltip: l.retry,
                 onPressed: onRetry,
               ),
             const SizedBox(width: 4),
             if (onDelete != null)
               HStreamIconButton(
-                icon: Icons.delete_outline,
+                icon: Symbols.delete_rounded,
                 tooltip: l.deleteDownload,
                 color: c.muted,
                 onPressed: onDelete,

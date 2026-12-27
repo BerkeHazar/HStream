@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/providers.dart';
@@ -184,12 +185,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 style: Theme.of(context).textTheme.bodyLarge,
                 decoration: InputDecoration(
                   hintText: l.searchHint,
-                  prefixIcon: Icon(Icons.search, color: c.muted),
+                  prefixIcon: Icon(Symbols.search_rounded, color: c.muted),
                   suffixIcon: _controller.text.isEmpty
                       ? null
                       : IconButton(
                           tooltip: l.close,
-                          icon: Icon(Icons.close, color: c.muted, size: 20),
+                          icon: Icon(
+                            Symbols.close_rounded,
+                            color: c.muted,
+                            size: 20,
+                          ),
                           onPressed: _clear,
                         ),
                 ),
@@ -203,28 +208,28 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 children: [
                   HStreamChip(
                     label: l.filterAll,
-                    icon: Icons.apps,
+                    icon: Symbols.apps_rounded,
                     selected: _filter == null,
                     onTap: () => _setFilter(null),
                   ),
                   const SizedBox(width: 8),
                   HStreamChip(
                     label: l.filterLive,
-                    icon: Icons.live_tv_outlined,
+                    icon: Symbols.live_tv_rounded,
                     selected: _filter == MediaKind.live,
                     onTap: () => _setFilter(MediaKind.live),
                   ),
                   const SizedBox(width: 8),
                   HStreamChip(
                     label: l.filterMovies,
-                    icon: Icons.movie_outlined,
+                    icon: Symbols.movie_rounded,
                     selected: _filter == MediaKind.movie,
                     onTap: () => _setFilter(MediaKind.movie),
                   ),
                   const SizedBox(width: 8),
                   HStreamChip(
                     label: l.filterSeries,
-                    icon: Icons.video_library_outlined,
+                    icon: Symbols.video_library_rounded,
                     selected: _filter == MediaKind.series,
                     onTap: () => _setFilter(MediaKind.series),
                   ),
@@ -233,13 +238,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
             const SizedBox(height: 4),
             Expanded(
-              child: _buildBody(
-                context,
-                l,
-                profileId,
-                visible,
-                liveItems,
-              ),
+              child: _buildBody(context, l, profileId, visible, liveItems),
             ),
           ],
         ),
@@ -256,7 +255,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   ) {
     if (_query.trim().isEmpty) {
       return HStreamEmptyState(
-        icon: Icons.search,
+        icon: Symbols.search_rounded,
         title: l.searchPromptTitle,
         message: l.searchPromptMessage,
       );
@@ -274,7 +273,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     }
     if (visible.isEmpty) {
       return HStreamEmptyState(
-        icon: Icons.search_off,
+        icon: Symbols.search_off_rounded,
         title: l.searchEmptyTitle,
         message: l.searchEmptyMessage,
       );
@@ -301,9 +300,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             ),
             onToggleFavorite: profileId == null
                 ? null
-                : () => unawaited(
-                    repository.toggleFavorite(profileId, item.id),
-                  ),
+                : () =>
+                      unawaited(repository.toggleFavorite(profileId, item.id)),
           );
         } else {
           child = _SearchMediaTile(
@@ -312,9 +310,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             onTap: () => _open(item),
             onToggleFavorite: profileId == null
                 ? null
-                : () => unawaited(
-                    repository.toggleFavorite(profileId, item.id),
-                  ),
+                : () =>
+                      unawaited(repository.toggleFavorite(profileId, item.id)),
           );
         }
         return RepaintBoundary(child: child);
@@ -367,8 +364,8 @@ class _SearchMediaTile extends StatelessWidget {
                   cacheWidth: 160,
                   borderRadius: BorderRadius.circular(6),
                   fallbackIcon: item.kind == MediaKind.series
-                      ? Icons.video_library_outlined
-                      : Icons.movie_outlined,
+                      ? Symbols.video_library_rounded
+                      : Symbols.movie_rounded,
                   fallbackIconSize: 18,
                 ),
                 const SizedBox(width: 12),
@@ -405,7 +402,8 @@ class _SearchMediaTile extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 4),
             child: HStreamIconButton(
-              icon: isFavorite ? Icons.favorite : Icons.favorite_border,
+              icon: Symbols.favorite_rounded,
+              iconFill: isFavorite ? 1 : 0,
               color: isFavorite ? c.accent : c.muted,
               tooltip: isFavorite ? l.removeFavorite : l.addFavorite,
               onPressed: onToggleFavorite,

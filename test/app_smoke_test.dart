@@ -5,6 +5,7 @@ import 'package:hstream/app/app_shell.dart';
 import 'package:hstream/app/providers.dart';
 import 'package:hstream/core/database/app_database.dart';
 import 'package:hstream/features/onboarding/presentation/source_wizard_screen.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,7 +34,7 @@ void main() {
     expect(find.byType(SourceWizardScreen), findsOneWidget);
     expect(find.text('Welcome to HStream'), findsOneWidget);
     // Hiçbir kaynak türü baştan seçili görünmez.
-    expect(find.byIcon(Icons.check_circle_rounded), findsNothing);
+    expect(find.byIcon(Symbols.check_circle_rounded), findsNothing);
   });
 
   testWidgets('kurulum tamamlanmışsa ana kabuk açılır', (tester) async {

@@ -14,8 +14,8 @@ import 'segmented_downloader.dart';
 
 /// Film ve bölümleri cihaza indirir.
 ///
-/// İndirmeler sırayla kuyruktan işlenir; aynı anda en fazla [_maxConcurrent]
-/// indirme çalışır. Her indirme [SegmentedDownloader] ile birden çok
+/// İndirmeler sırayla kuyruktan işlenir; aynı anda [_maxConcurrent] indirme
+/// çalışır. Her indirme [SegmentedDownloader] ile birden çok
 /// bağlantı kullanabilir, kaldığı yerden sürebilir ve verileri tamponlayarak
 /// diske yazar. Dosyalar uygulama belgeler klasöründeki `downloads/` dizinine
 /// yazılır; tamamlanan dosya oynatılırken kaynak adresi yerine yerel yol
@@ -41,16 +41,18 @@ class DownloadService {
   final List<Future<void> Function()> _queue = [];
 
   /// Aynı anda işlenen indirme sayısı. Her indirme kendi içinde birkaç
-  /// bağlantı kullanabildiği için iki indirme yeterlidir.
-  static const int _maxConcurrent = 2;
+  /// bağlantı kullanabildiği için indirmeler sırayla yürütülür; böylece IPTV
+  /// hesabının bağlantı sınırı aşılmaz ve sıradaki dosya tüm hızı alır.
+  static const int _maxConcurrent = 1;
 
-  /// Veritabanına ilerleme yazma aralığı. Sık yazmak arayüzü gereksiz yere
-  /// yeniden çizdiriyordu; saniyede bir güncelleme yeterlidir.
-  static const Duration _progressWriteInterval = Duration(seconds: 1);
+  /// Veritabanına ilerleme yazma aralığı. İlerleme çubuğu akıcı görünsün
+  /// diye saniyede iki kez güncellenir.
+  static const Duration _progressWriteInterval = Duration(milliseconds: 500);
 
   int _activeRuns = 0;
   bool _resumed = false;
   bool _disposed = false;
+  bool _keepAliveActive = false;
   bool _notificationPermissionRequested = false;
   bool _notificationsAllowed = false;
 
@@ -85,7 +87,10 @@ class DownloadService {
   }
 
   /// İndirmeyi kuyruğa ekler.
-  Future<void> enqueue({required int profileId, required MediaItem item}) async {
+  Future<void> enqueue({
+    required int profileId,
+    required MediaItem item,
+  }) async {
     if (profileId == 0) return;
     if (item.kind != MediaKind.movie && item.kind != MediaKind.episode) {
       return;
@@ -175,6 +180,7 @@ class DownloadService {
   void _enqueueRun(int profileId, MediaItem item, File file) {
     if (_disposed) return;
     _queue.add(() => _run(profileId, item, file));
+    _syncKeepAlive();
     _drainQueue();
   }
 
@@ -183,12 +189,28 @@ class DownloadService {
     while (!_disposed && _activeRuns < _maxConcurrent && _queue.isNotEmpty) {
       final job = _queue.removeAt(0);
       _activeRuns++;
+      _syncKeepAlive();
       unawaited(
         job().catchError((Object _) {}).whenComplete(() {
           _activeRuns--;
           _drainQueue();
+          _syncKeepAlive();
         }),
       );
+    }
+  }
+
+  /// İndirme varken Android ön plan hizmetini açar, iş bitince kapatır.
+  /// Böylece uygulama arka plana alınsa da indirmeler sürer.
+  void _syncKeepAlive() {
+    if (_disposed) return;
+    final hasWork = _queue.isNotEmpty || _activeRuns > 0 || _claimed.isNotEmpty;
+    if (hasWork == _keepAliveActive) return;
+    _keepAliveActive = hasWork;
+    if (hasWork) {
+      unawaited(HStreamNative.startDownloadsForeground());
+    } else {
+      unawaited(HStreamNative.stopDownloadsForeground());
     }
   }
 
@@ -242,8 +264,7 @@ class DownloadService {
           final safeTotal = total < 0 ? 0 : total;
           final now = DateTime.now();
           final last = _lastDbProgressWrite[key];
-          if (last == null ||
-              now.difference(last) >= _progressWriteInterval) {
+          if (last == null || now.difference(last) >= _progressWriteInterval) {
             _lastDbProgressWrite[key] = now;
             unawaited(
               _dao
@@ -398,8 +419,7 @@ class DownloadService {
     final docs = await getApplicationDocumentsDirectory();
     final dir = Directory(p.join(docs.path, 'downloads'));
     final ext = _extensionFor(item);
-    final safeUrl = (item.url ?? '')
-        .replaceAll(RegExp(r'[^A-Za-z0-9]'), '_');
+    final safeUrl = (item.url ?? '').replaceAll(RegExp(r'[^A-Za-z0-9]'), '_');
     final suffix = safeUrl.length > 24
         ? safeUrl.substring(safeUrl.length - 24)
         : safeUrl;
@@ -431,6 +451,10 @@ class DownloadService {
 
   Future<void> dispose() async {
     _disposed = true;
+    if (_keepAliveActive) {
+      _keepAliveActive = false;
+      unawaited(HStreamNative.stopDownloadsForeground());
+    }
     for (final downloader in _active.values) {
       downloader.cancel();
     }

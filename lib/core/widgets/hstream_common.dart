@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../motion/hstream_motion.dart';
@@ -103,11 +104,7 @@ class HStreamEmptyState extends StatelessWidget {
             children: [
               Icon(icon, color: c.muted, size: compact ? 26 : 32),
               const SizedBox(height: 14),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: text.titleLarge,
-              ),
+              Text(title, textAlign: TextAlign.center, style: text.titleLarge),
               const SizedBox(height: 6),
               Text(
                 message,
@@ -142,7 +139,7 @@ class HStreamErrorView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return HStreamEmptyState(
-      icon: Icons.error_outline,
+      icon: Symbols.error_rounded,
       title: title,
       message: message,
       action: onRetry == null
@@ -168,12 +165,12 @@ class HStreamRetryButton extends StatelessWidget {
     if (label.isEmpty) {
       return OutlinedButton(
         onPressed: onRetry,
-        child: const Icon(Icons.refresh, size: 18),
+        child: const Icon(Symbols.refresh_rounded, size: 18),
       );
     }
     return OutlinedButton.icon(
       onPressed: onRetry,
-      icon: const Icon(Icons.refresh, size: 18),
+      icon: const Icon(Symbols.refresh_rounded, size: 18),
       label: Text(label),
     );
   }
@@ -196,9 +193,8 @@ class HStreamLoadingView extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               label!,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: context.hstreamColors.muted,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: context.hstreamColors.muted),
             ),
           ],
         ],
@@ -264,7 +260,7 @@ class HStreamNetworkImage extends StatelessWidget {
     this.height,
     this.cacheWidth = 320,
     this.borderRadius,
-    this.fallbackIcon = Icons.image_outlined,
+    this.fallbackIcon = Symbols.image_rounded,
     this.fallbackIconSize = 22,
   });
 
@@ -512,13 +508,13 @@ class _HStreamExpandableTextState extends State<HStreamExpandableText> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        _expanded
-                            ? widget.showLessLabel
-                            : widget.readMoreLabel,
+                        _expanded ? widget.showLessLabel : widget.readMoreLabel,
                       ),
                       const SizedBox(width: 2),
                       Icon(
-                        _expanded ? Icons.expand_less : Icons.expand_more,
+                        _expanded
+                            ? Symbols.expand_less_rounded
+                            : Symbols.expand_more_rounded,
                         size: 18,
                       ),
                     ],

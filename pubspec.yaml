@@ -1,7 +1,7 @@
 name: hstream
 description: "HStream - IPTV oynatıcı (Android telefon, tablet ve Android TV)."
 publish_to: 'none'
-version: 2.0.2+5
+version: 2.0.3+6
 
 environment:
   sdk: ^3.14.3
@@ -37,6 +37,7 @@ dependencies:
   xml: ^7.0.1
   crypto: ^3.0.8
   package_info_plus: ^10.2.2
+  material_symbols_icons: ^4.2960.0
 
 dependency_overrides:
   # Android canlı yayın ve ses-görüntü senkronu düzeltmeleri yerel kopyada yamalandı.

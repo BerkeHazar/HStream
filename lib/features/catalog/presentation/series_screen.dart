@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/enums.dart';
@@ -15,7 +16,7 @@ class SeriesScreen extends ConsumerWidget {
     return CatalogBrowser(
       kind: MediaKind.series,
       title: l.navSeries,
-      emptyIcon: Icons.video_library_outlined,
+      emptyIcon: Symbols.video_library_rounded,
       emptyTitle: l.noSeriesTitle,
       emptyMessage: l.noSeriesMessage,
     );

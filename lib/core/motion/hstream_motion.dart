@@ -2,21 +2,23 @@ import 'package:material_ui/material_ui.dart';
 
 /// Hareket sabitleri ve "hareketi azalt" desteği.
 ///
-/// Tüm geçişler 120–250 ms aralığında ve [Curves.easeOut] ile yapılır.
-/// Sistemde "hareketi azalt" açıksa süre sıfıra iner, konum değişmez.
+/// Tüm geçişler 170–340 ms aralığında ve yumuşak hızlanıp yavaşlayan
+/// [curve] eğrisiyle yapılır. Sistemde "hareketi azalt" açıksa süre sıfıra
+/// iner, konum değişmez.
 class HStreamMotion {
   const HStreamMotion._();
 
-  static const Duration fast = Duration(milliseconds: 140);
-  static const Duration standard = Duration(milliseconds: 200);
-  static const Duration slow = Duration(milliseconds: 280);
-  static const Duration theme = Duration(milliseconds: 260);
-  static const Duration playerControlsFade = Duration(milliseconds: 200);
+  static const Duration fast = Duration(milliseconds: 170);
+  static const Duration standard = Duration(milliseconds: 250);
+  static const Duration slow = Duration(milliseconds: 340);
+  static const Duration theme = Duration(milliseconds: 280);
+  static const Duration playerControlsFade = Duration(milliseconds: 230);
   static const Duration controlsAutoHide = Duration(seconds: 3);
   static const Duration loaderPulse = Duration(milliseconds: 900);
   static const Duration splashTransition = Duration(milliseconds: 300);
 
-  static const Curve curve = Curves.easeOutCubic;
+  /// Yumuşak hızlanma ve uzun yavaşlama; ani başlangıç ve duruş yok.
+  static const Curve curve = Cubic(0.2, 0.0, 0.0, 1.0);
 
   /// Hareket azaltma açıkken [base] yerine sıfır döner.
   static Duration of(BuildContext context, Duration base) {

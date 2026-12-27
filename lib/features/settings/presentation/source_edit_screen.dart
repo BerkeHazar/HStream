@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/providers.dart';
@@ -72,9 +73,7 @@ class _SourceEditScreenState extends ConsumerState<SourceEditScreen> {
     _epgUrl.text = source.epgUrl ?? '';
     _userAgent.text = source.userAgent ?? '';
     if (source.kind == SourceKind.xtream) {
-      final creds = await ref
-          .read(credentialsStoreProvider)
-          .read(source.id);
+      final creds = await ref.read(credentialsStoreProvider).read(source.id);
       if (!mounted) return;
       if (creds != null) {
         _username.text = creds.username;
@@ -208,7 +207,7 @@ class _SourceEditScreenState extends ConsumerState<SourceEditScreen> {
                   ? const Center(child: HStreamLoadingView())
                   : _notFound || source == null
                   ? HStreamEmptyState(
-                      icon: Icons.playlist_remove,
+                      icon: Symbols.playlist_remove_rounded,
                       title: l.errorGeneric,
                       message: l.errorStorage,
                     )
@@ -240,7 +239,7 @@ class _SourceEditScreenState extends ConsumerState<SourceEditScreen> {
                 children: [
                   HStreamTag(_kindLabel(l, source.kind)),
                   if (source.kind != SourceKind.m3uFile)
-                    HStreamTag(source.url, icon: Icons.dns_outlined),
+                    HStreamTag(source.url, icon: Symbols.dns_rounded),
                 ],
               ),
               const SizedBox(height: 16),
@@ -272,14 +271,13 @@ class _SourceEditScreenState extends ConsumerState<SourceEditScreen> {
                 const SizedBox(height: 20),
                 Row(
                   children: [
-                    Icon(Icons.lock_outline, size: 16, color: c.muted),
+                    Icon(Symbols.lock_rounded, size: 16, color: c.muted),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         l.credentialsNote,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.copyWith(color: c.muted),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: c.muted),
                       ),
                     ),
                   ],
@@ -307,14 +305,13 @@ class _SourceEditScreenState extends ConsumerState<SourceEditScreen> {
                           : l.hidePassword,
                       icon: Icon(
                         _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+                            ? Symbols.visibility_rounded
+                            : Symbols.visibility_off_rounded,
                         color: c.muted,
                         size: 20,
                       ),
-                      onPressed: () => setState(
-                        () => _obscurePassword = !_obscurePassword,
-                      ),
+                      onPressed: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
                     ),
                   ),
                 ),
@@ -323,9 +320,8 @@ class _SourceEditScreenState extends ConsumerState<SourceEditScreen> {
                 const SizedBox(height: 12),
                 Text(
                   _error!,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: c.muted),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: c.muted),
                 ),
               ],
               const SizedBox(height: 20),
@@ -334,7 +330,7 @@ class _SourceEditScreenState extends ConsumerState<SourceEditScreen> {
                   Expanded(
                     child: HStreamButton(
                       label: _saving ? l.syncRunning : l.save,
-                      icon: _saving ? null : Icons.check,
+                      icon: _saving ? null : Symbols.check_rounded,
                       busy: _saving,
                       expand: true,
                       onPressed: _saving ? null : () => unawaited(_save()),
@@ -344,7 +340,7 @@ class _SourceEditScreenState extends ConsumerState<SourceEditScreen> {
                   Expanded(
                     child: HStreamButton(
                       label: l.deleteSource,
-                      icon: Icons.delete_outline,
+                      icon: Symbols.delete_rounded,
                       variant: HStreamButtonVariant.secondary,
                       expand: true,
                       onPressed: _saving ? null : () => unawaited(_delete()),

@@ -8,6 +8,7 @@ import 'package:hstream/core/theme/hstream_theme.dart';
 import 'package:hstream/core/utils/search_text.dart';
 import 'package:hstream/features/catalog/presentation/catalog_browser.dart';
 import 'package:hstream/l10n/gen/app_localizations.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -72,7 +73,7 @@ void main() {
             body: CatalogBrowser(
               kind: MediaKind.movie,
               title: 'Filmler',
-              emptyIcon: Icons.movie_outlined,
+              emptyIcon: Symbols.movie_rounded,
               emptyTitle: 'Film yok',
               emptyMessage: 'Boş',
             ),
@@ -84,7 +85,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump(const Duration(milliseconds: 300));
 
-    final texts = find.byType(Text).evaluate().map((e) => (e.widget as Text).data).toList();
+    final texts = find
+        .byType(Text)
+        .evaluate()
+        .map((e) => (e.widget as Text).data)
+        .toList();
     // ignore: avoid_print
     print('TEXTS: $texts');
     for (final e in errors) {

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,7 +48,7 @@ class DownloadActionButton extends ConsumerWidget {
     final Future<void> Function() onTap;
     switch (entry?.status) {
       case DownloadStatus.completed:
-        icon = Icons.download_done;
+        icon = Symbols.download_done_rounded;
         color = c.accent;
         tooltip = l.deleteDownload;
         onTap = () async {
@@ -55,12 +56,12 @@ class DownloadActionButton extends ConsumerWidget {
           if (context.mounted) showHStreamSnack(context, l.downloadDeleted);
         };
       case DownloadStatus.downloading || DownloadStatus.queued:
-        icon = Icons.close;
+        icon = Symbols.close_rounded;
         color = c.text;
         tooltip = l.cancel;
         onTap = () => service.cancel(profileId, item.id);
       case _:
-        icon = Icons.download_outlined;
+        icon = Symbols.download_rounded;
         color = c.text;
         tooltip = l.download;
         onTap = () async {

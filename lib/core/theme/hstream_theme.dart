@@ -23,10 +23,7 @@ class HStreamTheme {
   // üretilirlerse MaterialApp tema değişti sanıp tüm ağacı yeniden kurar ve
   // arayüz takılır.
   static final ThemeData dark = _build(Brightness.dark, HStreamColors.dark);
-  static final ThemeData light = _build(
-    Brightness.light,
-    HStreamColors.light,
-  );
+  static final ThemeData light = _build(Brightness.light, HStreamColors.light);
   static final ThemeData darkRed = _build(
     Brightness.dark,
     HStreamColors.darkRed,
@@ -90,6 +87,14 @@ class HStreamTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: c.background,
       canvasColor: c.background,
+      // Material Symbols Rounded: ince, yuvarlak hatlı varsayılan simgeler.
+      iconTheme: IconThemeData(
+        color: c.text,
+        size: 22,
+        weight: 400,
+        fill: 0,
+        opticalSize: 24,
+      ),
       fontFamily: bodyFont,
       textTheme: text,
       primaryTextTheme: text,
@@ -129,7 +134,13 @@ class HStreamTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: text.headlineSmall,
-        iconTheme: IconThemeData(color: c.text, size: 22),
+        iconTheme: IconThemeData(
+          color: c.text,
+          size: 22,
+          weight: 400,
+          fill: 0,
+          opticalSize: 24,
+        ),
       ),
       cardTheme: CardThemeData(
         color: c.surface,
@@ -144,56 +155,60 @@ class HStreamTheme {
       ),
       dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: c.accent,
-          foregroundColor: c.onAccent,
-          disabledBackgroundColor: c.surfaceHigh,
-          disabledForegroundColor: c.disabled,
-          minimumSize: const Size(48, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          elevation: 0,
-          shadowColor: const Color(0x00000000),
-          shape: buttonShape,
-          textStyle: text.labelLarge?.copyWith(color: c.onAccent),
-        ).copyWith(
-          overlayColor: pressedOverlay(c.text.withValues(alpha: 0.24)),
-        ),
+        style:
+            FilledButton.styleFrom(
+              backgroundColor: c.accent,
+              foregroundColor: c.onAccent,
+              disabledBackgroundColor: c.surfaceHigh,
+              disabledForegroundColor: c.disabled,
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              elevation: 0,
+              shadowColor: const Color(0x00000000),
+              shape: buttonShape,
+              textStyle: text.labelLarge?.copyWith(color: c.onAccent),
+            ).copyWith(
+              overlayColor: pressedOverlay(c.text.withValues(alpha: 0.24)),
+            ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          backgroundColor: c.surface,
-          foregroundColor: c.text,
-          disabledForegroundColor: c.disabled,
-          minimumSize: const Size(48, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          shape: outlinedShape,
-          side: BorderSide(color: c.border, width: 1),
-          textStyle: text.labelLarge,
-        ).copyWith(
-          overlayColor: pressedOverlay(c.accent.withValues(alpha: 0.22)),
-        ),
+        style:
+            OutlinedButton.styleFrom(
+              backgroundColor: c.surface,
+              foregroundColor: c.text,
+              disabledForegroundColor: c.disabled,
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              shape: outlinedShape,
+              side: BorderSide(color: c.border, width: 1),
+              textStyle: text.labelLarge,
+            ).copyWith(
+              overlayColor: pressedOverlay(c.accent.withValues(alpha: 0.22)),
+            ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: c.accent,
-          disabledForegroundColor: c.disabled,
-          minimumSize: const Size(48, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          shape: buttonShape,
-          textStyle: text.labelLarge,
-        ).copyWith(
-          overlayColor: pressedOverlay(c.accent.withValues(alpha: 0.22)),
-        ),
+        style:
+            TextButton.styleFrom(
+              foregroundColor: c.accent,
+              disabledForegroundColor: c.disabled,
+              minimumSize: const Size(48, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              shape: buttonShape,
+              textStyle: text.labelLarge,
+            ).copyWith(
+              overlayColor: pressedOverlay(c.accent.withValues(alpha: 0.22)),
+            ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(
-          foregroundColor: c.text,
-          disabledForegroundColor: c.disabled,
-          minimumSize: const Size(48, 48),
-          shape: buttonShape,
-        ).copyWith(
-          overlayColor: pressedOverlay(c.text.withValues(alpha: 0.18)),
-        ),
+        style:
+            IconButton.styleFrom(
+              foregroundColor: c.text,
+              disabledForegroundColor: c.disabled,
+              minimumSize: const Size(48, 48),
+              shape: buttonShape,
+            ).copyWith(
+              overlayColor: pressedOverlay(c.text.withValues(alpha: 0.18)),
+            ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -201,7 +216,10 @@ class HStreamTheme {
         hintStyle: text.bodyLarge?.copyWith(color: c.muted),
         labelStyle: text.bodyMedium?.copyWith(color: c.muted),
         floatingLabelStyle: text.bodyMedium?.copyWith(color: c.accent),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 14,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: c.border, width: 1),
@@ -401,7 +419,7 @@ TextStyle hstreamMonoStyle(
   );
 }
 
-/// Android varsayılan sayfa geçişi yerine 280 ms easeOutCubic + fade.
+/// Android varsayılan sayfa geçişi yerine 250 ms yumuşak kaydırma.
 class _HStreamPageTransitionsBuilder extends PageTransitionsBuilder {
   const _HStreamPageTransitionsBuilder();
 

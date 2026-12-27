@@ -8,6 +8,7 @@ import 'package:hstream/features/downloads/presentation/downloads_providers.dart
 import 'package:hstream/features/downloads/presentation/downloads_screen.dart';
 import 'package:hstream/l10n/gen/app_localizations.dart';
 import 'package:hstream/features/settings/presentation/settings_widgets.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 Download _download({
@@ -138,8 +139,8 @@ void main() {
     expect(find.text(l.completedDownloads), findsOneWidget);
     expect(find.text(l.downloaded), findsOneWidget);
     expect(find.text(l.otherDownloads), findsOneWidget);
-    expect(find.byIcon(Icons.close), findsOneWidget);
-    expect(find.byIcon(Icons.refresh), findsOneWidget);
+    expect(find.byIcon(Symbols.close_rounded), findsOneWidget);
+    expect(find.byIcon(Symbols.refresh_rounded), findsOneWidget);
   });
 
   testWidgets('indirilenler sayfası boşken yönlendirici mesaj gösterir', (
@@ -222,19 +223,19 @@ void main() {
         home: Scaffold(
           body: StatefulBuilder(
             builder: (context, setState) => SettingsMultiMenuTile<int>(
-              icon: Icons.star,
+              icon: Symbols.star_rounded,
               title: 'Kısayollar',
               valueLabel: '${selected.length} / 2 seçili',
               options: const [
                 (
                   value: 1,
-                  icon: Icons.star,
+                  icon: Symbols.star_rounded,
                   label: 'Bir',
                   subtitle: null,
                 ),
                 (
                   value: 2,
-                  icon: Icons.star,
+                  icon: Symbols.star_rounded,
                   label: 'İki',
                   subtitle: null,
                 ),

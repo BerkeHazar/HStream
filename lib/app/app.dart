@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/platform/hstream_haptics.dart';
 import '../core/platform/tv_detection.dart';
+import '../features/downloads/presentation/downloads_providers.dart';
 import '../core/theme/hstream_theme.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'app_preferences.dart';
@@ -27,6 +28,9 @@ class _HStreamAppState extends ConsumerState<HStreamApp> {
   @override
   void initState() {
     super.initState();
+    // İndirme hizmetini açılışta hazırla: yarıda kalan indirmeler uygulama
+    // açılır açılmaz kaldığı yerden sürer, arka plan hizmeti devreye girer.
+    ref.read(downloadServiceProvider);
     unawaited(
       detectTelevision().then((value) {
         if (value && mounted) {

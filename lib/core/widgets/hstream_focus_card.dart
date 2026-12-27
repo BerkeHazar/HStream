@@ -137,12 +137,8 @@ class _HStreamFocusCardState extends State<HStreamFocusCard> {
                       HStreamHaptics.medium();
                       widget.onLongPress!();
                     },
-              onTapDown: widget.onTap == null
-                  ? null
-                  : (_) => _setPressed(true),
-              onTapUp: widget.onTap == null
-                  ? null
-                  : (_) => _setPressed(false),
+              onTapDown: widget.onTap == null ? null : (_) => _setPressed(true),
+              onTapUp: widget.onTap == null ? null : (_) => _setPressed(false),
               onTapCancel: widget.onTap == null
                   ? null
                   : () => _setPressed(false),
@@ -269,6 +265,7 @@ class HStreamIconButton extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.filled = false,
+    this.iconFill,
     this.iconSize = 20,
     this.size = 44,
   });
@@ -280,6 +277,9 @@ class HStreamIconButton extends StatelessWidget {
   final FocusNode? focusNode;
   final bool autofocus;
   final bool filled;
+
+  /// Simgenin doluluk değeri: 1 seçili/etkin simge, 0 çizgi simge.
+  final double? iconFill;
 
   /// Simge boyutu; favori kalbi gibi düğmelerde büyütülebilir.
   final double iconSize;
@@ -309,7 +309,7 @@ class HStreamIconButton extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: Icon(icon, size: iconSize, color: fg),
+          child: Icon(icon, size: iconSize, color: fg, fill: iconFill),
         ),
       ),
     );

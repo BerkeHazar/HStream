@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -70,8 +71,8 @@ class HStreamPosterCard extends StatelessWidget {
                   fit: BoxFit.cover,
                   cacheWidth: 320,
                   fallbackIcon: item.kind == MediaKind.series
-                      ? Icons.video_library_outlined
-                      : Icons.movie_outlined,
+                      ? Symbols.video_library_rounded
+                      : Symbols.movie_rounded,
                   fallbackIconSize: 30,
                 ),
                 if (item.kind == MediaKind.series)
@@ -99,7 +100,7 @@ class HStreamPosterCard extends StatelessWidget {
                       alignment: Alignment.bottomLeft,
                       child: HStreamTag(
                         footerLabel!,
-                        icon: Icons.play_arrow,
+                        icon: Symbols.play_arrow_rounded,
                       ),
                     ),
                   ),
@@ -117,9 +118,7 @@ class HStreamPosterCard extends StatelessWidget {
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              ColoredBox(
-                                color: c.text.withValues(alpha: 0.22),
-                              ),
+                              ColoredBox(color: c.text.withValues(alpha: 0.22)),
                               FractionallySizedBox(
                                 alignment: Alignment.centerLeft,
                                 widthFactor: ratio,
@@ -215,7 +214,7 @@ class HStreamChannelTile extends StatelessWidget {
                   fit: BoxFit.contain,
                   cacheWidth: 160,
                   borderRadius: BorderRadius.circular(6),
-                  fallbackIcon: Icons.live_tv_outlined,
+                  fallbackIcon: Symbols.live_tv_rounded,
                   fallbackIconSize: 18,
                 ),
                 const SizedBox(width: 12),
@@ -265,7 +264,8 @@ class HStreamChannelTile extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(left: 4),
             child: HStreamIconButton(
-              icon: isFavorite ? Icons.favorite : Icons.favorite_border,
+              icon: Symbols.favorite_rounded,
+              iconFill: isFavorite ? 1 : 0,
               color: isFavorite ? c.accent : c.muted,
               tooltip: isFavorite ? l.removeFavorite : l.addFavorite,
               onPressed: onToggleFavorite,
@@ -320,7 +320,7 @@ class HStreamChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 16, color: fg),
+            Icon(icon, size: 16, color: fg, fill: selected ? 1 : 0),
             const SizedBox(width: 6),
           ],
           ConstrainedBox(
@@ -354,7 +354,7 @@ class HStreamCategoryChips extends StatelessWidget {
     required this.onSelected,
     this.onLockedTap,
     this.leading = const [],
-    this.padding = const EdgeInsets.symmetric(horizontal: 16),
+    this.padding = const EdgeInsets.fromLTRB(16, 8, 16, 4),
   });
 
   final List<Category> categories;
@@ -378,33 +378,36 @@ class HStreamCategoryChips extends StatelessWidget {
         final sc = sheetContext.hstreamColors;
         final text = Theme.of(sheetContext).textTheme;
         final l = AppLocalizations.of(sheetContext);
-        final entries = <
-          ({
-            int? id,
-            String name,
-            IconData? icon,
-            bool dimmed,
-            bool selected,
-          })
-        >[
-          (
-            id: null,
-            name: allLabel,
-            icon: Icons.apps,
-            dimmed: false,
-            selected: selectedCategoryId == null,
-          ),
-          for (final category in categories)
-            (
-              id: category.id,
-              name: category.name,
-              icon: locked.contains(category.id) ? Icons.lock_outline : null,
-              dimmed: locked.contains(category.id),
-              selected:
-                  !locked.contains(category.id) &&
-                  selectedCategoryId == category.id,
-            ),
-        ];
+        final entries =
+            <
+              ({
+                int? id,
+                String name,
+                IconData? icon,
+                bool dimmed,
+                bool selected,
+              })
+            >[
+              (
+                id: null,
+                name: allLabel,
+                icon: Symbols.apps_rounded,
+                dimmed: false,
+                selected: selectedCategoryId == null,
+              ),
+              for (final category in categories)
+                (
+                  id: category.id,
+                  name: category.name,
+                  icon: locked.contains(category.id)
+                      ? Symbols.lock_rounded
+                      : null,
+                  dimmed: locked.contains(category.id),
+                  selected:
+                      !locked.contains(category.id) &&
+                      selectedCategoryId == category.id,
+                ),
+            ];
         return SafeArea(
           top: false,
           child: Padding(
@@ -474,6 +477,7 @@ class HStreamCategoryChips extends StatelessWidget {
                                     color: entry.selected
                                         ? sc.accent
                                         : sc.muted,
+                                    fill: entry.selected ? 1 : 0,
                                   ),
                                   const SizedBox(width: 12),
                                 ],
@@ -483,9 +487,7 @@ class HStreamCategoryChips extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: text.bodyLarge?.copyWith(
-                                      color: entry.dimmed
-                                          ? sc.muted
-                                          : sc.text,
+                                      color: entry.dimmed ? sc.muted : sc.text,
                                       fontWeight: entry.selected
                                           ? FontWeight.w600
                                           : FontWeight.w500,
@@ -494,7 +496,11 @@ class HStreamCategoryChips extends StatelessWidget {
                                 ),
                                 if (entry.selected) ...[
                                   const SizedBox(width: 8),
-                                  Icon(Icons.check, size: 18, color: sc.accent),
+                                  Icon(
+                                    Symbols.check_rounded,
+                                    size: 18,
+                                    color: sc.accent,
+                                  ),
                                 ],
                               ],
                             ),
@@ -529,37 +535,58 @@ class HStreamCategoryChips extends StatelessWidget {
       }
     }
     final label = selected?.name ?? allLabel;
+    final l = AppLocalizations.of(context);
+    final isFiltered = selectedCategoryId != null;
     return Padding(
       padding: padding,
-      child: HStreamFocusCard(
-        onTap: () => unawaited(_openPicker(context, locked)),
-        liftOnFocus: false,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        borderRadius: HStreamTokens.radiusButton,
-        backgroundColor: Colors.transparent,
-        normalBorderColor: Colors.transparent,
-        focusedBorderColor: c.accent,
-        semanticLabel: label,
-        child: Row(
-          children: [
-            ...leading,
-            if (leading.isNotEmpty) const SizedBox(width: 8),
-            Icon(Icons.category_outlined, size: 18, color: c.muted),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: text.bodyLarge?.copyWith(
-                  color: c.text,
-                  fontWeight: FontWeight.w500,
-                ),
+      // Geniş ekranlarda kategori kutusu tüm satıra yayılıp orantısız
+      // görünmesin; solda, çiplerle aynı hizada ve sınırlı genişlikte kalır.
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: HStreamFocusCard(
+            onTap: () => unawaited(_openPicker(context, locked)),
+            liftOnFocus: false,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            borderRadius: HStreamTokens.radiusButton,
+            backgroundColor: c.surface,
+            focusedBackgroundColor: c.surfaceHigh,
+            normalBorderColor: c.border,
+            focusedBorderColor: c.accent,
+            semanticLabel: '${l.categoryTitle}: $label',
+            child: SizedBox(
+              height: 42,
+              child: Row(
+                children: [
+                  ...leading,
+                  if (leading.isNotEmpty) const SizedBox(width: 8),
+                  Icon(
+                    Symbols.category_rounded,
+                    size: 18,
+                    color: isFiltered ? c.accent : c.muted,
+                    fill: isFiltered ? 1 : 0,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelLarge?.copyWith(
+                        color: c.text,
+                        fontWeight: isFiltered
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(Symbols.expand_more_rounded, size: 20, color: c.muted),
+                ],
               ),
             ),
-            const SizedBox(width: 8),
-            Icon(Icons.expand_more, size: 20, color: c.muted),
-          ],
+          ),
         ),
       ),
     );
@@ -585,7 +612,7 @@ class PagedMediaView extends ConsumerStatefulWidget {
     required this.kind,
     this.categoryId,
     this.layout = PagedLayout.grid,
-    this.emptyIcon = Icons.inbox_outlined,
+    this.emptyIcon = Symbols.inbox_rounded,
     this.emptyTitle = '',
     this.emptyMessage = '',
     this.limit = 60,
@@ -606,7 +633,8 @@ class PagedMediaView extends ConsumerStatefulWidget {
   final int limit;
 
   /// Varsayılan açma davranışını değiştirmek için.
-  final void Function(BuildContext context, WidgetRef ref, MediaItem item)? onItemTap;
+  final void Function(BuildContext context, WidgetRef ref, MediaItem item)?
+  onItemTap;
 
   /// Özel öğe oluşturucu; verilmezse varsayılan poster / kanal görünümü kullanılır.
   final Widget Function(
@@ -803,11 +831,10 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
     final profileId = ref.watch(activeProfileIdProvider);
     final l = AppLocalizations.of(context);
     if (widget.layout == PagedLayout.list) {
-      final favorites =
-          profileId == null
-              ? const <int>{}
-              : ref.watch(favoriteIdsStreamProvider(profileId)).value ??
-                  const <int>{};
+      final favorites = profileId == null
+          ? const <int>{}
+          : ref.watch(favoriteIdsStreamProvider(profileId)).value ??
+                const <int>{};
       return HStreamChannelTile(
         item: item,
         isFavorite: favorites.contains(item.id),
@@ -831,7 +858,7 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
               ),
         trailing: widget.onItemTap != null
             ? HStreamIconButton(
-                icon: Icons.play_arrow,
+                icon: Symbols.play_arrow_rounded,
                 tooltip: l.play,
                 filled: true,
                 onPressed: () => widget.onItemTap!(context, ref, item),
@@ -847,9 +874,7 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
           if (widget.onItemTap != null) {
             widget.onItemTap!(context, ref, item);
           } else {
-            unawaited(
-              launchPlayer(context, ref, items: visible, index: index),
-            );
+            unawaited(launchPlayer(context, ref, items: visible, index: index));
           }
         } else {
           _defaultOpen(context, ref, item);
@@ -870,7 +895,7 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
             : widget.emptyMessage,
         action: HStreamButton(
           label: l.retry,
-          icon: Icons.refresh,
+          icon: Symbols.refresh_rounded,
           variant: HStreamButtonVariant.secondary,
           onPressed: () => _resetAndLoad(),
         ),
@@ -904,28 +929,28 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
 
     // Kaynaklar değiştiğinde (yeni kaynak / yeniden eşitleme) listeyi tazele.
     if (profileId != null) {
-      ref.listen<AsyncValue<List<Source>>>(
-        sourcesStreamProvider(profileId),
-        (previous, next) {
-          final before = previous?.value;
-          final after = next.value;
-          if (after == null) return;
-          if (before == null) return;
-          if (identical(before, after)) return;
-          final changed =
-              before.length != after.length ||
-              before.any((s) {
-                final match = after.where((n) => n.id == s.id);
-                return match.isEmpty ||
-                    match.first.lastSyncedAt != s.lastSyncedAt;
-              });
-          if (changed) {
-            Future<void>.microtask(() {
-              if (mounted) _resetAndLoad();
+      ref.listen<AsyncValue<List<Source>>>(sourcesStreamProvider(profileId), (
+        previous,
+        next,
+      ) {
+        final before = previous?.value;
+        final after = next.value;
+        if (after == null) return;
+        if (before == null) return;
+        if (identical(before, after)) return;
+        final changed =
+            before.length != after.length ||
+            before.any((s) {
+              final match = after.where((n) => n.id == s.id);
+              return match.isEmpty ||
+                  match.first.lastSyncedAt != s.lastSyncedAt;
             });
-          }
-        },
-      );
+        if (changed) {
+          Future<void>.microtask(() {
+            if (mounted) _resetAndLoad();
+          });
+        }
+      });
     }
 
     final visible = [
@@ -948,7 +973,8 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
       body = SliverPadding(
         padding: widget.scrollPadding,
         sliver: SliverList.separated(
-          itemCount: visible.length + (_loadingMore || _moreError != null ? 1 : 0),
+          itemCount:
+              visible.length + (_loadingMore || _moreError != null ? 1 : 0),
           separatorBuilder: (_, _) => const SizedBox(height: 6),
           itemBuilder: (itemContext, index) {
             if (index >= visible.length) return _buildFooter(context);
@@ -970,16 +996,16 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
             mainAxisSpacing: 14,
             crossAxisSpacing: 12,
           ),
-          delegate: SliverChildBuilderDelegate(
-            childCount: visible.length,
-            (itemContext, index) {
-              final item = visible[index];
-              final child = widget.itemBuilder != null
-                  ? widget.itemBuilder!(itemContext, ref, item, index, visible)
-                  : _buildDefaultItem(itemContext, ref, item, index, visible);
-              return RepaintBoundary(child: child);
-            },
-          ),
+          delegate: SliverChildBuilderDelegate(childCount: visible.length, (
+            itemContext,
+            index,
+          ) {
+            final item = visible[index];
+            final child = widget.itemBuilder != null
+                ? widget.itemBuilder!(itemContext, ref, item, index, visible)
+                : _buildDefaultItem(itemContext, ref, item, index, visible);
+            return RepaintBoundary(child: child);
+          }),
         ),
       );
     }
@@ -992,7 +1018,9 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
         body,
         if (!_loadingInitial &&
             _items.isNotEmpty &&
-            (_loadingMore || _moreError != null || widget.layout == PagedLayout.grid))
+            (_loadingMore ||
+                _moreError != null ||
+                widget.layout == PagedLayout.grid))
           SliverToBoxAdapter(child: _buildFooter(context)),
       ],
     );
@@ -1010,7 +1038,7 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
             right: 16,
             bottom: 16,
             child: HStreamIconButton(
-              icon: Icons.arrow_upward,
+              icon: Symbols.arrow_upward_rounded,
               tooltip: AppLocalizations.of(context).backToTop,
               filled: true,
               onPressed: _scrollToTop,
@@ -1034,9 +1062,8 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
               const SizedBox(width: 10),
               Text(
                 l.loadingMore,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: c.muted),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: c.muted),
               ),
             ],
           ),
@@ -1049,7 +1076,7 @@ class _PagedMediaViewState extends ConsumerState<PagedMediaView> {
         child: Center(
           child: HStreamButton(
             label: l.retry,
-            icon: Icons.refresh,
+            icon: Symbols.refresh_rounded,
             variant: HStreamButtonVariant.secondary,
             onPressed: () {
               setState(() => _moreError = null);

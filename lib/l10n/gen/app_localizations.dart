@@ -668,7 +668,7 @@ abstract class AppLocalizations {
   /// No description provided for @allCategories.
   ///
   /// In en, this message translates to:
-  /// **'All'**
+  /// **'All categories'**
   String get allCategories;
 
   /// No description provided for @categoryTitle.

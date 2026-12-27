@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,11 +48,7 @@ Future<bool> showPinPromptDialog(
 }
 
 class _PinPromptDialog extends ConsumerStatefulWidget {
-  const _PinPromptDialog({
-    required this.profileId,
-    this.title,
-    this.subtitle,
-  });
+  const _PinPromptDialog({required this.profileId, this.title, this.subtitle});
 
   final int profileId;
   final String? title;
@@ -63,7 +60,9 @@ class _PinPromptDialog extends ConsumerStatefulWidget {
 
 class _PinPromptDialogState extends ConsumerState<_PinPromptDialog> {
   final TextEditingController _controller = TextEditingController();
-  final HStreamInputFocusNode _focus = HStreamInputFocusNode(debugLabel: 'pin-field');
+  final HStreamInputFocusNode _focus = HStreamInputFocusNode(
+    debugLabel: 'pin-field',
+  );
   String? _error;
   Timer? _ticker;
   int _remainingSeconds = 0;
@@ -151,6 +150,7 @@ class _PinPromptDialogState extends ConsumerState<_PinPromptDialog> {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return AlertDialog(
+      scrollable: true,
       titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
       contentPadding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
       actionsPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
@@ -166,7 +166,7 @@ class _PinPromptDialogState extends ConsumerState<_PinPromptDialog> {
         children: [
           Row(
             children: [
-              Icon(Icons.lock_outline, size: 22, color: c.accent),
+              Icon(Symbols.lock_rounded, size: 22, color: c.accent),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

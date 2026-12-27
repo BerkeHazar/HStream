@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/providers.dart';
@@ -17,10 +18,9 @@ import '../../player/presentation/playback_launcher.dart';
 import 'widgets/catalog_widgets.dart';
 
 /// Seçili dizinin canlı kaydı.
-final _seriesByIdProvider = StreamProvider.autoDispose
-    .family<MediaItem?, int>(
-      (ref, id) => ref.watch(catalogRepositoryProvider).watchMediaById(id),
-    );
+final _seriesByIdProvider = StreamProvider.autoDispose.family<MediaItem?, int>(
+  (ref, id) => ref.watch(catalogRepositoryProvider).watchMediaById(id),
+);
 
 /// Dizinin bölümleri. Önbellekte bölüm yoksa Xtream kaynağından çekilir.
 final _seriesEpisodesProvider = FutureProvider.autoDispose
@@ -90,7 +90,7 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
                 loading: () => const Center(child: HStreamLoadingView()),
                 error: (_, _) => Center(
                   child: HStreamEmptyState(
-                    icon: Icons.error_outline,
+                    icon: Symbols.error_rounded,
                     title: l.errorGeneric,
                     message: l.errorNetwork,
                   ),
@@ -100,7 +100,7 @@ class _SeriesDetailScreenState extends ConsumerState<SeriesDetailScreen> {
                     // yükleme yerine bulunamadı durumu göster.
                     ? Center(
                         child: HStreamEmptyState(
-                          icon: Icons.video_library_outlined,
+                          icon: Symbols.video_library_rounded,
                           title: l.errorEmpty,
                           message: l.noSeriesMessage,
                         ),
@@ -131,11 +131,11 @@ class _FavoriteButton extends ConsumerWidget {
     final c = context.hstreamColors;
     final l = AppLocalizations.of(context);
     final favorites =
-        ref.watch(favoriteIdsStreamProvider(profileId)).value ??
-        const <int>{};
+        ref.watch(favoriteIdsStreamProvider(profileId)).value ?? const <int>{};
     final isFavorite = favorites.contains(mediaId);
     return HStreamIconButton(
-      icon: isFavorite ? Icons.favorite : Icons.favorite_border,
+      icon: Symbols.favorite_rounded,
+      iconFill: isFavorite ? 1 : 0,
       color: isFavorite ? c.accent : c.text,
       tooltip: isFavorite ? l.removeFavorite : l.addFavorite,
       filled: true,
@@ -196,7 +196,7 @@ class _SeriesContent extends ConsumerWidget {
                               url: series.logo,
                               fit: BoxFit.cover,
                               cacheWidth: 360,
-                              fallbackIcon: Icons.video_library_outlined,
+                              fallbackIcon: Symbols.video_library_rounded,
                               fallbackIconSize: 32,
                             ),
                           ),
@@ -228,7 +228,7 @@ class _SeriesContent extends ConsumerWidget {
                                       series.durationSeconds! > 0)
                                     HStreamTag(
                                       _durationText(series.durationSeconds!),
-                                      icon: Icons.schedule,
+                                      icon: Symbols.schedule_rounded,
                                     ),
                                 ],
                               ),
@@ -280,12 +280,12 @@ class _SeriesContent extends ConsumerWidget {
           error: (_, _) => [
             SliverToBoxAdapter(
               child: HStreamEmptyState(
-                icon: Icons.error_outline,
+                icon: Symbols.error_rounded,
                 title: l.episodesError,
                 message: l.errorNetwork,
                 action: HStreamButton(
                   label: l.retry,
-                  icon: Icons.refresh,
+                  icon: Symbols.refresh_rounded,
                   variant: HStreamButtonVariant.secondary,
                   onPressed: () =>
                       ref.invalidate(_seriesEpisodesProvider(series.id)),
@@ -298,18 +298,18 @@ class _SeriesContent extends ConsumerWidget {
               return [
                 SliverToBoxAdapter(
                   child: HStreamEmptyState(
-                    icon: Icons.playlist_remove,
+                    icon: Symbols.playlist_remove_rounded,
                     title: l.noEpisodes,
                     message: '',
                   ),
                 ),
               ];
             }
-            final seasons =
-                {for (final e in allEpisodes) e.seasonNumber ?? 1}.toList()
-                  ..sort();
-            final activeSeason = (selectedSeason != null &&
-                    seasons.contains(selectedSeason))
+            final seasons = {
+              for (final e in allEpisodes) e.seasonNumber ?? 1,
+            }.toList()..sort();
+            final activeSeason =
+                (selectedSeason != null && seasons.contains(selectedSeason))
                 ? selectedSeason!
                 : seasons.first;
             final episodes = allEpisodes
@@ -350,7 +350,9 @@ class _SeriesContent extends ConsumerWidget {
                       l.episode(number),
                       if (episode.durationSeconds != null &&
                           episode.durationSeconds! > 0)
-                        formatClock(Duration(seconds: episode.durationSeconds!)),
+                        formatClock(
+                          Duration(seconds: episode.durationSeconds!),
+                        ),
                     ].join(' · ');
                     return RepaintBoundary(
                       child: Center(
@@ -381,7 +383,7 @@ class _SeriesContent extends ConsumerWidget {
                                   fit: BoxFit.cover,
                                   cacheWidth: 220,
                                   borderRadius: BorderRadius.circular(8),
-                                  fallbackIcon: Icons.play_circle_outline,
+                                  fallbackIcon: Symbols.play_circle_rounded,
                                   fallbackIconSize: 20,
                                 ),
                                 const SizedBox(width: 12),
@@ -419,7 +421,7 @@ class _SeriesContent extends ConsumerWidget {
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
-                                    Icons.play_arrow,
+                                    Symbols.play_arrow_rounded,
                                     color: c.text,
                                     size: 20,
                                   ),

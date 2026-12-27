@@ -193,6 +193,14 @@ class MainActivity : FlutterActivity() {
                     cancelDownloadNotification(id)
                     result.success(null)
                 }
+                "startForeground" -> {
+                    startDownloadKeepAlive()
+                    result.success(null)
+                }
+                "stopForeground" -> {
+                    stopDownloadKeepAlive()
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -201,6 +209,28 @@ class MainActivity : FlutterActivity() {
     // -------------------------------------------------------------------------
     // İndirme bildirimleri
     // -------------------------------------------------------------------------
+
+    /// İndirmeler arka planda sürsün diye ön plan hizmetini başlatır.
+    private fun startDownloadKeepAlive() {
+        try {
+            val intent = Intent(this, DownloadKeepAliveService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(intent)
+            } else {
+                startService(intent)
+            }
+        } catch (_: Exception) {
+            // Hizmet başlatılamazsa indirme uygulama açıkken sürer.
+        }
+    }
+
+    private fun stopDownloadKeepAlive() {
+        try {
+            stopService(Intent(this, DownloadKeepAliveService::class.java))
+        } catch (_: Exception) {
+            // Yok say.
+        }
+    }
 
     private fun notificationGranted(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||

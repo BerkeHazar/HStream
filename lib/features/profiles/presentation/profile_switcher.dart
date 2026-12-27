@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -67,11 +68,9 @@ class _ProfileSwitcherSheet extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(18, 14, 8, 6),
             child: Row(
               children: [
-                Expanded(
-                  child: Text(l.switchProfile, style: text.titleLarge),
-                ),
+                Expanded(child: Text(l.switchProfile, style: text.titleLarge)),
                 HStreamIconButton(
-                  icon: Icons.close,
+                  icon: Symbols.close_rounded,
                   tooltip: l.close,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
@@ -115,7 +114,7 @@ class _ProfileSwitcherSheet extends ConsumerWidget {
                   child: Row(
                     children: [
                       Icon(
-                        Icons.person_outline,
+                        Symbols.person_rounded,
                         size: 22,
                         color: selected ? c.accent : c.muted,
                       ),
@@ -134,7 +133,7 @@ class _ProfileSwitcherSheet extends ConsumerWidget {
                         ),
                       ),
                       if (selected)
-                        Icon(Icons.check, size: 20, color: c.accent),
+                        Icon(Symbols.check_rounded, size: 20, color: c.accent),
                     ],
                   ),
                 );
@@ -145,7 +144,7 @@ class _ProfileSwitcherSheet extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: HStreamButton(
               label: l.manageProfiles,
-              icon: Icons.people_outline,
+              icon: Symbols.people_rounded,
               variant: HStreamButtonVariant.secondary,
               expand: true,
               onPressed: () {

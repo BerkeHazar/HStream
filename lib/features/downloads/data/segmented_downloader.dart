@@ -59,13 +59,13 @@ class DownloadException implements Exception {
 ///   yeniden istenir; uygulama kapansa bile `outputPath.parts` klasöründeki
 ///   parçalar ve `meta.json` sayesinde indirme kaldığı yerden devam eder.
 /// - Sunucu Range desteklemiyorsa tek akış kullanılır. Paralel istekler
-///   sunucu tarafından reddedilirse (bağlantı sınırı) otomatik olarak tek
-///   akışa düşülür.
+///   sunucu tarafından reddedilirse (bağlantı sınırı) önce daha az bağlantıyla
+///   (8 → 4 → 2) denenir, olmazsa tek akışa düşülür.
 class SegmentedDownloader {
   SegmentedDownloader({
-    this.connections = 4,
-    this.minParallelBytes = 4 * 1024 * 1024,
-    this.bufferBytes = 256 * 1024,
+    this.connections = 8,
+    this.minParallelBytes = 1 * 1024 * 1024,
+    this.bufferBytes = 512 * 1024,
     this.stallTimeout = const Duration(seconds: 20),
     this.maxAttempts = 3,
     HttpClient? client,
@@ -152,32 +152,48 @@ class SegmentedDownloader {
     }
     final total = probe.total!;
     final meta = await _readMeta(partsDir, total);
-    final segmentCount = meta?.segments ?? _planSegments(total);
-    try {
-      await _downloadParallel(
-        uri: uri,
-        headers: headers,
-        outputPath: outputPath,
-        partsDir: partsDir,
-        total: total,
-        segmentCount: segmentCount,
-        resume: meta != null,
-        isCancelled: isCancelled,
-        onProgress: onProgress,
-      );
-    } on _FallbackToSingle {
+    var segmentCount = meta?.segments ?? _planSegments(total);
+    var resume = meta != null;
+    while (true) {
       if (stopped()) throw const DownloadCancelledException();
-      await _deleteDirQuietly(partsDir);
-      await _downloadSingle(
-        uri: uri,
-        headers: headers,
-        outputPath: outputPath,
-        partsDir: partsDir,
-        firstResponse: null,
-        knownTotal: total,
-        isCancelled: isCancelled,
-        onProgress: onProgress,
-      );
+      try {
+        await _downloadParallel(
+          uri: uri,
+          headers: headers,
+          outputPath: outputPath,
+          partsDir: partsDir,
+          total: total,
+          segmentCount: segmentCount,
+          resume: resume,
+          isCancelled: isCancelled,
+          onProgress: onProgress,
+        );
+        return;
+      } on _FallbackToSingle catch (fallback) {
+        if (stopped()) throw const DownloadCancelledException();
+        await _deleteDirQuietly(partsDir);
+        resume = false;
+        // Sunucu bağlantı sınırı yüzünden reddettiyse, kapanan bağlantıların
+        // sunucu tarafında serbest kalması için kısa bir nefes ver.
+        if (fallback.fromRejection) await _backoff(0, stopped);
+        if (segmentCount > 2) {
+          // Sunucu aynı anda bu kadar bağlantıyı kabul etmedi; daha az
+          // parçayla yeniden dene, olmazsa tek akışa düş.
+          segmentCount = math.max(2, segmentCount ~/ 2);
+          continue;
+        }
+        await _downloadSingle(
+          uri: uri,
+          headers: headers,
+          outputPath: outputPath,
+          partsDir: partsDir,
+          firstResponse: null,
+          knownTotal: total,
+          isCancelled: isCancelled,
+          onProgress: onProgress,
+        );
+        return;
+      }
     }
   }
 
@@ -194,9 +210,7 @@ class SegmentedDownloader {
     for (var attempt = 0; attempt < maxAttempts; attempt++) {
       if (stopped()) throw const DownloadCancelledException();
       try {
-        final request = await _client
-            .getUrl(uri)
-            .timeout(stallTimeout);
+        final request = await _client.getUrl(uri).timeout(stallTimeout);
         _applyHeaders(request, headers);
         request.headers.set(HttpHeaders.rangeHeader, 'bytes=0-0');
         final response = await request.close().timeout(stallTimeout);
@@ -316,6 +330,7 @@ class SegmentedDownloader {
       }
       final reportedTotal = total ?? 0;
       var received = 0;
+      var lastReported = 0;
       onProgress(0, reportedTotal);
       RandomAccessFile? raf;
       final buffer = BytesBuilder(copy: false);
@@ -325,13 +340,20 @@ class SegmentedDownloader {
           if (stopped()) throw const DownloadCancelledException();
           buffer.add(chunk);
           received += chunk.length;
-          onProgress(received, reportedTotal);
           if (buffer.length >= bufferBytes) {
             await raf.writeFrom(buffer.takeBytes());
+            if (received - lastReported >= bufferBytes) {
+              lastReported = received;
+              onProgress(received, reportedTotal);
+            }
           }
         }
         if (buffer.isNotEmpty) {
           await raf.writeFrom(buffer.takeBytes());
+        }
+        if (received != lastReported) {
+          lastReported = received;
+          onProgress(received, reportedTotal);
         }
         await raf.close();
         raf = null;
@@ -372,7 +394,9 @@ class SegmentedDownloader {
       // Tek parçayı doğrudan nihai geçici dosyaya taşı.
       await _replaceFile(segment, outputPath);
       await _deleteDirQuietly(partsDir);
-      final finalTotal = (total ?? received) > 0 ? (total ?? received) : received;
+      final finalTotal = (total ?? received) > 0
+          ? (total ?? received)
+          : received;
       onProgress(received, finalTotal);
       return;
     }
@@ -409,7 +433,11 @@ class SegmentedDownloader {
     for (var i = 0; i < segmentCount; i++) {
       final start = (total * i) ~/ segmentCount;
       final endExclusive = (total * (i + 1)) ~/ segmentCount;
-      ranges.add((start: start, end: endExclusive - 1, length: endExclusive - start));
+      ranges.add((
+        start: start,
+        end: endExclusive - 1,
+        length: endExclusive - start,
+      ));
     }
     final metaFile = File('${partsDir.path}/meta.json');
     final partFiles = <File>[
@@ -495,7 +523,9 @@ class SegmentedDownloader {
           if (control.abort) return;
           if (error is DownloadHttpException) {
             if (_shouldFallback(error.statusCode)) {
-              setFailure(const _FallbackToSingle());
+              setFailure(
+                _FallbackToSingle(fromRejection: error.statusCode != 416),
+              );
               return;
             }
             if (!_isRetryableStatus(error.statusCode)) {
@@ -685,10 +715,7 @@ class SegmentedDownloader {
 
   void _applyHeaders(HttpClientRequest request, Map<String, String> headers) {
     if (!headers.keys.any((k) => k.toLowerCase() == 'user-agent')) {
-      request.headers.set(
-        HttpHeaders.userAgentHeader,
-        'HStream/2.0 (Android)',
-      );
+      request.headers.set(HttpHeaders.userAgentHeader, 'HStream/2.0 (Android)');
     }
     for (final entry in headers.entries) {
       final name = entry.key;
@@ -706,12 +733,19 @@ class SegmentedDownloader {
   }
 
   bool _isRetryableStatus(int status) =>
-      status == 408 || status == 429 || status == 500 || status == 502 ||
-      status == 503 || status == 504;
+      status == 408 ||
+      status == 429 ||
+      status == 500 ||
+      status == 502 ||
+      status == 503 ||
+      status == 504;
 
   /// Paralel bağlantılar sunucu tarafından engellendiyse tek akışa düş.
   bool _shouldFallback(int status) =>
-      status == 401 || status == 403 || status == 416 || status == 429 ||
+      status == 401 ||
+      status == 403 ||
+      status == 416 ||
+      status == 429 ||
       status == 503;
 
   Future<void> _backoff(int attempt, bool Function() stopped) async {
@@ -762,7 +796,10 @@ class _Meta {
 
 /// Parçalı isteklerin sunucu tarafından desteklenmediğini belirtir.
 class _FallbackToSingle implements Exception {
-  const _FallbackToSingle();
+  const _FallbackToSingle({this.fromRejection = false});
+
+  /// Sunucu bağlantı sınırı nedeniyle reddettiyse kısa bir bekleme yapılır.
+  final bool fromRejection;
 }
 
 /// Başka bir parça hata verdiği için bu parça durduruldu.

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/database/enums.dart';
@@ -15,7 +16,7 @@ class MoviesScreen extends ConsumerWidget {
     return CatalogBrowser(
       kind: MediaKind.movie,
       title: l.navMovies,
-      emptyIcon: Icons.movie_outlined,
+      emptyIcon: Symbols.movie_rounded,
       emptyTitle: l.noMoviesTitle,
       emptyMessage: l.noMoviesMessage,
     );

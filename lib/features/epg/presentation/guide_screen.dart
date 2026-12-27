@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/providers.dart';
@@ -23,10 +24,10 @@ final guideChannelsProvider = FutureProvider.autoDispose
 
 /// Verilen zaman aralığındaki programlar (kanal kimlikleri küçük harf).
 final guideProgrammesProvider = StreamProvider.autoDispose
-    .family<
-      List<EpgProgramme>,
-      ({int profileId, DateTime from, DateTime to})
-    >((ref, arg) {
+    .family<List<EpgProgramme>, ({int profileId, DateTime from, DateTime to})>((
+      ref,
+      arg,
+    ) {
       final channels =
           ref.watch(guideChannelsProvider(arg.profileId)).value ??
           const <MediaItem>[];
@@ -252,7 +253,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
               actions: [
                 HStreamButton(
                   label: _refreshing ? l.guideRefreshing : l.refreshGuide,
-                  icon: _refreshing ? null : Icons.refresh,
+                  icon: _refreshing ? null : Symbols.refresh_rounded,
                   busy: _refreshing,
                   variant: HStreamButtonVariant.secondary,
                   onPressed: _refreshing
@@ -265,12 +266,12 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
               child: channelsAsync.when(
                 loading: () => const Center(child: HStreamLoadingView()),
                 error: (_, _) => HStreamEmptyState(
-                  icon: Icons.error_outline,
+                  icon: Symbols.error_rounded,
                   title: l.errorGeneric,
                   message: l.errorNetwork,
                   action: HStreamButton(
                     label: l.retry,
-                    icon: Icons.refresh,
+                    icon: Symbols.refresh_rounded,
                     variant: HStreamButtonVariant.secondary,
                     onPressed: () =>
                         ref.invalidate(guideChannelsProvider(profileId)),
@@ -279,7 +280,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
                 data: (channels) {
                   if (channels.isEmpty) {
                     return HStreamEmptyState(
-                      icon: Icons.calendar_view_week_outlined,
+                      icon: Symbols.calendar_view_week_rounded,
                       title: l.guideNoChannels,
                       message: l.guideNoChannelsMessage,
                     );
@@ -305,12 +306,12 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
                   );
                   if (!hasAny) {
                     return HStreamEmptyState(
-                      icon: Icons.calendar_view_week_outlined,
+                      icon: Symbols.calendar_view_week_rounded,
                       title: l.guideEmptyTitle,
                       message: l.guideEmptyMessage,
                       action: HStreamButton(
                         label: l.refreshGuide,
-                        icon: Icons.refresh,
+                        icon: Symbols.refresh_rounded,
                         busy: _refreshing,
                         onPressed: _refreshing
                             ? null
@@ -324,12 +325,7 @@ class _GuideScreenState extends ConsumerState<GuideScreen> {
                       if (mounted) _scrollToNow();
                     });
                   }
-                  return _buildGrid(
-                    context,
-                    l,
-                    channels,
-                    byChannel,
-                  );
+                  return _buildGrid(context, l, channels, byChannel);
                 },
               ),
             ),
@@ -565,7 +561,7 @@ class _ChannelCell extends StatelessWidget {
             fit: BoxFit.contain,
             cacheWidth: 120,
             borderRadius: BorderRadius.circular(5),
-            fallbackIcon: Icons.live_tv_outlined,
+            fallbackIcon: Symbols.live_tv_rounded,
             fallbackIconSize: 16,
           ),
           const SizedBox(width: 8),
@@ -660,10 +656,7 @@ class _ProgrammeRow extends StatelessWidget {
           left: x,
           top: 0,
           bottom: 0,
-          child: ColoredBox(
-            color: c.track,
-            child: const SizedBox(width: 1),
-          ),
+          child: ColoredBox(color: c.track, child: const SizedBox(width: 1)),
         ),
       );
     }
@@ -701,10 +694,8 @@ class _ProgrammeRow extends StatelessWidget {
                   p.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: c.text,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: c.text, fontWeight: FontWeight.w600),
                 ),
                 HStreamMonoText(
                   '${time(start.difference(windowStart))} – '
@@ -725,10 +716,7 @@ class _ProgrammeRow extends StatelessWidget {
           top: 0,
           bottom: 0,
           child: IgnorePointer(
-            child: ColoredBox(
-              color: c.accent,
-              child: const SizedBox(width: 2),
-            ),
+            child: ColoredBox(color: c.accent, child: const SizedBox(width: 2)),
           ),
         ),
       );
@@ -764,9 +752,10 @@ class _ProgramDetailsSheet extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final localizations = MaterialLocalizations.of(context);
     final always24 = MediaQuery.alwaysUse24HourFormatOf(context);
-    String clock(DateTime t) =>
-        localizations.formatTimeOfDay(TimeOfDay.fromDateTime(t.toLocal()),
-            alwaysUse24HourFormat: always24);
+    String clock(DateTime t) => localizations.formatTimeOfDay(
+      TimeOfDay.fromDateTime(t.toLocal()),
+      alwaysUse24HourFormat: always24,
+    );
     final p = programme;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
@@ -783,7 +772,7 @@ class _ProgramDetailsSheet extends ConsumerWidget {
                 fit: BoxFit.contain,
                 cacheWidth: 160,
                 borderRadius: BorderRadius.circular(6),
-                fallbackIcon: Icons.live_tv_outlined,
+                fallbackIcon: Symbols.live_tv_rounded,
                 fallbackIconSize: 18,
               ),
               const SizedBox(width: 12),
@@ -810,10 +799,7 @@ class _ProgramDetailsSheet extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Text(
-            p?.title ?? l.programDetails,
-            style: text.titleLarge,
-          ),
+          Text(p?.title ?? l.programDetails, style: text.titleLarge),
           if (p != null) ...[
             const SizedBox(height: 6),
             HStreamMonoText(
@@ -841,7 +827,7 @@ class _ProgramDetailsSheet extends ConsumerWidget {
             alignment: Alignment.centerLeft,
             child: HStreamButton(
               label: l.watchChannel,
-              icon: Icons.play_arrow,
+              icon: Symbols.play_arrow_rounded,
               onPressed: () {
                 Navigator.of(context).pop();
                 unawaited(

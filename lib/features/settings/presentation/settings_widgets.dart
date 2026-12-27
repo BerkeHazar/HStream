@@ -1,3 +1,4 @@
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/motion/hstream_motion.dart';
@@ -110,10 +111,7 @@ class _RowLayout extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) ...[
-            const SizedBox(width: 12),
-            trailing!,
-          ],
+          if (trailing != null) ...[const SizedBox(width: 12), trailing!],
         ],
       ),
     );
@@ -154,7 +152,7 @@ class SettingsNavTile extends StatelessWidget {
         title: title,
         subtitle: subtitle,
         trailing: Icon(
-          Icons.chevron_right,
+          Symbols.chevron_right_rounded,
           size: 20,
           color: onTap == null ? c.disabled : c.muted,
         ),
@@ -205,7 +203,7 @@ class SettingsActionTile extends StatelessWidget {
             ? const HStreamLoaderSpinner(size: 22)
             : (trailing ??
                   Icon(
-                    Icons.chevron_right,
+                    Symbols.chevron_right_rounded,
                     size: 20,
                     color: enabled ? c.muted : c.disabled,
                   )),
@@ -361,7 +359,12 @@ class SettingsChoiceList<T> extends StatelessWidget {
       semanticLabel: option.label,
       child: Row(
         children: [
-          Icon(option.icon, size: 20, color: isSelected ? c.accent : c.muted),
+          Icon(
+            option.icon,
+            size: 20,
+            color: isSelected ? c.accent : c.muted,
+            fill: isSelected ? 1 : 0,
+          ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -389,8 +392,8 @@ class SettingsChoiceList<T> extends StatelessWidget {
           const SizedBox(width: 8),
           Icon(
             isSelected
-                ? Icons.radio_button_checked_rounded
-                : Icons.radio_button_unchecked_rounded,
+                ? Symbols.radio_button_checked_rounded
+                : Symbols.radio_button_unchecked_rounded,
             size: 22,
             color: isSelected ? c.accent : c.muted,
           ),
@@ -481,9 +484,7 @@ class SettingsMenuTile<T> extends StatelessWidget {
                           backgroundColor: isSelected
                               ? sc.surfaceHigh
                               : sc.surface,
-                          normalBorderColor: isSelected
-                              ? sc.accent
-                              : sc.border,
+                          normalBorderColor: isSelected ? sc.accent : sc.border,
                           focusedBorderColor: sc.accent,
                           semanticLabel: option.label,
                           child: Row(
@@ -492,6 +493,7 @@ class SettingsMenuTile<T> extends StatelessWidget {
                                 option.icon,
                                 size: 20,
                                 color: isSelected ? sc.accent : sc.muted,
+                                fill: isSelected ? 1 : 0,
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -531,7 +533,11 @@ class SettingsMenuTile<T> extends StatelessWidget {
                               ),
                               const SizedBox(width: 8),
                               if (isSelected)
-                                Icon(Icons.check, size: 20, color: sc.accent),
+                                Icon(
+                                  Symbols.check_rounded,
+                                  size: 20,
+                                  color: sc.accent,
+                                ),
                             ],
                           ),
                         );
@@ -573,14 +579,12 @@ class SettingsMenuTile<T> extends StatelessWidget {
                 valueLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: c.text,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: c.text, fontWeight: FontWeight.w500),
               ),
             ),
             const SizedBox(width: 2),
-            Icon(Icons.expand_more, size: 20, color: c.muted),
+            Icon(Symbols.expand_more_rounded, size: 20, color: c.muted),
           ],
         ),
       ),
@@ -653,8 +657,7 @@ class SettingsMultiMenuTile<T> extends StatelessWidget {
                           shrinkWrap: true,
                           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                           itemCount: options.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 6),
+                          separatorBuilder: (_, _) => const SizedBox(height: 6),
                           itemBuilder: (itemContext, index) {
                             final option = options[index];
                             final isSelected = current.contains(option.value);
@@ -692,6 +695,7 @@ class SettingsMultiMenuTile<T> extends StatelessWidget {
                                     option.icon,
                                     size: 20,
                                     color: isSelected ? sc.accent : sc.muted,
+                                    fill: isSelected ? 1 : 0,
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
@@ -715,7 +719,9 @@ class SettingsMultiMenuTile<T> extends StatelessWidget {
                                               ),
                                         ),
                                         if (option.subtitle != null &&
-                                            option.subtitle!.trim().isNotEmpty) ...[
+                                            option.subtitle!
+                                                .trim()
+                                                .isNotEmpty) ...[
                                           const SizedBox(height: 2),
                                           Text(
                                             option.subtitle!,
@@ -733,8 +739,9 @@ class SettingsMultiMenuTile<T> extends StatelessWidget {
                                   const SizedBox(width: 8),
                                   Icon(
                                     isSelected
-                                        ? Icons.check_box_rounded
-                                        : Icons.check_box_outline_blank_rounded,
+                                        ? Symbols.check_box_rounded
+                                        : Symbols
+                                              .check_box_outline_blank_rounded,
                                     size: 22,
                                     color: isSelected ? sc.accent : sc.muted,
                                   ),
@@ -788,14 +795,12 @@ class SettingsMultiMenuTile<T> extends StatelessWidget {
                 valueLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: c.text,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: c.text, fontWeight: FontWeight.w500),
               ),
             ),
             const SizedBox(width: 2),
-            Icon(Icons.expand_more, size: 20, color: c.muted),
+            Icon(Symbols.expand_more_rounded, size: 20, color: c.muted),
           ],
         ),
       ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_preferences.dart';
@@ -25,20 +26,21 @@ import '../../settings/presentation/pin_prompt_dialog.dart';
 enum _LiveMode { all, favorites, recent }
 
 /// Canlı favori kanalları (profil başına).
-final liveFavoritesProvider =
-    FutureProvider.autoDispose<List<MediaItem>>((ref) async {
-      final profileId = ref.watch(activeProfileIdProvider);
-      ref.watch(catalogChangesProvider);
-      if (profileId == null) return const [];
-      return ref
-          .watch(catalogRepositoryProvider)
-          .getFavorites(
-            profileId: profileId,
-            kind: MediaKind.live,
-            excludedCategoryIds: ref.watch(hiddenCategoryIdsProvider),
-            hideAdult: ref.watch(parentalLockUnknownProvider),
-          );
-    });
+final liveFavoritesProvider = FutureProvider.autoDispose<List<MediaItem>>((
+  ref,
+) async {
+  final profileId = ref.watch(activeProfileIdProvider);
+  ref.watch(catalogChangesProvider);
+  if (profileId == null) return const [];
+  return ref
+      .watch(catalogRepositoryProvider)
+      .getFavorites(
+        profileId: profileId,
+        kind: MediaKind.live,
+        excludedCategoryIds: ref.watch(hiddenCategoryIdsProvider),
+        hideAdult: ref.watch(parentalLockUnknownProvider),
+      );
+});
 
 class LiveScreen extends ConsumerStatefulWidget {
   const LiveScreen({super.key});
@@ -145,7 +147,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
           layout: layout == AppLayout.grid
               ? PagedLayout.grid
               : PagedLayout.list,
-          emptyIcon: Icons.live_tv_outlined,
+          emptyIcon: Symbols.live_tv_rounded,
           emptyTitle: l.noChannelsTitle,
           emptyMessage: l.noChannelsMessage,
           scrollPadding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
@@ -157,7 +159,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                 .toList();
         body = _LiveList(
           items: favorites,
-          emptyIcon: Icons.favorite_border,
+          emptyIcon: Symbols.favorite_rounded,
           emptyTitle: l.noFavoritesTitle,
           emptyMessage: l.noFavoritesMessage,
         );
@@ -168,7 +170,7 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                 .toList();
         body = _LiveList(
           items: recent,
-          emptyIcon: Icons.history,
+          emptyIcon: Symbols.history_rounded,
           emptyTitle: l.noRecentsTitle,
           emptyMessage: l.noRecentsMessage,
           onRemove: (item) => unawaited(_removeRecent(item)),
@@ -188,8 +190,8 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
               actions: [
                 HStreamIconButton(
                   icon: layout == AppLayout.grid
-                      ? Icons.view_list_outlined
-                      : Icons.grid_view_outlined,
+                      ? Symbols.view_list_rounded
+                      : Symbols.grid_view_rounded,
                   tooltip: layout == AppLayout.grid ? l.listView : l.gridView,
                   onPressed: () => unawaited(
                     ref
@@ -203,38 +205,38 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                 ),
                 const SizedBox(width: 4),
                 HStreamIconButton(
-                  icon: Icons.search,
+                  icon: Symbols.search_rounded,
                   tooltip: l.search,
                   onPressed: () => context.go('/search'),
                 ),
               ],
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 2, 16, 4),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
               // Mod çipleri dar ekranlarda taşmaz; yatay kaydırılabilir.
               child: SizedBox(
-                height: 48,
+                height: 44,
                 child: ListView(
                   scrollDirection: Axis.horizontal,
                   clipBehavior: Clip.none,
                   children: [
                     HStreamChip(
                       label: l.all,
-                      icon: Icons.apps,
+                      icon: Symbols.apps_rounded,
                       selected: _mode == _LiveMode.all,
                       onTap: () => setState(() => _mode = _LiveMode.all),
                     ),
                     const SizedBox(width: 8),
                     HStreamChip(
                       label: l.favorites,
-                      icon: Icons.favorite_border,
+                      icon: Symbols.favorite_rounded,
                       selected: _mode == _LiveMode.favorites,
                       onTap: () => setState(() => _mode = _LiveMode.favorites),
                     ),
                     const SizedBox(width: 8),
                     HStreamChip(
                       label: l.recent,
-                      icon: Icons.history,
+                      icon: Symbols.history_rounded,
                       selected: _mode == _LiveMode.recent,
                       onTap: () => setState(() => _mode = _LiveMode.recent),
                     ),
@@ -251,7 +253,6 @@ class _LiveScreenState extends ConsumerState<LiveScreen> {
                 onSelected: (id) => setState(() => _selectedCategoryId = id),
                 onLockedTap: (id) => unawaited(_onLockedTap(id)),
               ),
-              const SizedBox(height: 4),
             ],
             Expanded(child: body),
           ],
@@ -309,9 +310,8 @@ class _LiveList extends ConsumerWidget {
             onLongPress: onRemove == null ? null : () => onRemove!(item),
             onToggleFavorite: profileId == null
                 ? null
-                : () => unawaited(
-                    repository.toggleFavorite(profileId, item.id),
-                  ),
+                : () =>
+                      unawaited(repository.toggleFavorite(profileId, item.id)),
           ),
         );
       },

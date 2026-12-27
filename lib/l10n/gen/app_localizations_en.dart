@@ -301,7 +301,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseSourceHint => 'How do you want to add your source?';
 
   @override
-  String get allCategories => 'All';
+  String get allCategories => 'All categories';
 
   @override
   String get categoryTitle => 'Category';

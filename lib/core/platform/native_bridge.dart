@@ -106,6 +106,30 @@ class HStreamNative {
     }
   }
 
+  /// Arka planda indirmelerin sürmesi için Android ön plan hizmetini başlatır.
+  static Future<void> startDownloadsForeground() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _notificationChannel.invokeMethod<void>('startForeground');
+    } on PlatformException {
+      // Hizmet başlatılamazsa indirme uygulama açıkken sürer.
+    } on MissingPluginException {
+      // Test ortamı.
+    }
+  }
+
+  /// Aktif indirme kalmadığında ön plan hizmetini durdurur.
+  static Future<void> stopDownloadsForeground() async {
+    if (!Platform.isAndroid) return;
+    try {
+      await _notificationChannel.invokeMethod<void>('stopForeground');
+    } on PlatformException {
+      // Yok say.
+    } on MissingPluginException {
+      // Test ortamı.
+    }
+  }
+
   /// Oynatıcı penceresinin parlaklığı (0..1). `null` sistem parlaklığına döner.
   static Future<void> setBrightness(double? value) async {
     if (!Platform.isAndroid) return;
@@ -249,11 +273,10 @@ class HStreamNative {
   }) async {
     if (!Platform.isAndroid) return InstallOutcome.error;
     try {
-      final result = await _updaterChannel
-          .invokeMapMethod<String, Object?>('verifyAndInstall', {
-            'path': path,
-            'sha256': expectedSha256,
-          });
+      final result = await _updaterChannel.invokeMapMethod<String, Object?>(
+        'verifyAndInstall',
+        {'path': path, 'sha256': expectedSha256},
+      );
       final status = result?['status'] as String?;
       return switch (status) {
         'started' => InstallOutcome.started,

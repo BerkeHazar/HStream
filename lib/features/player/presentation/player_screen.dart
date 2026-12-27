@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -25,10 +26,9 @@ import '../domain/track_language.dart';
 import 'playback_launcher.dart';
 
 /// Oynatılan içeriğin güncel veritabanı kaydı (açıklama, süre, puan).
-final _playerMediaProvider = StreamProvider.autoDispose
-    .family<MediaItem?, int>(
-      (ref, id) => ref.watch(catalogRepositoryProvider).watchMediaById(id),
-    );
+final _playerMediaProvider = StreamProvider.autoDispose.family<MediaItem?, int>(
+  (ref, id) => ref.watch(catalogRepositoryProvider).watchMediaById(id),
+);
 
 /// Oynatılan içeriğin aktif profildeki geçmiş kaydı.
 final _playerHistoryProvider = StreamProvider.autoDispose
@@ -107,6 +107,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   bool _wakeLockEnabled = false;
   bool _disposed = false;
   bool _completedHandled = false;
+
   /// Kullanıcı "İzlendi" ile tamamlandı işaretledi ve oynatma ilerlemesi bunu
   /// geri yazmamalı.
   bool _watchedMarked = false;
@@ -125,7 +126,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   bool _gestureMoved = false;
   bool _osdVisible = false;
   bool _osdOnRight = true;
-  IconData _osdIcon = Icons.volume_up_rounded;
+  IconData _osdIcon = Symbols.volume_up_rounded;
   String _osdLabel = '';
   double _osdValue = 0;
   Timer? _osdTimer;
@@ -149,8 +150,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final localeCode = ref.read(settingsControllerProvider).localeCode;
     final deviceLanguage =
         WidgetsBinding.instance.platformDispatcher.locale.languageCode == 'tr'
-            ? 'tr'
-            : 'en';
+        ? 'tr'
+        : 'en';
     final appLanguage = localeCode.isNotEmpty ? localeCode : deviceLanguage;
     final engineFactory = ref.read(playerEngineFactoryProvider);
     _service = PooledPlayerService(
@@ -172,9 +173,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     );
     // Oynatıcıda cihaz döndürülebilir; yön düğmesi açıkça kilitler.
     unawaited(SystemChrome.setPreferredOrientations(DeviceOrientation.values));
-    unawaited(
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge),
-    );
+    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     _initPlatformFeatures();
     _start();
     unawaited(
@@ -546,13 +545,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final dy = _gestureStartY - details.localPosition.dy;
     if (!_gestureMoved && dy.abs() < 10) return;
     _gestureMoved = true;
-    final travel = (MediaQuery.sizeOf(context).height * 0.6).clamp(180.0, 640.0);
+    final travel = (MediaQuery.sizeOf(context).height * 0.6).clamp(
+      180.0,
+      640.0,
+    );
     final value = (_gestureStartValue + dy / travel).clamp(0.0, 1.0);
     if (zone == _GestureZone.volume) {
       _volume = value;
       unawaited(HStreamNative.setSystemVolume(_volume));
       _showGestureOsd(
-        Icons.volume_up_rounded,
+        Symbols.volume_up_rounded,
         _l10n.volume,
         value,
         onRight: true,
@@ -561,7 +563,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       _brightness = value;
       unawaited(HStreamNative.setBrightness(_brightness));
       _showGestureOsd(
-        Icons.brightness_6_rounded,
+        Symbols.brightness_6_rounded,
         _l10n.brightness,
         value,
         onRight: false,
@@ -654,11 +656,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      HStreamMonoText(
-                        '$percent%',
-                        fontSize: 11,
-                        color: c.text,
-                      ),
+                      HStreamMonoText('$percent%', fontSize: 11, color: c.text),
                     ],
                   ),
                 ),
@@ -767,10 +765,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       return;
     }
     _digitTimer?.cancel();
-    _digitTimer = Timer(
-      const Duration(milliseconds: 1500),
-      _commitDigitBuffer,
-    );
+    _digitTimer = Timer(const Duration(milliseconds: 1500), _commitDigitBuffer);
     setState(() {});
     if (exact.length == 1 && prefix.isEmpty) {
       final target = exact.first;
@@ -1056,7 +1051,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   // Sayfalar (bottom sheet)
   // ---------------------------------------------------------------------------
 
-  Future<T?> _openSheet<T>(Widget Function(BuildContext sheetContext) builder) async {
+  Future<T?> _openSheet<T>(
+    Widget Function(BuildContext sheetContext) builder,
+  ) async {
     _overlayOpen = true;
     _hideTimer?.cancel();
     final isLandscape =
@@ -1119,7 +1116,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 width: width,
                 child: Material(
                   color: c.surface,
-                  borderRadius: BorderRadius.circular(HStreamTokens.radiusSheet),
+                  borderRadius: BorderRadius.circular(
+                    HStreamTokens.radiusSheet,
+                  ),
                   clipBehavior: Clip.antiAlias,
                   child: builder(dialogContext),
                 ),
@@ -1136,11 +1135,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         return FadeTransition(
           opacity: curved,
           child: SlideTransition(
-            position:
-                Tween<Offset>(
-                  begin: const Offset(0.08, 0),
-                  end: Offset.zero,
-                ).animate(curved),
+            position: Tween<Offset>(
+              begin: const Offset(0.08, 0),
+              end: Offset.zero,
+            ).animate(curved),
             child: child,
           ),
         );
@@ -1310,9 +1308,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   key: const ValueKey('player-controls'),
                   child: child,
                 )
-              : const SizedBox.shrink(
-                  key: ValueKey('player-controls-hidden'),
-                ),
+              : const SizedBox.shrink(key: ValueKey('player-controls-hidden')),
         ),
       ),
     );
@@ -1397,7 +1393,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         child: Padding(
                           padding: const EdgeInsets.all(10),
                           child: _PlayerButton(
-                            icon: Icons.lock_open,
+                            icon: Symbols.lock_open_rounded,
                             tooltip: _l10n.unlockControls,
                             onTap: _toggleLock,
                           ),
@@ -1441,7 +1437,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               child: Row(
                 children: [
                   _PlayerButton(
-                    icon: Icons.chevron_left,
+                    icon: Symbols.chevron_left_rounded,
                     tooltip: _l10n.back,
                     size: 38,
                     iconSize: 20,
@@ -1453,7 +1449,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     const SizedBox(width: 8),
                   ],
                   _PlayerButton(
-                    icon: Icons.subtitles_outlined,
+                    icon: Symbols.subtitles_rounded,
                     tooltip: _l10n.audioAndSubtitles,
                     size: 38,
                     iconSize: 20,
@@ -1462,7 +1458,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   if (_pipSupported) ...[
                     const SizedBox(width: 4),
                     _PlayerButton(
-                      icon: Icons.picture_in_picture_alt_outlined,
+                      icon: Symbols.picture_in_picture_alt_rounded,
                       tooltip: _l10n.pip,
                       size: 38,
                       iconSize: 20,
@@ -1483,68 +1479,62 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     fit: BoxFit.scaleDown,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
-                      children: _withGaps(
-                        gap: 12,
-                        [
-                          if (canPrev)
-                            _PlayerButton(
-                              icon: Icons.skip_previous,
-                              tooltip: isLive
-                                  ? _l10n.prevChannel
-                                  : _l10n.previousEpisode,
-                              size: 40,
-                              iconSize: 20,
-                              onTap: _zapPrevious,
-                            ),
-                          if (canSeek)
-                            _PlayerButton(
-                              icon: Icons.replay_10,
-                              tooltip: _l10n.seekBack,
-                              size: 40,
-                              iconSize: 20,
-                              onTap: () =>
-                                  _seekBy(const Duration(seconds: -10)),
-                            ),
+                      children: _withGaps(gap: 12, [
+                        if (canPrev)
                           _PlayerButton(
-                            focusNode: _playPauseFocus,
-                            icon: isError
-                                ? Icons.refresh
-                                : (isPlaying
-                                      ? Icons.pause
-                                      : (snap.status ==
-                                                PlaybackStatus.completed
-                                            ? Icons.replay
-                                            : Icons.play_arrow)),
-                            tooltip: isError
-                                ? _l10n.playerRetry
-                                : _l10n.playPause,
-                            filled: true,
-                            large: true,
-                            size: 54,
-                            iconSize: 27,
-                            onTap: () => unawaited(_togglePlayPause()),
+                            icon: Symbols.skip_previous_rounded,
+                            tooltip: isLive
+                                ? _l10n.prevChannel
+                                : _l10n.previousEpisode,
+                            size: 40,
+                            iconSize: 20,
+                            onTap: _zapPrevious,
                           ),
-                          if (canSeek)
-                            _PlayerButton(
-                              icon: Icons.forward_10,
-                              tooltip: _l10n.seekForward,
-                              size: 40,
-                              iconSize: 20,
-                              onTap: () =>
-                                  _seekBy(const Duration(seconds: 10)),
-                            ),
-                          if (canNext)
-                            _PlayerButton(
-                              icon: Icons.skip_next,
-                              tooltip: isLive
-                                  ? _l10n.nextChannel
-                                  : _l10n.nextEpisode,
-                              size: 40,
-                              iconSize: 20,
-                              onTap: _zapNext,
-                            ),
-                        ],
-                      ),
+                        if (canSeek)
+                          _PlayerButton(
+                            icon: Symbols.replay_10_rounded,
+                            tooltip: _l10n.seekBack,
+                            size: 40,
+                            iconSize: 20,
+                            onTap: () => _seekBy(const Duration(seconds: -10)),
+                          ),
+                        _PlayerButton(
+                          focusNode: _playPauseFocus,
+                          icon: isError
+                              ? Symbols.refresh_rounded
+                              : (isPlaying
+                                    ? Symbols.pause_rounded
+                                    : (snap.status == PlaybackStatus.completed
+                                          ? Symbols.replay_rounded
+                                          : Symbols.play_arrow_rounded)),
+                          tooltip: isError
+                              ? _l10n.playerRetry
+                              : _l10n.playPause,
+                          filled: true,
+                          large: true,
+                          size: 54,
+                          iconSize: 27,
+                          onTap: () => unawaited(_togglePlayPause()),
+                        ),
+                        if (canSeek)
+                          _PlayerButton(
+                            icon: Symbols.forward_10_rounded,
+                            tooltip: _l10n.seekForward,
+                            size: 40,
+                            iconSize: 20,
+                            onTap: () => _seekBy(const Duration(seconds: 10)),
+                          ),
+                        if (canNext)
+                          _PlayerButton(
+                            icon: Symbols.skip_next_rounded,
+                            tooltip: isLive
+                                ? _l10n.nextChannel
+                                : _l10n.nextEpisode,
+                            size: 40,
+                            iconSize: 20,
+                            onTap: _zapNext,
+                          ),
+                      ]),
                     ),
                   ),
                 )
@@ -1591,11 +1581,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                               maxLines: 1,
                             ),
                           ),
-                        ) else
+                        )
+                      else
                         const Spacer(),
                       const SizedBox(width: 4),
                       _PlayerButton(
-                        icon: Icons.fullscreen,
+                        icon: Symbols.fullscreen_rounded,
                         tooltip: _l10n.fullscreen,
                         size: 34,
                         iconSize: 20,
@@ -1643,17 +1634,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         _formatDuration(Duration(seconds: mediaSeconds)),
     ];
     final tags = <Widget>[
-      if (isLive) HStreamTag(l.typeLive, icon: Icons.sensors),
+      if (isLive) HStreamTag(l.typeLive, icon: Symbols.sensors_rounded),
       if (metaParts.isNotEmpty) HStreamTag(metaParts.join('  ·  ')),
       if (!isLive && track?.episodeNumber != null)
         HStreamTag(
           track!.seasonNumber != null
               ? l.seasonEpisode(track.seasonNumber!, track.episodeNumber!)
               : l.episode(track.episodeNumber!),
-          icon: Icons.video_library_outlined,
+          icon: Symbols.video_library_rounded,
         ),
       if (entry?.completed ?? false)
-        HStreamTag(l.watched, icon: Icons.check),
+        HStreamTag(l.watched, icon: Symbols.check_rounded),
     ];
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1669,10 +1660,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               cacheWidth: 280,
               borderRadius: BorderRadius.circular(8),
               fallbackIcon: isLive
-                  ? Icons.live_tv_outlined
+                  ? Symbols.live_tv_rounded
                   : (media?.kind == MediaKind.series
-                        ? Icons.video_library_outlined
-                        : Icons.movie_outlined),
+                        ? Symbols.video_library_rounded
+                        : Symbols.movie_rounded),
               fallbackIconSize: 28,
             ),
           ),
@@ -1736,8 +1727,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     Download? download;
     if (downloadMedia != null) {
       final rows =
-          ref.watch(downloadsProvider(_profileId)).value ??
-          const <Download>[];
+          ref.watch(downloadsProvider(_profileId)).value ?? const <Download>[];
       for (final row in rows) {
         if (row.mediaId == track.mediaId) {
           download = row;
@@ -1749,29 +1739,28 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     // durur.
     final primary = <Widget>[
       _PanelAction(
-        icon: isFavorite ? Icons.favorite : Icons.favorite_border,
+        icon: Symbols.favorite_rounded,
         label: isFavorite ? l.removeFavorite : l.addFavorite,
         selected: isFavorite,
-        onTap: () => unawaited(
-          _repository.toggleFavorite(_profileId, track.mediaId),
-        ),
+        onTap: () =>
+            unawaited(_repository.toggleFavorite(_profileId, track.mediaId)),
       ),
       if (downloadMedia != null)
         _buildDownloadAction(c, downloadMedia, track.mediaId, download),
       if (!isLive)
         _PanelAction(
-          icon: Icons.speed,
+          icon: Symbols.speed_rounded,
           label: '${l.videoSpeed} · ${_speedLabel(snap.speed)}',
           onTap: () => unawaited(_openSpeedSheet()),
         ),
       _PanelAction(
-        icon: Icons.tune,
+        icon: Symbols.tune_rounded,
         label: l.moreOptions,
         onTap: () => unawaited(_openPlayerSettings()),
       ),
       if (_pipSupported)
         _PanelAction(
-          icon: Icons.picture_in_picture_alt_outlined,
+          icon: Symbols.picture_in_picture_alt_rounded,
           label: l.pip,
           onTap: () => unawaited(_enterPip()),
         ),
@@ -1807,7 +1796,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     switch (row?.status) {
       case DownloadStatus.completed:
         return _PanelAction(
-          icon: Icons.download_done,
+          icon: Symbols.download_done_rounded,
           label: l.downloaded,
           selected: true,
           onTap: () => unawaited(() async {
@@ -1818,7 +1807,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       case DownloadStatus.downloading || DownloadStatus.queued:
         final percent = _downloadPercent(row!);
         return _PanelAction(
-          icon: Icons.close,
+          icon: Symbols.close_rounded,
           label: row.status == DownloadStatus.queued
               ? l.downloadQueued
               : l.downloading(percent),
@@ -1826,13 +1815,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         );
       case DownloadStatus.failed || DownloadStatus.cancelled:
         return _PanelAction(
-          icon: Icons.refresh,
+          icon: Symbols.refresh_rounded,
           label: l.downloadFailed,
           onTap: () => unawaited(start()),
         );
       case null:
         return _PanelAction(
-          icon: Icons.download_outlined,
+          icon: Symbols.download_rounded,
           label: l.download,
           onTap: () => unawaited(start()),
         );
@@ -1866,7 +1855,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.notes, size: 16, color: c.muted),
+              Icon(Symbols.notes_rounded, size: 16, color: c.muted),
               const SizedBox(width: 8),
               Text(
                 l.descriptionTitle,
@@ -1898,10 +1887,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     ];
     if (episodes.isEmpty) return const SizedBox.shrink();
     final currentSeason = snap.track?.seasonNumber ?? 1;
-    final seasons =
-        {for (final e in episodes) e.track.seasonNumber ?? 1}.toList()..sort();
-    final activeSeason = (_playerSeason != null &&
-            seasons.contains(_playerSeason))
+    final seasons = {
+      for (final e in episodes) e.track.seasonNumber ?? 1,
+    }.toList()..sort();
+    final activeSeason =
+        (_playerSeason != null && seasons.contains(_playerSeason))
         ? _playerSeason!
         : (seasons.contains(currentSeason) ? currentSeason : seasons.first);
     final visible = episodes
@@ -1946,10 +1936,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   ? null
                   : () => unawaited(_openIndex(e.index)),
               selected: e.index == snap.trackIndex,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               borderRadius: HStreamTokens.radiusCard,
               backgroundColor: e.index == snap.trackIndex
                   ? c.surfaceHigh
@@ -1963,8 +1950,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 children: [
                   Icon(
                     e.index == snap.trackIndex
-                        ? Icons.graphic_eq
-                        : Icons.play_circle_outline,
+                        ? Symbols.graphic_eq_rounded
+                        : Symbols.play_circle_rounded,
                     size: 18,
                     color: e.index == snap.trackIndex ? c.accent : c.muted,
                   ),
@@ -2021,7 +2008,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: _PlayerButton(
-                      icon: Icons.lock_open,
+                      icon: Symbols.lock_open_rounded,
                       tooltip: _l10n.unlockControls,
                       onTap: _toggleLock,
                     ),
@@ -2064,16 +2051,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final metaLine = metaParts.join(' · ');
     final isEpisode = track?.episodeNumber != null;
     final nextLabel = isLive || !isEpisode ? l.nextChannel : l.nextEpisode;
-    final prevLabel = isLive || !isEpisode
-        ? l.prevChannel
-        : l.previousEpisode;
+    final prevLabel = isLive || !isEpisode ? l.prevChannel : l.previousEpisode;
     final playIcon = isError
-        ? Icons.refresh
+        ? Symbols.refresh_rounded
         : (isPlaying
-              ? Icons.pause
+              ? Symbols.pause_rounded
               : (snap.status == PlaybackStatus.completed
-                    ? Icons.replay
-                    : Icons.play_arrow));
+                    ? Symbols.replay_rounded
+                    : Symbols.play_arrow_rounded));
     return Column(
       children: [
         ColoredBox(
@@ -2085,7 +2070,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               child: Row(
                 children: [
                   _PlayerButton(
-                    icon: Icons.chevron_left,
+                    icon: Symbols.chevron_left_rounded,
                     tooltip: l.back,
                     size: 38,
                     iconSize: 20,
@@ -2140,7 +2125,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                           children: [
                             const SizedBox(width: 4),
                             _PlayerButton(
-                              icon: Icons.subtitles_outlined,
+                              icon: Symbols.subtitles_rounded,
                               tooltip: l.audioAndSubtitles,
                               size: 38,
                               iconSize: 20,
@@ -2150,7 +2135,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             if (isVod) ...[
                               const SizedBox(width: 6),
                               _PlayerButton(
-                                icon: Icons.speed,
+                                icon: Symbols.speed_rounded,
                                 tooltip:
                                     '${l.videoSpeed} · ${_speedLabel(snap.speed)}',
                                 size: 38,
@@ -2160,7 +2145,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             ],
                             const SizedBox(width: 6),
                             _PlayerButton(
-                              icon: Icons.tune,
+                              icon: Symbols.tune_rounded,
                               tooltip: l.playerSettings,
                               size: 38,
                               iconSize: 20,
@@ -2174,7 +2159,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         children: [
                           const SizedBox(width: 4),
                           _PlayerPill(
-                            icon: Icons.subtitles_outlined,
+                            icon: Symbols.subtitles_rounded,
                             label: l.audioAndSubtitles,
                             tooltip: l.audioAndSubtitles,
                             onTap: () => unawaited(_openAudioSubtitleTracks()),
@@ -2182,7 +2167,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                           if (isVod) ...[
                             const SizedBox(width: 8),
                             _PlayerPill(
-                              icon: Icons.speed,
+                              icon: Symbols.speed_rounded,
                               label: _speedLabel(snap.speed),
                               tooltip:
                                   '${l.videoSpeed} · ${_speedLabel(snap.speed)}',
@@ -2191,7 +2176,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                           ],
                           const SizedBox(width: 8),
                           _PlayerButton(
-                            icon: Icons.tune,
+                            icon: Symbols.tune_rounded,
                             tooltip: l.playerSettings,
                             size: 38,
                             iconSize: 20,
@@ -2215,55 +2200,51 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                       fit: BoxFit.scaleDown,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
-                        children: _withGaps(
-                          gap: 14,
-                          [
-                            if (canPrev)
-                              _PlayerButton(
-                                icon: Icons.skip_previous,
-                                tooltip: prevLabel,
-                                size: 44,
-                                iconSize: 22,
-                                onTap: _zapPrevious,
-                              ),
-                            if (canSeek)
-                              _PlayerButton(
-                                icon: Icons.replay_10,
-                                tooltip: l.seekBack,
-                                size: 44,
-                                iconSize: 22,
-                                onTap: () =>
-                                    _seekBy(const Duration(seconds: -10)),
-                              ),
+                        children: _withGaps(gap: 14, [
+                          if (canPrev)
                             _PlayerButton(
-                              focusNode: _playPauseFocus,
-                              icon: playIcon,
-                              tooltip: isError ? l.playerRetry : l.playPause,
-                              filled: true,
-                              large: true,
-                              size: 64,
-                              iconSize: 31,
-                              onTap: () => unawaited(_togglePlayPause()),
+                              icon: Symbols.skip_previous_rounded,
+                              tooltip: prevLabel,
+                              size: 44,
+                              iconSize: 22,
+                              onTap: _zapPrevious,
                             ),
-                            if (canSeek)
-                              _PlayerButton(
-                                icon: Icons.forward_10,
-                                tooltip: l.seekForward,
-                                size: 44,
-                                iconSize: 22,
-                                onTap: () =>
-                                    _seekBy(const Duration(seconds: 10)),
-                              ),
-                            if (canNext)
-                              _PlayerButton(
-                                icon: Icons.skip_next,
-                                tooltip: nextLabel,
-                                size: 44,
-                                iconSize: 22,
-                                onTap: _zapNext,
-                              ),
-                          ],
-                        ),
+                          if (canSeek)
+                            _PlayerButton(
+                              icon: Symbols.replay_10_rounded,
+                              tooltip: l.seekBack,
+                              size: 44,
+                              iconSize: 22,
+                              onTap: () =>
+                                  _seekBy(const Duration(seconds: -10)),
+                            ),
+                          _PlayerButton(
+                            focusNode: _playPauseFocus,
+                            icon: playIcon,
+                            tooltip: isError ? l.playerRetry : l.playPause,
+                            filled: true,
+                            large: true,
+                            size: 64,
+                            iconSize: 31,
+                            onTap: () => unawaited(_togglePlayPause()),
+                          ),
+                          if (canSeek)
+                            _PlayerButton(
+                              icon: Symbols.forward_10_rounded,
+                              tooltip: l.seekForward,
+                              size: 44,
+                              iconSize: 22,
+                              onTap: () => _seekBy(const Duration(seconds: 10)),
+                            ),
+                          if (canNext)
+                            _PlayerButton(
+                              icon: Symbols.skip_next_rounded,
+                              tooltip: nextLabel,
+                              size: 44,
+                              iconSize: 22,
+                              onTap: _zapNext,
+                            ),
+                        ]),
                       ),
                     ),
                   ),
@@ -2279,7 +2260,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               child: Row(
                 children: [
                   _PlayerButton(
-                    icon: Icons.lock_outline,
+                    icon: Symbols.lock_rounded,
                     tooltip: l.lockControls,
                     size: 38,
                     iconSize: 20,
@@ -2309,12 +2290,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                         color: c.muted,
                         maxLines: 1,
                       ),
-                    ) else
+                    )
+                  else
                     const Spacer(),
                   if (canNext) ...[
                     const SizedBox(width: 8),
                     _PlayerPill(
-                      icon: Icons.skip_next,
+                      icon: Symbols.skip_next_rounded,
                       label: nextLabel,
                       tooltip: nextLabel,
                       onTap: _zapNext,
@@ -2335,7 +2317,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.bedtime_outlined, size: 14, color: c.muted),
+          Icon(Symbols.bedtime_rounded, size: 14, color: c.muted),
           const SizedBox(width: 6),
           _tabularText(
             _l10n.sleepTimerChip(sleepLeft.clamp(0, 999)),
@@ -2411,9 +2393,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           value: value,
           max: maxMs,
           onChanged: (newValue) {
-            unawaited(
-              _service.seek(Duration(milliseconds: newValue.round())),
-            );
+            unawaited(_service.seek(Duration(milliseconds: newValue.round())));
             _bumpControls();
           },
         ),
@@ -2422,14 +2402,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   }
 
   Widget _buildVideo(PlayerSnapshot snap) {
-    final fit = _aspectMode == AspectMode.cover
-        ? BoxFit.cover
-        : BoxFit.contain;
+    final fit = _aspectMode == AspectMode.cover ? BoxFit.cover : BoxFit.contain;
     final surface = _service.buildVideoSurface(fit: fit);
     if (_aspectMode == AspectMode.ratio16x9 ||
         _aspectMode == AspectMode.ratio4x3) {
       final ratio = _aspectMode == AspectMode.ratio16x9 ? 16 / 9 : 4 / 3;
-      return Center(child: AspectRatio(aspectRatio: ratio, child: surface));
+      return Center(
+        child: AspectRatio(aspectRatio: ratio, child: surface),
+      );
     }
     return surface;
   }
@@ -2457,10 +2437,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           snap.maxReconnectAttempts,
         ),
       );
-    } else if (snap.status == PlaybackStatus.opening &&
-        !snap.firstFrameReady) {
+    } else if (snap.status == PlaybackStatus.opening && !snap.firstFrameReady) {
       child = _buildBusyPanel(_l10n.playerLoading);
-    } else if (snap.status == PlaybackStatus.buffering && snap.firstFrameReady) {
+    } else if (snap.status == PlaybackStatus.buffering &&
+        snap.firstFrameReady) {
       child = _buildBusyPanel(_l10n.playerBuffering);
     } else {
       child = null;
@@ -2506,7 +2486,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.error_outline, color: c.text, size: 22),
+                  Icon(Symbols.error_rounded, color: c.text, size: 22),
                   const SizedBox(height: 6),
                   Text(
                     _l10n.playerErrorTitle,
@@ -2545,7 +2525,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.refresh, size: 17, color: c.accent),
+                        Icon(
+                          Symbols.refresh_rounded,
+                          size: 17,
+                          color: c.accent,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           _l10n.playerRetry,
@@ -2596,15 +2580,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       (_l10n.statsResolution, value(resolution)),
       (_l10n.statsVideoCodec, value(snap.videoCodec)),
       (_l10n.statsAudioCodec, value(snap.audioCodec)),
-      (
-        _l10n.statsFps,
-        snap.fps == null ? '—' : snap.fps!.toStringAsFixed(1),
-      ),
+      (_l10n.statsFps, snap.fps == null ? '—' : snap.fps!.toStringAsFixed(1)),
       (
         _l10n.statsBitrate,
-        snap.videoBitrateKbps == null
-            ? '—'
-            : '${snap.videoBitrateKbps} kbps',
+        snap.videoBitrateKbps == null ? '—' : '${snap.videoBitrateKbps} kbps',
       ),
       (
         _l10n.statsBuffer,
@@ -2636,9 +2615,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               children: [
                 Text(
                   _l10n.stats,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(color: c.text),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(color: c.text),
                 ),
                 const SizedBox(height: 8),
                 for (final (label, val) in rows)
@@ -2651,18 +2629,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                             label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodySmall?.copyWith(color: c.muted),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(color: c.muted),
                           ),
                         ),
                         const SizedBox(width: 8),
                         Flexible(
-                          child: _tabularText(
-                            val,
-                            color: c.text,
-                            maxLines: 1,
-                          ),
+                          child: _tabularText(val, color: c.text, maxLines: 1),
                         ),
                       ],
                     ),
@@ -2688,13 +2661,12 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
           Expanded(
             child: Text(
               title,
-              style: Theme.of(
-                sheetContext,
-              ).textTheme.titleLarge?.copyWith(color: c.text),
+              style: Theme.of(sheetContext).textTheme.titleLarge
+                  ?.copyWith(color: c.text),
             ),
           ),
           HStreamIconButton(
-            icon: Icons.close,
+            icon: Symbols.close_rounded,
             tooltip: _l10n.close,
             onPressed: () => Navigator.of(sheetContext).pop(),
           ),
@@ -2705,7 +2677,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   Widget _sheetOptions(
     BuildContext sheetContext, {
-    required List<({String label, String? subtitle, bool selected, VoidCallback onTap})> options,
+    required List<
+      ({String label, String? subtitle, bool selected, VoidCallback onTap})
+    >
+    options,
     double? maxHeight,
   }) {
     final isLandscape =
@@ -2751,25 +2726,22 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                   option.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    itemContext,
-                  ).textTheme.bodyLarge?.copyWith(color: c.text),
+                  style: Theme.of(itemContext).textTheme.bodyLarge
+                      ?.copyWith(color: c.text),
                 ),
-                if (option.subtitle != null &&
-                    option.subtitle!.isNotEmpty)
+                if (option.subtitle != null && option.subtitle!.isNotEmpty)
                   Text(
                     option.subtitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(
-                      itemContext,
-                    ).textTheme.bodySmall?.copyWith(color: c.muted),
+                    style: Theme.of(itemContext).textTheme.bodySmall
+                        ?.copyWith(color: c.muted),
                   ),
               ],
             ),
           ),
           if (option.selected)
-            Icon(Icons.check, size: 18, color: c.accent),
+            Icon(Symbols.check_rounded, size: 18, color: c.accent),
         ],
       ),
     );
@@ -2781,10 +2753,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
       child: Text(
         label,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: c.muted,
-          fontWeight: FontWeight.w600,
-        ),
+        style: Theme.of(context).textTheme.labelLarge
+            ?.copyWith(color: c.muted, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -2878,14 +2848,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, size: 15, color: c.muted),
+          Icon(Symbols.info_rounded, size: 15, color: c.muted),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
               _l10n.playerTracksHint,
-              style: Theme.of(
-                sheetContext,
-              ).textTheme.bodySmall?.copyWith(color: c.muted),
+              style: Theme.of(sheetContext).textTheme.bodySmall
+                  ?.copyWith(color: c.muted),
             ),
           ),
         ],
@@ -2900,7 +2869,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         _sheetHeader(sheetContext, _l10n.audioTrack),
         _tracksHint(sheetContext),
         Flexible(
-          child: _sheetOptions(sheetContext, options: _audioOptions(sheetContext)),
+          child: _sheetOptions(
+            sheetContext,
+            options: _audioOptions(sheetContext),
+          ),
         ),
       ],
     );
@@ -2913,7 +2885,10 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         _sheetHeader(sheetContext, _l10n.subtitleTrack),
         _tracksHint(sheetContext),
         Flexible(
-          child: _sheetOptions(sheetContext, options: _subtitleOptions(sheetContext)),
+          child: _sheetOptions(
+            sheetContext,
+            options: _subtitleOptions(sheetContext),
+          ),
         ),
       ],
     );
@@ -3044,18 +3019,19 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   Widget _buildSpeedSheet(BuildContext sheetContext) {
     final current = _snapshot.speed;
-    final options = <({String label, String? subtitle, bool selected, VoidCallback onTap})>[
-      for (final percent in _speedOptions)
-        (
-          label: _speedLabel(percent / 100),
-          subtitle: null,
-          selected: (current * 100 - percent).abs() < 1,
-          onTap: () {
-            Navigator.of(sheetContext).pop();
-            unawaited(_service.setSpeed(percent / 100));
-          },
-        ),
-    ];
+    final options =
+        <({String label, String? subtitle, bool selected, VoidCallback onTap})>[
+          for (final percent in _speedOptions)
+            (
+              label: _speedLabel(percent / 100),
+              subtitle: null,
+              selected: (current * 100 - percent).abs() < 1,
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                unawaited(_service.setSpeed(percent / 100));
+              },
+            ),
+        ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -3073,18 +3049,19 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   };
 
   Widget _buildAspectSheet(BuildContext sheetContext) {
-    final options = <({String label, String? subtitle, bool selected, VoidCallback onTap})>[
-      for (final mode in AspectMode.values)
-        (
-          label: _aspectLabel(mode),
-          subtitle: null,
-          selected: _aspectMode == mode,
-          onTap: () {
-            Navigator.of(sheetContext).pop();
-            setState(() => _aspectMode = mode);
-          },
-        ),
-    ];
+    final options =
+        <({String label, String? subtitle, bool selected, VoidCallback onTap})>[
+          for (final mode in AspectMode.values)
+            (
+              label: _aspectLabel(mode),
+              subtitle: null,
+              selected: _aspectMode == mode,
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                setState(() => _aspectMode = mode);
+              },
+            ),
+        ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -3096,30 +3073,31 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   Widget _buildSleepSheet(BuildContext sheetContext) {
     final activeMinutes = _sleepTotalMinutes;
-    final options = <({String label, String? subtitle, bool selected, VoidCallback onTap})>[
-      (
-        label: _l10n.sleepTimerOff,
-        subtitle: null,
-        selected: _sleepDeadline == null,
-        onTap: () {
-          Navigator.of(sheetContext).pop();
-          _setSleepTimer(0);
-        },
-      ),
-      for (final minutes in _sleepOptions)
-        (
-          label: _l10n.sleepTimerMinutes(minutes),
-          subtitle: null,
-          selected: _sleepDeadline != null && activeMinutes == minutes,
-          onTap: () {
-            Navigator.of(sheetContext).pop();
-            _setSleepTimer(minutes);
-            if (mounted) {
-              showHStreamSnack(context, _l10n.sleepTimerSet(minutes));
-            }
-          },
-        ),
-    ];
+    final options =
+        <({String label, String? subtitle, bool selected, VoidCallback onTap})>[
+          (
+            label: _l10n.sleepTimerOff,
+            subtitle: null,
+            selected: _sleepDeadline == null,
+            onTap: () {
+              Navigator.of(sheetContext).pop();
+              _setSleepTimer(0);
+            },
+          ),
+          for (final minutes in _sleepOptions)
+            (
+              label: _l10n.sleepTimerMinutes(minutes),
+              subtitle: null,
+              selected: _sleepDeadline != null && activeMinutes == minutes,
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                _setSleepTimer(minutes);
+                if (mounted) {
+                  showHStreamSnack(context, _l10n.sleepTimerSet(minutes));
+                }
+              },
+            ),
+        ];
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -3163,9 +3141,7 @@ class _PlayerButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.hstreamColors;
     final dimension = size ?? (large ? 56.0 : 42.0);
-    final background = c.playerSurface.withValues(
-      alpha: filled ? 0.54 : 0.44,
-    );
+    final background = c.playerSurface.withValues(alpha: filled ? 0.54 : 0.44);
     return Tooltip(
       message: tooltip,
       child: HStreamFocusCard(
@@ -3229,7 +3205,7 @@ class _PanelAction extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 17, color: foreground),
+          Icon(icon, size: 17, color: foreground, fill: highlighted ? 1 : 0),
           const SizedBox(width: 7),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 220),
@@ -3237,10 +3213,8 @@ class _PanelAction extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                color: foreground,
-                fontWeight: FontWeight.w500,
-              ),
+              style: Theme.of(context).textTheme.labelLarge
+                  ?.copyWith(color: foreground, fontWeight: FontWeight.w500),
             ),
           ),
         ],

@@ -302,7 +302,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get chooseSourceHint => 'Kaynağını nasıl eklemek istersin?';
 
   @override
-  String get allCategories => 'Tümü';
+  String get allCategories => 'Tüm kategoriler';
 
   @override
   String get categoryTitle => 'Kategori';

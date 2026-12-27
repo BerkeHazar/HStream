@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,10 +16,9 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../downloads/presentation/download_button.dart';
 import '../../../player/presentation/playback_launcher.dart';
 
-final _mediaByIdProvider = StreamProvider.autoDispose
-    .family<MediaItem?, int>(
-      (ref, id) => ref.watch(catalogRepositoryProvider).watchMediaById(id),
-    );
+final _mediaByIdProvider = StreamProvider.autoDispose.family<MediaItem?, int>(
+  (ref, id) => ref.watch(catalogRepositoryProvider).watchMediaById(id),
+);
 
 final _historyProvider = StreamProvider.autoDispose
     .family<HistoryEntry?, ({int profileId, int mediaId})>(
@@ -95,9 +95,7 @@ class _MovieDetailsSheetState extends ConsumerState<_MovieDetailsSheet> {
 
   Future<void> _loadDetails() async {
     try {
-      await ref
-          .read(syncServiceProvider)
-          .ensureMovieDetails(widget.item.id);
+      await ref.read(syncServiceProvider).ensureMovieDetails(widget.item.id);
     } catch (_) {
       // Açıklama alınamazsa "Açıklama yok." gösterilir.
     }
@@ -170,7 +168,7 @@ class _MovieDetailsSheetState extends ConsumerState<_MovieDetailsSheet> {
                       url: media.logo,
                       fit: BoxFit.cover,
                       cacheWidth: 320,
-                      fallbackIcon: Icons.movie_outlined,
+                      fallbackIcon: Symbols.movie_rounded,
                       fallbackIconSize: 32,
                     ),
                   ),
@@ -200,13 +198,11 @@ class _MovieDetailsSheetState extends ConsumerState<_MovieDetailsSheet> {
                               media.durationSeconds! > 0)
                             HStreamTag(
                               _formatDurationText(media.durationSeconds!),
-                              icon: Icons.schedule,
+                              icon: Symbols.schedule_rounded,
                             ),
                           if (media.containerExtension != null &&
                               media.containerExtension!.isNotEmpty)
-                            HStreamTag(
-                              media.containerExtension!.toUpperCase(),
-                            ),
+                            HStreamTag(media.containerExtension!.toUpperCase()),
                         ],
                       ),
                       if (progressRatio != null) ...[
@@ -229,12 +225,8 @@ class _MovieDetailsSheetState extends ConsumerState<_MovieDetailsSheet> {
                             ),
                             const SizedBox(width: 10),
                             Text(
-                              l.watchProgress(
-                                (progressRatio * 100).floor(),
-                              ),
-                              style: text.bodySmall?.copyWith(
-                                color: c.muted,
-                              ),
+                              l.watchProgress((progressRatio * 100).floor()),
+                              style: text.bodySmall?.copyWith(color: c.muted),
                             ),
                           ],
                         ),
@@ -253,8 +245,8 @@ class _MovieDetailsSheetState extends ConsumerState<_MovieDetailsSheet> {
                 HStreamButton(
                   label: playLabel,
                   icon: resumable
-                      ? Icons.play_arrow
-                      : Icons.play_arrow_outlined,
+                      ? Symbols.play_arrow_rounded
+                      : Symbols.play_arrow_rounded,
                   onPressed: () {
                     Navigator.of(context).pop();
                     unawaited(
@@ -267,9 +259,8 @@ class _MovieDetailsSheetState extends ConsumerState<_MovieDetailsSheet> {
                   },
                 ),
                 HStreamIconButton(
-                  icon: isFavorite
-                      ? Icons.favorite
-                      : Icons.favorite_border,
+                  icon: Symbols.favorite_rounded,
+                  iconFill: isFavorite ? 1 : 0,
                   color: isFavorite ? c.accent : c.text,
                   tooltip: isFavorite ? l.removeFavorite : l.addFavorite,
                   onPressed: profileId == null
@@ -298,10 +289,7 @@ class _MovieDetailsSheetState extends ConsumerState<_MovieDetailsSheet> {
             else
               HStreamExpandableText(
                 text: description.isEmpty ? l.noDescription : description,
-                style: text.bodyMedium?.copyWith(
-                  color: c.muted,
-                  height: 1.45,
-                ),
+                style: text.bodyMedium?.copyWith(color: c.muted, height: 1.45),
                 maxLines: 4,
                 readMoreLabel: l.readMore,
                 showLessLabel: l.showLess,
