@@ -216,4 +216,43 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 20));
     });
   });
+
+  testWidgets('tablet dikey: dar yan çubukta öğeler sıkışık değil', (
+    tester,
+  ) async {
+    final (db, prefs, _) = await _seed();
+    tester.view.physicalSize = const Size(800 * 2, 1280 * 2);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          databaseProvider.overrideWithValue(db),
+        ],
+        child: const HStreamApp(),
+      ),
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+
+    // Tasarım ve çubuk genişliği aynı kalır; öğeler eşit boşlukla dizilir.
+    final first = tester.getRect(find.byKey(const ValueKey('rail_item_0')));
+    final second = tester.getRect(find.byKey(const ValueKey('rail_item_1')));
+    final last = tester.getRect(find.byKey(const ValueKey('rail_item_6')));
+    expect(first.left, greaterThanOrEqualTo(0));
+    expect(last.right, lessThanOrEqualTo(92));
+    expect(second.top - first.bottom, greaterThanOrEqualTo(10));
+    // Üst ve alt boşluklar birbirine yakın (eşit dağılım).
+    final topGap = first.top;
+    final bottomGap = 1280 - last.bottom;
+    expect((topGap - bottomGap).abs(), lessThan(90));
+
+    await tester.runAsync(() async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    });
+  });
 }

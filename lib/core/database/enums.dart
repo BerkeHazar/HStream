@@ -25,15 +25,6 @@ enum CategoryKind { live, movie, series }
 /// Çevrimdışı indirme durumu.
 enum DownloadStatus { queued, downloading, completed, failed, cancelled }
 
-/// Kategori türü yardımcıları.
-extension CategoryKindX on CategoryKind {
-  MediaKind get primaryMediaKind => switch (this) {
-    CategoryKind.live => MediaKind.live,
-    CategoryKind.movie => MediaKind.movie,
-    CategoryKind.series => MediaKind.series,
-  };
-}
-
 /// Kategori türünden medya türüne eşleme (dizi bölümleri `series` altındadır).
 CategoryKind categoryKindFor(MediaKind kind) => switch (kind) {
   MediaKind.live => CategoryKind.live,

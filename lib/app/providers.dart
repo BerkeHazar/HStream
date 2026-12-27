@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:drift/drift.dart' show TableUpdateQuery;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -323,17 +322,6 @@ final allCategoriesStreamProvider =
           .watchCategories(arg.profileId, arg.kind, hideLocked: false),
     );
 
-/// Yalnızca kilitli olmayan kategoriler (kilit ekranı / seçim listeleri için).
-final unlockedCategoriesStreamProvider =
-    StreamProvider.family<
-      List<Category>,
-      ({int profileId, CategoryKind kind})
-    >(
-      (ref, arg) => ref
-          .watch(catalogRepositoryProvider)
-          .watchCategories(arg.profileId, arg.kind, hideLocked: true),
-    );
-
 final favoriteIdsStreamProvider = StreamProvider.family<Set<int>, int>(
   (ref, profileId) =>
       ref.watch(catalogRepositoryProvider).watchFavoriteIds(profileId),
@@ -350,19 +338,6 @@ final catalogChangesProvider = StreamProvider<int>((ref) {
   var revision = 0;
   return ref.watch(catalogRepositoryProvider).watchChanges().map((_) => ++revision);
 });
-
-/// EPG program tablosundaki her değişiklikte artan sayaç (yayın akışı ekranı
-/// ve "şimdi/sırada" sorguları bu saate göre tazelenir).
-final epgVersionProvider = StreamProvider<int>(
-  (ref) => ref
-      .watch(databaseProvider)
-      .tableUpdates(
-        TableUpdateQuery.onAllTables([
-          ref.watch(databaseProvider).epgProgrammes,
-        ]),
-      )
-      .map((_) => DateTime.now().microsecondsSinceEpoch),
-);
 
 /// Zamana bağlı sorguları (şimdi / sırada) tazelemek için dakikalık saat.
 final minuteTickProvider = StreamProvider<DateTime>((ref) async* {

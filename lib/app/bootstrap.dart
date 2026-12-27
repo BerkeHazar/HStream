@@ -139,10 +139,7 @@ Future<AppDatabase> _openHealthyDatabase(File file) async {
     return db;
   }
 
-  try {
-    return await attempt();
-  } catch (_) {
-    // Yeni veritabanı bozuksa (ör. yarım kalmış ilk açılış) silip yeniden dene.
+  Future<void> deleteSides() async {
     for (final suffix in const ['', '-wal', '-shm', '-journal']) {
       final side = File('${file.path}$suffix');
       if (await side.exists()) {
@@ -153,7 +150,21 @@ Future<AppDatabase> _openHealthyDatabase(File file) async {
         }
       }
     }
-    return attempt();
+  }
+
+  try {
+    return await attempt();
+  } catch (_) {
+    // Yeni veritabanı bozuksa (ör. yarım kalmış ilk açılış) silip yeniden dene.
+    await deleteSides();
+    try {
+      return await attempt();
+    } catch (_) {
+      // Disk hâlâ açılamıyorsa uygulama kapanmasın: bellekte geçici
+      // veritabanıyla aç, sonraki açılışta yeniden denenir.
+      await deleteSides();
+      return AppDatabase.memory();
+    }
   }
 }
 
@@ -194,6 +205,14 @@ Future<BootstrapResult> bootstrapCore() async {
     );
   } catch (_) {
     // Temizlik başarısız olsa da uygulama açılmaya devam eder.
+  }
+
+  // Kaynak ekleme sırasında uygulama kapatıldıysa yarım kalan kayıt silinir;
+  // aksi hâlde ana sayfa boş açılır ve kurulum sihirbazı atlanır.
+  try {
+    await db.sourceDao.deleteIncomplete();
+  } catch (_) {
+    // Temizlik başarısız olsa da açılış devam eder.
   }
 
   // Daha önce kaynak eklenmişse ilk kurulum sihirbazı atlanır.

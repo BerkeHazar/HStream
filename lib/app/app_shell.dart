@@ -411,11 +411,28 @@ class _SideRail extends StatelessWidget {
   final bool compact;
   final bool autofocusCurrent;
 
+  /// Tablet rayındaki öğe yüksekliği (simge + etiket + iç boşluk + kenarlık).
+  static const double _compactItemHeight = 59;
+
   @override
   Widget build(BuildContext context) {
     final c = context.hstreamColors;
-    final text = Theme.of(context).textTheme;
     final duration = HStreamMotion.of(context, HStreamMotion.standard);
+    final header = Padding(
+      padding: compact
+          ? const EdgeInsets.fromLTRB(6, 14, 6, 4)
+          : const EdgeInsets.fromLTRB(18, 20, 18, 18),
+      child: Align(
+        alignment: compact ? Alignment.center : Alignment.centerLeft,
+        child: compact
+            ? const HStreamLogo(markSize: 24, showWordmark: false)
+            : const FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: HStreamLogo(markSize: 24, wordmarkSize: 18, gap: 7),
+              ),
+      ),
+    );
     return Container(
       width: compact ? 92 : 224,
       decoration: BoxDecoration(
@@ -427,213 +444,241 @@ class _SideRail extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: compact
-                  ? const EdgeInsets.fromLTRB(8, 18, 8, 14)
-                  : const EdgeInsets.fromLTRB(18, 20, 18, 18),
-              child: Align(
-                alignment: compact ? Alignment.center : Alignment.centerLeft,
-                child: compact
-                    ? const HStreamLogo(markSize: 24, showWordmark: false)
-                    : const FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: HStreamLogo(
-                          markSize: 24,
-                          wordmarkSize: 18,
-                          gap: 7,
-                        ),
-                      ),
+            header,
+            Expanded(
+              child: compact
+                  ? _buildCompactList(context, duration)
+                  : ListView(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      children: [
+                        for (final d in destinations) ...[
+                          _buildItem(context, d, duration, compact: false),
+                          const SizedBox(height: 4),
+                        ],
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Tablet rayı: simgeler ve etiketler dar çubukta sıkışmasın diye öğeler
+  /// çubuğun yüksekliğine eşit aralıklarla dağıtılır. Ray genişliği ve
+  /// tasarım (kısa seçim çizgisi, simge + etiket) değişmez; yalnızca iç boşluk
+  /// ve öğeler arası nefes payı eşit dağıtılır. Ekran kısaysa liste
+  /// kaydırılabilir kalır.
+  Widget _buildCompactList(BuildContext context, Duration duration) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const minGap = 10.0;
+        final count = destinations.length;
+        final needed =
+            count * _compactItemHeight + (count - 1) * minGap + 12;
+        if (constraints.maxHeight >= needed) {
+          // Yeterli yer var: öğeler üstten dibe eşit boşluklarla yayılır;
+          // ne alta yığılma ne de fazla sıkışma olur.
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (final d in destinations)
+                  _buildItem(context, d, duration, compact: true),
+              ],
+            ),
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(6, minGap, 6, 12),
+          itemCount: count,
+          separatorBuilder: (_, _) => const SizedBox(height: minGap),
+          itemBuilder: (context, index) =>
+              _buildItem(context, destinations[index], duration, compact: true),
+        );
+      },
+    );
+  }
+
+  Widget _buildItem(
+    BuildContext context,
+    _Destination d,
+    Duration duration, {
+    required bool compact,
+  }) {
+    return _RailItem(
+      destination: d,
+      selected: d.branch == currentIndex,
+      autofocus: autofocusCurrent && d.branch == currentIndex,
+      compact: compact,
+      duration: duration,
+      onTap: () => onSelect(d.branch),
+    );
+  }
+}
+
+/// Yan menü öğesi. Basma animasyonu telefon alt çubuğuyla aynıdır: yalnızca
+/// simge 0.9 ölçeğine iner, kart zemini ve kenarlığı değişmez.
+class _RailItem extends StatefulWidget {
+  const _RailItem({
+    required this.destination,
+    required this.selected,
+    required this.autofocus,
+    required this.compact,
+    required this.duration,
+    required this.onTap,
+  });
+
+  final _Destination destination;
+  final bool selected;
+  final bool autofocus;
+  final bool compact;
+  final Duration duration;
+  final VoidCallback onTap;
+
+  @override
+  State<_RailItem> createState() => _RailItemState();
+}
+
+class _RailItemState extends State<_RailItem> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.hstreamColors;
+    final text = Theme.of(context).textTheme;
+    final d = widget.destination;
+    final selected = widget.selected;
+    final compact = widget.compact;
+    final duration = widget.duration;
+    final fg = selected ? c.accent : c.muted;
+    final pressDuration = HStreamMotion.of(context, HStreamMotion.fast);
+    final icon = AnimatedScale(
+      scale: _pressed ? 0.9 : 1.0,
+      duration: pressDuration,
+      curve: HStreamMotion.curve,
+      child: AnimatedSwitcher(
+        duration: duration,
+        switchInCurve: HStreamMotion.curve,
+        switchOutCurve: HStreamMotion.curve,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.9, end: 1.0).animate(animation),
+            child: child,
+          ),
+        ),
+        child: Icon(
+          d.icon,
+          key: ValueKey(selected),
+          size: 22,
+          color: fg,
+          fill: selected ? 1 : 0,
+          weight: selected ? 500 : 400,
+        ),
+      ),
+    );
+    return HStreamFocusCard(
+      key: ValueKey('rail_item_${d.branch}'),
+      onTap: widget.onTap,
+      selected: selected,
+      autofocus: widget.autofocus,
+      liftOnFocus: false,
+      pressHighlight: false,
+      onPressedChange: (value) {
+        if (mounted && _pressed != value) setState(() => _pressed = value);
+      },
+      backgroundColor: !compact && selected
+          ? c.accent.withValues(alpha: 0.08)
+          : hstreamTransparent,
+      focusedBackgroundColor: !compact && selected
+          ? c.accent.withValues(alpha: 0.14)
+          : c.surfaceHigh.withValues(alpha: 0.7),
+      normalBorderColor: hstreamTransparent,
+      focusedBorderColor: c.accent,
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 2 : 6,
+        vertical: compact ? 8 : 12,
+      ),
+      borderRadius: compact
+          ? HStreamTokens.radiusCard
+          : HStreamTokens.radiusButton,
+      semanticLabel: d.label,
+      child: SizedBox(
+        width: double.infinity,
+        child: Stack(
+          alignment: compact ? Alignment.center : Alignment.centerLeft,
+          children: [
+            // İnce Çizgi: seçili öğenin solunda kısa çizgi. Tablet rayında
+            // içerikten ayrı bir olukta durur; uzun etiketlere değmez.
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: AnimatedContainer(
+                  duration: duration,
+                  curve: HStreamMotion.curve,
+                  width: 3,
+                  height: 20,
+                  decoration: BoxDecoration(
+                    color: selected ? c.accent : hstreamTransparent,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
               ),
             ),
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 10),
-                children: [
-                  for (final d in destinations) ...[
-                    HStreamFocusCard(
-                      key: ValueKey('rail_item_${d.branch}'),
-                      onTap: () => onSelect(d.branch),
-                      selected: d.branch == currentIndex,
-                      autofocus: autofocusCurrent && d.branch == currentIndex,
-                      liftOnFocus: false,
-                      backgroundColor: !compact && d.branch == currentIndex
-                          ? c.accent.withValues(alpha: 0.08)
-                          : hstreamTransparent,
-                      focusedBackgroundColor:
-                          !compact && d.branch == currentIndex
-                          ? c.accent.withValues(alpha: 0.14)
-                          : c.surfaceHigh.withValues(alpha: 0.7),
-                      normalBorderColor: hstreamTransparent,
-                      focusedBorderColor: c.accent,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: compact ? 4 : 6,
-                        vertical: compact ? 10 : 12,
-                      ),
-                      borderRadius: compact
-                          ? HStreamTokens.radiusCard
-                          : HStreamTokens.radiusButton,
-                      semanticLabel: d.label,
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: Stack(
-                          alignment: compact
-                              ? Alignment.center
-                              : Alignment.centerLeft,
-                          children: [
-                            // İnce Çizgi: seçili öğenin solunda kısa çizgi.
-                            Positioned(
-                              left: 0,
-                              top: 0,
-                              bottom: 0,
-                              child: Center(
-                                child: AnimatedContainer(
-                                  duration: duration,
-                                  curve: HStreamMotion.curve,
-                                  width: 3,
-                                  height: 20,
-                                  decoration: BoxDecoration(
-                                    color: d.branch == currentIndex
-                                        ? c.accent
-                                        : hstreamTransparent,
-                                    borderRadius: BorderRadius.circular(2),
-                                  ),
-                                ),
-                              ),
+            Padding(
+              padding: EdgeInsets.only(left: compact ? 4 : 10),
+              child: compact
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        icon,
+                        const SizedBox(height: 5),
+                        SizedBox(
+                          height: 14,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: AnimatedDefaultTextStyle(
+                              duration: duration,
+                              curve: HStreamMotion.curve,
+                              style:
+                                  text.labelSmall?.copyWith(
+                                    color: fg,
+                                    fontWeight: FontWeight.w600,
+                                  ) ??
+                                  const TextStyle(fontWeight: FontWeight.w600),
+                              child: Text(d.label, maxLines: 1),
                             ),
-                            Padding(
-                              padding: EdgeInsets.only(left: compact ? 0 : 10),
-                              child: compact
-                                  ? Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        AnimatedSwitcher(
-                                          duration: duration,
-                                          switchInCurve: HStreamMotion.curve,
-                                          switchOutCurve: HStreamMotion.curve,
-                                          transitionBuilder:
-                                              (child, animation) =>
-                                                  FadeTransition(
-                                                    opacity: animation,
-                                                    child: ScaleTransition(
-                                                      scale: Tween<double>(
-                                                        begin: 0.9,
-                                                        end: 1.0,
-                                                      ).animate(animation),
-                                                      child: child,
-                                                    ),
-                                                  ),
-                                          child: Icon(
-                                            d.icon,
-                                            key: ValueKey(
-                                              d.branch == currentIndex,
-                                            ),
-                                            size: 22,
-                                            color: d.branch == currentIndex
-                                                ? c.accent
-                                                : c.muted,
-                                            fill: d.branch == currentIndex
-                                                ? 1
-                                                : 0,
-                                            weight: d.branch == currentIndex
-                                                ? 500
-                                                : 400,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 5),
-                                        SizedBox(
-                                          height: 14,
-                                          child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: AnimatedDefaultTextStyle(
-                                              duration: duration,
-                                              curve: HStreamMotion.curve,
-                                              style:
-                                                  text.labelSmall?.copyWith(
-                                                    color:
-                                                        d.branch == currentIndex
-                                                        ? c.accent
-                                                        : c.muted,
-                                                    fontWeight: FontWeight.w600,
-                                                  ) ??
-                                                  const TextStyle(
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                              child: Text(d.label, maxLines: 1),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : Row(
-                                      children: [
-                                        AnimatedSwitcher(
-                                          duration: duration,
-                                          switchInCurve: HStreamMotion.curve,
-                                          switchOutCurve: HStreamMotion.curve,
-                                          transitionBuilder:
-                                              (child, animation) =>
-                                                  FadeTransition(
-                                                    opacity: animation,
-                                                    child: ScaleTransition(
-                                                      scale: Tween<double>(
-                                                        begin: 0.9,
-                                                        end: 1.0,
-                                                      ).animate(animation),
-                                                      child: child,
-                                                    ),
-                                                  ),
-                                          child: Icon(
-                                            d.icon,
-                                            key: ValueKey(
-                                              d.branch == currentIndex,
-                                            ),
-                                            size: 22,
-                                            color: d.branch == currentIndex
-                                                ? c.accent
-                                                : c.muted,
-                                            fill: d.branch == currentIndex
-                                                ? 1
-                                                : 0,
-                                            weight: d.branch == currentIndex
-                                                ? 500
-                                                : 400,
-                                          ),
-                                        ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: AnimatedDefaultTextStyle(
-                                            duration: duration,
-                                            curve: HStreamMotion.curve,
-                                            style:
-                                                text.titleSmall?.copyWith(
-                                                  color:
-                                                      d.branch == currentIndex
-                                                      ? c.accent
-                                                      : c.muted,
-                                                  fontWeight: FontWeight.w600,
-                                                ) ??
-                                                const TextStyle(
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                            child: Text(
-                                              d.label,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                            ),
-                          ],
+                          ),
                         ),
-                      ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        icon,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: AnimatedDefaultTextStyle(
+                            duration: duration,
+                            curve: HStreamMotion.curve,
+                            style:
+                                text.titleSmall?.copyWith(
+                                  color: fg,
+                                  fontWeight: FontWeight.w600,
+                                ) ??
+                                const TextStyle(fontWeight: FontWeight.w600),
+                            child: Text(
+                              d.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                  ],
-                ],
-              ),
             ),
           ],
         ),

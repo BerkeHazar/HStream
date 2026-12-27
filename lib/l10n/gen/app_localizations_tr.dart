@@ -67,13 +67,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get on => 'Açık';
 
   @override
-  String get off => 'Kapalı';
-
-  @override
   String get loading => 'Yükleniyor…';
-
-  @override
-  String get more => 'Daha fazla';
 
   @override
   String get errorGeneric => 'Bir şeyler ters gitti.';
@@ -81,9 +75,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get errorNetwork =>
       'Bağlantı kurulamadı. Bağlantını kontrol edip tekrar dene.';
-
-  @override
-  String get notNow => 'Şimdi değil';
 
   @override
   String get liveBadge => 'CANLI';
@@ -199,9 +190,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorAuth => 'Kullanıcı adı veya şifre hatalı.';
 
   @override
-  String get errorServer => 'Sunucuya ulaşılamadı. Adresi kontrol et.';
-
-  @override
   String get errorParse => 'Sunucu yanıtı okunamadı.';
 
   @override
@@ -259,18 +247,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get quickAccess => 'Hızlı erişim';
 
   @override
-  String get openGuide => 'Yayın akışı';
-
-  @override
-  String get openSearch => 'Tüm içerikte ara';
-
-  @override
-  String get homeMoviesEmpty => 'Filmler burada görünecek';
-
-  @override
-  String get homeSeriesEmpty => 'Diziler burada görünecek';
-
-  @override
   String get noSourcesTitle => 'Henüz kaynak yok';
 
   @override
@@ -281,16 +257,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get addSource => 'Kaynak ekle';
 
   @override
-  String get summaryLive => 'Canlı kanallar';
-
-  @override
   String get summaryMovies => 'Filmler';
 
   @override
   String get summarySeries => 'Diziler';
-
-  @override
-  String get browseAll => 'Göz at';
 
   @override
   String get seeAll => 'Tümünü gör';
@@ -306,11 +276,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get categoryTitle => 'Kategori';
-
-  @override
-  String searchIn(String section) {
-    return '$section içinde ara';
-  }
 
   @override
   String get searchHint => 'Kanal, film veya dizi…';
@@ -364,9 +329,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get now => 'Şimdi';
-
-  @override
-  String get nextProgram => 'Sırada';
 
   @override
   String get addFavorite => 'Favorilere ekle';
@@ -484,10 +446,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get watchChannel => 'Kanalı aç';
-
-  @override
-  String get noChannelsForGuide =>
-      'Yayın akışını görmek için bir canlı kaynak ekle.';
 
   @override
   String get playerLoading => 'Yayın açılıyor…';
@@ -612,20 +570,10 @@ class AppLocalizationsTr extends AppLocalizations {
       'Uyku zamanlayıcısı doldu. Oynatma duraklatıldı.';
 
   @override
-  String sleepTimerMinutesLeft(int minutes) {
-    return 'Uyku zamanlayıcısı: $minutes dk';
-  }
-
-  @override
   String get pip => 'Küçük pencere';
 
   @override
   String get pipUnsupported => 'Bu cihazda küçük pencere modu desteklenmiyor.';
-
-  @override
-  String upNext(String title) {
-    return 'Sıradaki: $title';
-  }
 
   @override
   String get noStreamUrl => 'Bu içerik için yayın adresi bulunamadı.';
@@ -655,9 +603,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get language => 'Dil';
-
-  @override
-  String get languageSystem => 'Sistem';
 
   @override
   String get languageDevice => 'Cihaz dili';
@@ -839,9 +784,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get updateInstallStarted => 'Kurulum için sistem istemini izle.';
 
   @override
-  String get updateNoAsset => 'Bu sürümde kurulacak APK yok.';
-
-  @override
   String get updateInstallBlocked => 'Yükleyici başlatılamadı.';
 
   @override
@@ -872,9 +814,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get refresh => 'Yenile';
 
   @override
-  String get refreshSource => 'İçeriği ve yayın akışını yenile';
-
-  @override
   String get editSource => 'Kaynağı düzenle';
 
   @override
@@ -900,9 +839,6 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get addSourceSource => 'Kaynak ekle';
-
-  @override
   String get epgUrlLabel => 'Yayın akışı bağlantısı (isteğe bağlı)';
 
   @override
@@ -915,9 +851,6 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get credentialsNote =>
       'Giriş bilgileri yalnızca cihazın güvenli deposunda tutulur.';
-
-  @override
-  String get changeCredentials => 'Kullanıcı adını veya şifreyi değiştir';
 
   @override
   String get credentialsUpdated => 'Giriş bilgileri güncellendi.';
@@ -1066,11 +999,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noEpisodes => 'Bu dizi için bölüm bulunamadı.';
 
   @override
-  String nowPlaying(String channel) {
-    return '$channel kanalında şimdi';
-  }
-
-  @override
   String channelsCount(int count) {
     return '$count kanal';
   }
@@ -1096,9 +1024,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get switchProfile => 'Profil değiştir';
-
-  @override
-  String get releaseNotes => 'Sürüm notları';
 
   @override
   String get updateLater => 'Daha sonra';
@@ -1155,11 +1080,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get downloadStarted => 'İndirme başladı.';
-
-  @override
-  String leftOffAt(String time) {
-    return 'Kaldığın yer: $time';
-  }
 
   @override
   String get fullscreen => 'Tam ekran';
@@ -1230,9 +1150,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pause => 'Duraklat';
-
-  @override
-  String get downloadInProgress => 'İndiriliyor…';
 
   @override
   String get themeSystemDesc => 'Cihazının temasını izler.';

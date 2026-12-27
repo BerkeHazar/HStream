@@ -40,10 +40,6 @@ class MediaKitPlayerEngine implements PlayerEngine {
   final StreamController<EngineState> _states =
       StreamController<EngineState>.broadcast();
   final List<StreamSubscription<Object?>> _subscriptions = [];
-  final List<Future<void> Function()> _cleanups = [];
-
-  /// Kullanılmayan temizlik kancaları (ileride ek kaynaklar için).
-  void addCleanup(Future<void> Function() cleanup) => _cleanups.add(cleanup);
 
   EngineState _state = const EngineState();
   EngineConfig _config = const EngineConfig(
@@ -252,11 +248,13 @@ class MediaKitPlayerEngine implements PlayerEngine {
     }
 
     await set('hwdec', _config.hardwareDecode ? 'auto-safe' : 'no');
-    // Android'de önce AudioTrack denenir (zaman damgası OpenSL ES'ten daha
-    // doğrudur), olmazsa OpenSL ES'e düşülür. Yerel media_kit kopyasında bu
-    // açılış varsayılanı olarak da ayarlanır.
+    // Android'de yalnızca OpenSL ES kullanılır. mpv'nin AudioTrack çıkışı
+    // (ao_audiotrack) JNI yöntem kimliklerini süreç genelinde tek bir tabloda
+    // tutuyor; bir mpv örneği kapanınca bu tabloyu sıfırlıyor ve açık olan
+    // diğer örnek (ön yükleme / sonraki kanal) `mid == null` ile çöküyor
+    // (mpv #15212). OpenSL ES yerel API kullanır, bu sorun yoktur.
     if (Platform.isAndroid) {
-      await set('ao', 'audiotrack,opensles');
+      await set('ao', 'opensles');
     }
     // Ses-görüntü kayması için kullanıcı ayarı (saniye; artı değer sesi
     // geciktirir).
@@ -564,10 +562,11 @@ class MediaKitPlayerEngine implements PlayerEngine {
     for (final sub in _subscriptions) {
       await sub.cancel();
     }
-    for (final cleanup in _cleanups) {
-      try {
-        await cleanup();
-      } catch (_) {}
+    // Yerel oynatıcı, video yüzeyi ağaçtan tamamen çıkmadan yıkılmaz.
+    // Aksi hâlde bazı cihazlarda doku/surface serbest bırakılırken yerel
+    // çökme (use-after-free) olabiliyor.
+    if (Platform.isAndroid) {
+      await Future<void>.delayed(const Duration(milliseconds: 150));
     }
     try {
       await _player.dispose();

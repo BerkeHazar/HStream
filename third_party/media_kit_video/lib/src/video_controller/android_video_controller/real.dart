@@ -33,6 +33,10 @@ class AndroidVideoController extends PlatformVideoController {
   /// [Lock] used to synchronize [onLoadHooks], [onUnloadHooks] & [subscription].
   final lock = Lock();
 
+  /// HStream: yüzey yıkımı başladıktan sonra gecikmeli geri çağrılar
+  /// (Resize, surface callback) kapanmış notifier'lara yazmasın.
+  bool _disposed = false;
+
   NativePlayer get platform => player.platform as NativePlayer;
 
   Future<void> setProperty(String key, String value) async {
@@ -48,6 +52,7 @@ class AndroidVideoController extends PlatformVideoController {
   /// Listener for updating the --wid property.
   Future<void> widListener() {
     return lock.synchronized(() async {
+      if (_disposed) return;
       final width = rect.value?.width.toInt() ?? 1;
       final height = rect.value?.height.toInt() ?? 1;
       final androidSurfaceSizeValue = [width, height].join('x');
@@ -73,6 +78,7 @@ class AndroidVideoController extends PlatformVideoController {
       // HStream: canlı (süresiz) yayında seek desteklenmez. Yüzey yeniden
       // bağlandığında yapılan seek mpv'de hataya ve oynatmanın bozulmasına yol
       // açar; yalnızca süresi bilinen (seek edilebilir) içerikte konumu koru.
+      if (_disposed) return;
       final duration = player.state.duration;
       final currentPosition = player.state.position;
       if (duration > Duration.zero && currentPosition > Duration.zero) {
@@ -92,6 +98,7 @@ class AndroidVideoController extends PlatformVideoController {
     wid.addListener(widListener);
     videoParamsSubscription = player.stream.videoParams.listen(
       (event) => lock.synchronized(() async {
+        if (_disposed) return;
         final int width;
         final int height;
         if (event.rotate == 0 || event.rotate == 180) {
@@ -111,6 +118,7 @@ class AndroidVideoController extends PlatformVideoController {
         }
 
         final handle = await player.handle;
+        if (_disposed) return;
 
         await _channel.invokeMethod(
           'VideoOutputManager.SetSurfaceSize',
@@ -235,18 +243,25 @@ class AndroidVideoController extends PlatformVideoController {
 
   /// Disposes the instance. Releases allocated resources back to the system.
   Future<void> _dispose() async {
-    super.dispose();
-    wid.dispose();
-    wid.removeListener(widListener);
-    await videoParamsSubscription?.cancel();
-    final handle = await player.handle;
-    _controllers.remove(handle);
-    await _channel.invokeMethod(
-      'VideoOutputManager.Dispose',
-      {
-        'handle': handle.toString(),
-      },
-    );
+    if (_disposed) return;
+    _disposed = true;
+    // HStream: bekleyen yüzey güncellemeleriyle yarışmadan sırayla kapat.
+    await lock.synchronized(() async {
+      wid.removeListener(widListener);
+      await videoParamsSubscription?.cancel();
+      final handle = await player.handle;
+      _controllers.remove(handle);
+      try {
+        await _channel.invokeMethod(
+          'VideoOutputManager.Dispose',
+          {
+            'handle': handle.toString(),
+          },
+        );
+      } catch (_) {}
+      super.dispose();
+      wid.dispose();
+    });
   }
 
   /// Currently created [AndroidVideoController]s.
@@ -273,9 +288,12 @@ class AndroidVideoController extends PlatformVideoController {
                     );
                     final int id = call.arguments['id'];
                     final int wid = call.arguments['wid'];
-                    _controllers[handle]?.rect.value = rect;
-                    _controllers[handle]?.id.value = id;
-                    _controllers[handle]?.wid.value = wid;
+                    final controller = _controllers[handle];
+                    if (controller != null && !controller._disposed) {
+                      controller.rect.value = rect;
+                      controller.id.value = id;
+                      controller.wid.value = wid;
+                    }
                     break;
                   }
                 case 'VideoOutput.WaitUntilFirstFrameRenderedNotify':

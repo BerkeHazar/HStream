@@ -95,6 +95,16 @@ class NativePlayer extends PlatformPlayer {
       await waitForVideoControllerInitializationIfAttached;
 
       await NativeReferenceHolder.instance.remove(ctx);
+      // HStream: video çıkışını (Android yüzeyi) bırakmadan önce ayır;
+      // yüzey serbest bırakıldıktan sonra mpv'nin çizmeye çalışması
+      // yerel çökme yapabiliyor.
+      try {
+        final voName = 'vo'.toNativeUtf8();
+        final voValue = 'null'.toNativeUtf8();
+        mpv.mpv_set_property_string(ctx, voName.cast(), voValue.cast());
+        calloc.free(voName);
+        calloc.free(voValue);
+      } catch (_) {}
       await stop(notify: false, synchronized: false);
 
       disposed = true;
@@ -2408,10 +2418,13 @@ class NativePlayer extends PlatformPlayer {
         'linear-downscaling': 'no',
         'sigmoid-upscaling': 'no',
         'hdr-compute-peak': 'no',
-        // HStream: Android'de ses çıkışı AudioTrack ile başlar (zaman damgası
-        // daha doğrudur, ses-görüntü kayması azalır); olmazsa OpenSL ES'e düşer.
+        // HStream: Android'de yalnızca OpenSL ES. AudioTrack (ao_audiotrack)
+        // JNI yöntem kimliklerini süreç genelinde tutuyor ve bir mpv örneği
+        // kapanınca sıfırlıyor; açık kalan diğer örnek `mid == null` ile
+        // çöküyor (mpv #15212). Çoklu motor (ön yükleme) için güvenli olan
+        // OpenSL ES yerel API kullanır.
         if (AndroidHelper.isPhysicalDevice || AndroidHelper.APILevel > 25)
-          'ao': 'audiotrack,opensles'
+          'ao': 'opensles'
         // Disable audio output on older Android emulators with API Level < 25.
         // OpenSL ES audio output seems to be broken on some of these.
         else if (AndroidHelper.isEmulator && AndroidHelper.APILevel <= 25)

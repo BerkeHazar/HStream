@@ -18,6 +18,12 @@ import android.os.PowerManager
  * Flutter tarafı indirme başlayınca hizmeti başlatır, tüm indirmeler bitince
  * durdurur. Bildirim "Downloads in progress" metniyle sürekli görünür ve
  * kısmi uyanma kilidi ekran kapalıyken de indirmenin sürmesini sağlar.
+ *
+ * Android 15+ (API 35) `dataSync` ön plan hizmetlerine 24 saatte toplam 6 saat
+ * sınır koyar. Sınır dolunca sistem [onTimeout] çağırır; hizmet birkaç saniye
+ * içinde kendini durdurmazsa sistem uygulamayı çökertir
+ * (`RemoteServiceException: ... did not stop within its timeout`). Bu yüzden
+ * [onTimeout] hizmeti hemen durdurur.
  */
 class DownloadKeepAliveService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
@@ -27,7 +33,6 @@ class DownloadKeepAliveService : Service() {
     override fun onCreate() {
         super.onCreate()
         ensureChannel()
-        acquireWakeLock()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -42,17 +47,37 @@ class DownloadKeepAliveService : Service() {
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
+            // Uyandırma kilidi yalnızca hizmet gerçekten ön planda başladıysa
+            // alınır; başlamazsa gereksiz pil tüketimi olmaz.
+            acquireWakeLock()
             START_NOT_STICKY
         } catch (_: Exception) {
+            // Kota dolmuş, izin yok ya da hizmet başlatılamıyor: kendini
+            // durdur; sistem uygulamayı çökertmesin.
+            releaseWakeLock()
             stopSelf()
             START_NOT_STICKY
         }
     }
 
+    /**
+     * Android 15+ dataSync süre sınırı dolduğunda sistem çağırır. Birkaç
+     * saniye içinde `stopSelf()` çağrılmazsa süreç çöker.
+     */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        releaseWakeLock()
+        try {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+        } catch (_: Exception) {
+            // Yok say.
+        }
+        stopSelf()
+    }
+
     override fun onDestroy() {
         releaseWakeLock()
         try {
-            stopForeground(true)
+            stopForeground(STOP_FOREGROUND_REMOVE)
         } catch (_: Exception) {
             // Yok say.
         }

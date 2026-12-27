@@ -19,12 +19,9 @@
   "recent": "Recent",
   "settings": "Settings",
   "on": "On",
-  "off": "Off",
   "loading": "Loading…",
-  "more": "More",
   "errorGeneric": "Something went wrong.",
   "errorNetwork": "Could not connect. Check your connection and try again.",
-  "notNow": "Not now",
   "liveBadge": "LIVE",
   "welcomeTitle": "Welcome to HStream",
   "welcomeSubtitle": "Let's set up your first source",
@@ -62,7 +59,6 @@
   "syncStageDone": "Done",
   "syncFailedTitle": "Could not connect",
   "errorAuth": "Incorrect username or password.",
-  "errorServer": "Could not reach the server. Check the address.",
   "errorParse": "The server response could not be read.",
   "errorEmpty": "No content was found in this source.",
   "errorStorage": "The file could not be read or saved.",
@@ -94,30 +90,16 @@
   "recentChannels": "Recent channels",
   "favoriteChannels": "Favorite channels",
   "quickAccess": "Quick access",
-  "openGuide": "TV guide",
-  "openSearch": "Search all content",
-  "homeMoviesEmpty": "Movies will appear here",
-  "homeSeriesEmpty": "Series will appear here",
   "noSourcesTitle": "No sources yet",
   "noSourcesMessage": "Add an M3U playlist or Xtream account to start watching.",
   "addSource": "Add source",
-  "summaryLive": "Live channels",
   "summaryMovies": "Movies",
   "summarySeries": "Series",
-  "browseAll": "Browse",
   "seeAll": "See all",
   "getStarted": "Get started",
   "chooseSourceHint": "How do you want to add your source?",
   "allCategories": "All categories",
   "categoryTitle": "Category",
-  "searchIn": "Search in {section}",
-  "@searchIn": {
-    "placeholders": {
-      "section": {
-        "type": "String"
-      }
-    }
-  },
   "searchHint": "Channel, movie or series…",
   "searchEmptyTitle": "No results",
   "searchEmptyMessage": "Try a different name or spelling.",
@@ -135,7 +117,6 @@
   "noRecentsMessage": "Channels you watch will appear here.",
   "noDescription": "No description available.",
   "now": "Now",
-  "nextProgram": "Next",
   "addFavorite": "Add to favorites",
   "removeFavorite": "Remove from favorites",
   "play": "Play",
@@ -215,7 +196,6 @@
   "noEpgSources": "No source has a guide link. You can add one in source settings.",
   "programDetails": "Program details",
   "watchChannel": "Watch channel",
-  "noChannelsForGuide": "Add a live source to see the guide.",
   "playerLoading": "Opening stream…",
   "playerBuffering": "Buffering…",
   "playerReconnecting": "Connection lost. Reconnecting ({attempt}/{max})…",
@@ -278,24 +258,8 @@
     }
   },
   "sleepTimerEnded": "Sleep timer ended. Playback paused.",
-  "sleepTimerMinutesLeft": "Sleep timer: {minutes} min",
-  "@sleepTimerMinutesLeft": {
-    "placeholders": {
-      "minutes": {
-        "type": "int"
-      }
-    }
-  },
   "pip": "Picture in picture",
   "pipUnsupported": "Picture-in-picture is not supported on this device.",
-  "upNext": "Playing next: {title}",
-  "@upNext": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "noStreamUrl": "No stream URL was found for this item.",
   "channelNumberShort": "No. {number}",
   "@channelNumberShort": {
@@ -312,7 +276,6 @@
   "themeDark": "Midnight",
   "themeLight": "Daylight",
   "language": "Language",
-  "languageSystem": "System",
   "languageDevice": "Device language",
   "languageTurkish": "Türkçe",
   "languageEnglish": "English",
@@ -389,7 +352,6 @@
   "updateVerifyFailed": "The downloaded file could not be verified.",
   "updatePermissionNeeded": "Allow HStream to install updates, then tap Install again.",
   "updateInstallStarted": "Follow the system prompt to install.",
-  "updateNoAsset": "This release has no APK to install.",
   "updateInstallBlocked": "The installer could not be started.",
   "updateNetworkError": "Could not reach the update server.",
   "licenses": "Open-source licenses",
@@ -406,7 +368,6 @@
   },
   "neverSynced": "Never updated",
   "refresh": "Refresh",
-  "refreshSource": "Refresh content and guide",
   "editSource": "Edit source",
   "deleteSource": "Delete source",
   "deleteSourceConfirm": "Delete \"{name}\"?",
@@ -434,12 +395,10 @@
       }
     }
   },
-  "addSourceSource": "Add source",
   "epgUrlLabel": "TV guide link (optional)",
   "epgUrlInvalid": "Enter a valid http(s) link or leave it empty.",
   "userAgentLabel": "User-Agent (optional)",
   "credentialsNote": "Credentials are stored only in the device's secure storage.",
-  "changeCredentials": "Change username or password",
   "credentialsUpdated": "Sign-in details updated.",
   "kindXtream": "Xtream Codes",
   "kindM3uUrl": "M3U Playlist (Link)",
@@ -506,14 +465,6 @@
   },
   "active": "Active",
   "noEpisodes": "No episodes found for this series.",
-  "nowPlaying": "Now on {channel}",
-  "@nowPlaying": {
-    "placeholders": {
-      "channel": {
-        "type": "String"
-      }
-    }
-  },
   "channelsCount": "{count} channels",
   "@channelsCount": {
     "placeholders": {
@@ -542,7 +493,6 @@
   "allFavorites": "Favorites",
   "unlockCategory": "Locked category. Enter PIN to view.",
   "switchProfile": "Switch profile",
-  "releaseNotes": "Release notes",
   "updateLater": "Later",
   "connect": "Connect",
   "showPassword": "Show password",
@@ -568,14 +518,6 @@
   "deleteDownload": "Delete download",
   "downloadDeleted": "Download deleted.",
   "downloadStarted": "Download started.",
-  "leftOffAt": "Left off at {time}",
-  "@leftOffAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "fullscreen": "Full screen",
   "exitFullscreen": "Exit full screen",
   "lockControls": "Lock controls",
@@ -599,7 +541,6 @@
   "previousEpisode": "Previous episode",
   "audioAndSubtitles": "Audio & subtitles",
   "pause": "Pause",
-  "downloadInProgress": "Downloading…",
   "themeSystemDesc": "Follows your device theme.",
   "themeLightDesc": "Bright, minimal interface.",
   "themeDarkDesc": "Dark violet night look.",

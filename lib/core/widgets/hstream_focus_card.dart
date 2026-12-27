@@ -30,6 +30,8 @@ class HStreamFocusCard extends StatefulWidget {
     this.semanticLabel,
     this.semanticButton = true,
     this.selected = false,
+    this.pressHighlight = true,
+    this.onPressedChange,
   });
 
   final Widget child;
@@ -53,6 +55,13 @@ class HStreamFocusCard extends StatefulWidget {
   final bool semanticButton;
   final bool selected;
 
+  /// Basılı tutulunca zemin/kenarlık vurgusu çizilsin mi? Gezinme
+  /// öğeleri yalnızca simge ölçeğiyle tepki verir.
+  final bool pressHighlight;
+
+  /// Basılı durum değişince haber verilir (ör. simge ölçeği için).
+  final ValueChanged<bool>? onPressedChange;
+
   @override
   State<HStreamFocusCard> createState() => _HStreamFocusCardState();
 }
@@ -72,6 +81,7 @@ class _HStreamFocusCardState extends State<HStreamFocusCard> {
   void _setPressed(bool value) {
     if (_pressed == value || !mounted) return;
     setState(() => _pressed = value);
+    widget.onPressedChange?.call(value);
   }
 
   @override
@@ -79,6 +89,7 @@ class _HStreamFocusCardState extends State<HStreamFocusCard> {
     final c = context.hstreamColors;
     final active = _focused || _hovered;
     final pressed = _pressed && widget.onTap != null;
+    final highlightPressed = pressed && widget.pressHighlight;
     final radius = BorderRadius.circular(widget.borderRadius);
     final lift = pressed
         ? 0.0
@@ -87,13 +98,13 @@ class _HStreamFocusCardState extends State<HStreamFocusCard> {
       context,
       pressed ? HStreamMotion.fast : HStreamMotion.standard,
     );
-    final borderColor = active || pressed
+    final borderColor = active || highlightPressed
         ? (widget.focusedBorderColor ?? c.accent)
         : (widget.normalBorderColor ?? c.border);
     final baseColor = active
         ? (widget.focusedBackgroundColor ?? widget.backgroundColor ?? c.surface)
         : (widget.backgroundColor ?? c.surface);
-    final fillColor = pressed
+    final fillColor = highlightPressed
         ? Color.alphaBlend(c.text.withValues(alpha: 0.18), baseColor)
         : baseColor;
 
@@ -114,7 +125,9 @@ class _HStreamFocusCardState extends State<HStreamFocusCard> {
             borderRadius: radius,
             border: Border.all(
               color: borderColor,
-              width: active || pressed ? 1.5 : HStreamTokens.borderWidth,
+              width: active || highlightPressed
+                  ? 1.5
+                  : HStreamTokens.borderWidth,
             ),
           ),
           child: Material(
@@ -148,6 +161,19 @@ class _HStreamFocusCardState extends State<HStreamFocusCard> {
               },
               borderRadius: radius,
               customBorder: RoundedRectangleBorder(borderRadius: radius),
+              // Gezinme öğelerinde (pressHighlight false) dokunma dalgası,
+              // basılı kutu vurgusu veya odak tonu çizilmez; telefon alt
+              // çubuğuyla aynı tepki yalnızca simge ölçeğidir.
+              splashFactory: widget.pressHighlight
+                  ? InkSplash.splashFactory
+                  : NoSplash.splashFactory,
+              highlightColor: widget.pressHighlight
+                  ? null
+                  : hstreamTransparent,
+              hoverColor: widget.pressHighlight
+                  ? null
+                  : hstreamTransparent,
+              focusColor: hstreamTransparent,
               child: Padding(padding: widget.padding, child: widget.child),
             ),
           ),

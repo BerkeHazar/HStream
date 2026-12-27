@@ -206,6 +206,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   Future<void> _start() async {
     if (_profileId == 0) return;
+    // Önceki oturumun motorları tamamen yıkılmadan yeni motor açma.
+    await PlayerEngineLifecycle.pending;
+    if (_disposed || !mounted) return;
     if (_settings.defaultSpeed != 1.0) {
       unawaited(_service.setSpeed(_settings.defaultSpeed));
     }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../../../app/app_preferences.dart';
@@ -198,4 +200,27 @@ abstract class PlayerEngine {
   Widget buildSurface({required Key key, required BoxFit fit});
 
   Future<void> dispose();
+}
+
+/// Oynatıcı oturumları arasında yerel motor yaşam döngüsünü sıraya koyar.
+///
+/// Bir oturum kapanırken eski motorların (mpv, video yüzeyi, donanım
+/// çözücüleri) yıkımı sürerken yeni oturumun motor açması bazı cihazlarda
+/// yerel çökme (donanım çözücü sınırı / serbest bırakılan yüzey) yapıyordu.
+/// Yeni oturum, önceki oturumun yıkımı bitmeden başlamaz.
+class PlayerEngineLifecycle {
+  static Future<void> _pending = Future<void>.value();
+
+  /// Süren oturum kapanışının bitmesini bekler.
+  static Future<void> get pending => _pending;
+
+  /// Yeni bir kapanış sırası başlatır; iş bitince [Completer.complete]
+  /// çağrılmalıdır.
+  static Completer<void> begin() {
+    final done = Completer<void>();
+    _pending = _pending
+        .catchError((Object _) {})
+        .then((_) => done.future);
+    return done;
+  }
 }

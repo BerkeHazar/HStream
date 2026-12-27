@@ -43,6 +43,14 @@ class MainActivity : FlutterActivity() {
     private var pipAspect = 16.0 / 9.0
     private var pendingNotificationPermission: MethodChannel.Result? = null
 
+    /// Dart tarafı arka planda indirme sürmesini istiyor mu?
+    private var downloadsKeepAliveWanted = false
+
+    /// Etkinlik görünür durumda mı? Ön plan hizmeti yalnızca uygulama arka
+    /// plana geçince başlatılır; böylece Android 15+ dataSync süre kotası
+    /// uygulama açıkken boşa harcanmaz.
+    private var activityResumed = false
+
     /// APK özeti gibi ağır dosya işleri ana iş parçacığını kilitlememeli.
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -194,10 +202,12 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
                 "startForeground" -> {
-                    startDownloadKeepAlive()
+                    downloadsKeepAliveWanted = true
+                    if (!activityResumed) startDownloadKeepAlive()
                     result.success(null)
                 }
                 "stopForeground" -> {
+                    downloadsKeepAliveWanted = false
                     stopDownloadKeepAlive()
                     result.success(null)
                 }
@@ -209,6 +219,23 @@ class MainActivity : FlutterActivity() {
     // -------------------------------------------------------------------------
     // İndirme bildirimleri
     // -------------------------------------------------------------------------
+
+    override fun onResume() {
+        super.onResume()
+        activityResumed = true
+        // Uygulama ön plandayken indirmeler zaten sürer; ön plan hizmetine
+        // gerek yoktur. Hizmeti kapatıp kotayı koruruz.
+        if (downloadsKeepAliveWanted) stopDownloadKeepAlive()
+    }
+
+    override fun onPause() {
+        // Uygulama arka plana geçerken (izin penceresi dahil) indirmelerin
+        // sürmesi için ön plan hizmetini aç. Etkinlik hâlâ ön planda sayıldığı
+        // bu anda başlatmak Android 12+ kısıtına takılmaz.
+        if (downloadsKeepAliveWanted) startDownloadKeepAlive()
+        activityResumed = false
+        super.onPause()
+    }
 
     /// İndirmeler arka planda sürsün diye ön plan hizmetini başlatır.
     private fun startDownloadKeepAlive() {
@@ -404,7 +431,17 @@ class MainActivity : FlutterActivity() {
         newConfig: Configuration,
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        pipEvents?.success(isInPictureInPictureMode)
+        try {
+            pipEvents?.success(isInPictureInPictureMode)
+        } catch (_: Exception) {
+            // Flutter motoru kapanmışsa olay gönderilemez; yoksay.
+        }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        pipEvents = null
+        pendingNotificationPermission = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     // -------------------------------------------------------------------------

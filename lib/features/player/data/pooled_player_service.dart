@@ -387,27 +387,32 @@ class PooledPlayerService implements PlayerService {
   Future<void> dispose() async {
     if (_disposed) return;
     _disposed = true;
-    _generation++;
-    _cancelReconnect();
-    for (final entry in _pendingDelays.entries) {
-      entry.key.cancel();
-      if (!entry.value.isCompleted) entry.value.complete();
+    final gate = PlayerEngineLifecycle.begin();
+    try {
+      _generation++;
+      _cancelReconnect();
+      for (final entry in _pendingDelays.entries) {
+        entry.key.cancel();
+        if (!entry.value.isCompleted) entry.value.complete();
+      }
+      _pendingDelays.clear();
+      await _activeSub?.cancel();
+      _activeSub = null;
+      final engines = List<PlayerEngine>.of(_engines);
+      _engines.clear();
+      _active = null;
+      _previous = null;
+      _prefetch = null;
+      _pendingOpens.clear();
+      for (final engine in engines) {
+        try {
+          await engine.dispose();
+        } catch (_) {}
+      }
+      await _controller.close();
+    } finally {
+      if (!gate.isCompleted) gate.complete();
     }
-    _pendingDelays.clear();
-    await _activeSub?.cancel();
-    _activeSub = null;
-    final engines = List<PlayerEngine>.of(_engines);
-    _engines.clear();
-    _active = null;
-    _previous = null;
-    _prefetch = null;
-    _pendingOpens.clear();
-    for (final engine in engines) {
-      try {
-        await engine.dispose();
-      } catch (_) {}
-    }
-    await _controller.close();
   }
 
   // ---------------------------------------------------------------------------

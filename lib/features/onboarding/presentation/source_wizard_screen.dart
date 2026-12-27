@@ -329,14 +329,15 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
             input,
             cancelToken: token,
             onProgress: (progress) {
-              if (!mounted) return;
+              if (!mounted || _cancelToken != token) return;
               setState(() {
                 _stage = progress.stage;
                 _fraction = progress.fraction ?? _fraction;
               });
             },
           );
-      if (!mounted) return;
+      // Kullanıcı bu sırada "Vazgeç"e bastıysa geç dönen sonucu yoksay.
+      if (!mounted || _cancelToken != token) return;
       setState(() {
         _summary = summary;
         _stage = SyncStage.done;
@@ -344,7 +345,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
         _step = _WizardStep.result;
       });
     } on SourceSyncException catch (error) {
-      if (!mounted) return;
+      if (!mounted || _cancelToken != token) return;
       if (error.kind == SyncErrorKind.cancelled || token.isCancelled) {
         setState(() => _step = _lastInputStep);
         return;
@@ -355,7 +356,7 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
         _summary = null;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || _cancelToken != token) return;
       if (token.isCancelled) {
         setState(() => _step = _lastInputStep);
         return;
@@ -373,7 +374,15 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
   }
 
   void _cancelSync() {
+    // Ağ isteğini anında kes ve ekranı beklemeden giriş adımına dön.
     _cancelToken?.cancel();
+    if (!mounted || _step != _WizardStep.syncing) return;
+    setState(() {
+      _step = _lastInputStep;
+      _error = null;
+      _summary = null;
+      _fraction = 0;
+    });
   }
 
   Future<void> _finish() async {
@@ -424,78 +433,68 @@ class _SourceWizardScreenState extends ConsumerState<SourceWizardScreen> {
     final header = _buildHeader(l, c);
     final footer = _buildFooter(l, isTv: isTv);
 
-    // Telefon ve tablet aynı çerçeveli kartı kullanır; yalnızca dış boşluk ve
-    // iç dolgu cihaz boyuna göre biraz değişir.
+    // Kaynak ekleme ekranı düz sayfa zemininde durur: kutu, kart zemini veya
+    // kenarlık yoktur. İçerik ortalanmış tek sütunda toplanır; yalnızca dış
+    // boşluk cihaz boyuna göre değişir.
     final Widget content = LayoutBuilder(
       builder: (context, constraints) {
         final edge = tablet ? 24.0 : 16.0;
         final vPad = tablet ? 24.0 : 12.0;
         final available = constraints.maxHeight - vPad * 2;
-        // Çok kısa alanda (yatay telefon + klavye) kart en az 320 px kalır;
+        // Çok kısa alanda (yatay telefon + klavye) içerik en az 320 px kalır;
         // dıştaki kaydırma sayesinde alt kısım erişilebilir olur.
         final height = math.min(math.max(available, 320.0), 760.0);
-        final hPad = tablet ? 32.0 : 22.0;
-        final topPad = tablet ? 24.0 : 18.0;
-        final bottomPad = tablet ? 30.0 : 20.0;
-        final Widget card = Center(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: edge, vertical: vPad),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: SizedBox(
-                height: height,
-                child: Container(
-                  padding: EdgeInsets.fromLTRB(hPad, topPad, hPad, bottomPad),
-                  decoration: BoxDecoration(
-                    color: c.surface,
-                    borderRadius: BorderRadius.circular(
-                      HStreamTokens.radiusSheet,
-                    ),
-                    border: Border.all(color: c.border, width: 1),
-                  ),
-                  child: Column(
-                    children: [
-                      header,
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            return SingleChildScrollView(
-                              padding: const EdgeInsets.only(
-                                top: 20,
-                                bottom: 16,
-                              ),
-                              child: ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  minHeight: math.max(
-                                    constraints.maxHeight - 36,
-                                    0,
-                                  ),
+        final hPad = tablet ? 20.0 : 14.0;
+        final Widget panel = Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: SizedBox(
+              height: height,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: hPad),
+                child: Column(
+                  children: [
+                    header,
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          return SingleChildScrollView(
+                            padding: const EdgeInsets.only(top: 20, bottom: 16),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: math.max(
+                                  constraints.maxHeight - 36,
+                                  0,
                                 ),
-                                child: _step == _WizardStep.welcome
-                                    ? Center(child: body)
-                                    : Center(
-                                        child: SizedBox(
-                                          width: double.infinity,
-                                          child: body,
-                                        ),
-                                      ),
                               ),
-                            );
-                          },
-                        ),
+                              child: _step == _WizardStep.welcome
+                                  ? Center(child: body)
+                                  : Center(
+                                      child: SizedBox(
+                                        width: double.infinity,
+                                        child: body,
+                                      ),
+                                    ),
+                            ),
+                          );
+                        },
                       ),
-                      footer,
-                    ],
-                  ),
+                    ),
+                    footer,
+                  ],
                 ),
               ),
             ),
           ),
         );
+        final Widget padded = Padding(
+          padding: EdgeInsets.symmetric(horizontal: edge, vertical: vPad),
+          child: panel,
+        );
         if (available < 320) {
-          return SingleChildScrollView(child: card);
+          return SingleChildScrollView(child: padded);
         }
-        return card;
+        return padded;
       },
     );
 

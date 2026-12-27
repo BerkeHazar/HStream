@@ -97,6 +97,11 @@ class SourceDao extends DatabaseAccessor<AppDatabase> with _$SourceDaoMixin {
     return (delete(sources)..where((s) => s.id.equals(id))).go();
   }
 
+  /// Hiç senkronize edilmemiş (yarım kalmış) kaynak kayıtlarını siler.
+  Future<int> deleteIncomplete() {
+    return (delete(sources)..where((s) => s.lastSyncedAt.isNull())).go();
+  }
+
   String? _nullIfBlank(String? value) {
     final trimmed = value?.trim();
     return (trimmed == null || trimmed.isEmpty) ? null : trimmed;

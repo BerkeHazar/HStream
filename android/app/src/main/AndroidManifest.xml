@@ -25,6 +25,7 @@
         android:banner="@drawable/tv_banner"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
+        android:enableOnBackInvokedCallback="false"
         android:allowBackup="false">
         <activity
             android:name=".MainActivity"

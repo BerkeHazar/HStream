@@ -105,6 +105,7 @@ class XtreamClient {
   XtreamClient({
     required this._dio,
     required XtreamCredentials credentials,
+    this.cancelToken,
   }) :
        credentials = XtreamCredentials(
          baseUrl: normalizeXtreamBase(credentials.baseUrl),
@@ -114,6 +115,9 @@ class XtreamClient {
 
   final Dio _dio;
   final XtreamCredentials credentials;
+
+  /// Verilirse ağ istekleri bu belirteçle iptal edilebilir.
+  final CancelToken? cancelToken;
 
   String get _encodedUser => Uri.encodeComponent(credentials.username);
   String get _encodedPass => Uri.encodeComponent(credentials.password);
@@ -162,6 +166,7 @@ class XtreamClient {
         '${credentials.baseUrl}/player_api.php',
         queryParameters: query,
         options: Options(responseType: ResponseType.plain),
+        cancelToken: cancelToken,
       );
       final data = response.data;
       if (data == null || data.trim().isEmpty) {
@@ -269,6 +274,7 @@ class XtreamClient {
       final response = await _dio.get<List<int>>(
         xmltvUrl,
         options: Options(responseType: ResponseType.bytes),
+        cancelToken: cancelToken,
       );
       final data = response.data;
       if (data == null || data.isEmpty) {
@@ -294,6 +300,7 @@ class HttpFetcher {
     String url, {
     String? userAgent,
     void Function(int received, int total)? onProgress,
+    CancelToken? cancelToken,
   }) async {
     final response = await _dio.get<List<int>>(
       url,
@@ -302,6 +309,7 @@ class HttpFetcher {
         headers: userAgent == null ? null : {HttpHeaders.userAgentHeader: userAgent},
       ),
       onReceiveProgress: onProgress,
+      cancelToken: cancelToken,
     );
     final data = response.data;
     if (data == null || data.isEmpty) {
@@ -311,10 +319,11 @@ class HttpFetcher {
     return decodeTextBytes(data);
   }
 
-  Future<List<int>> getBytes(String url) async {
+  Future<List<int>> getBytes(String url, {CancelToken? cancelToken}) async {
     final response = await _dio.get<List<int>>(
       url,
       options: Options(responseType: ResponseType.bytes),
+      cancelToken: cancelToken,
     );
     final data = response.data;
     if (data == null || data.isEmpty) {

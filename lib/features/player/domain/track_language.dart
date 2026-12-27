@@ -97,12 +97,6 @@ const Map<String, (String, String)> _languageNames = {
   'ast': ('Asturyasça', 'Asturian'),
 };
 
-/// Yerlisi olduğu dildeki adlar (dil seçicide gösterilir).
-const Map<String, String> _nativeLanguageNames = {
-  'tr': 'Türkçe',
-  'en': 'English',
-};
-
 /// Kanonik kod → tanınan tüm yazımlar (kodlar ve dil adları).
 final Map<String, String> _aliases = _buildAliases();
 
@@ -302,16 +296,6 @@ String? localizedLanguageName(String? raw, {required bool turkish}) {
   if (names == null) return null;
   return turkish ? names.$1 : names.$2;
 }
-
-/// Dilin kendi dilindeki adı (`Türkçe`, `English`). Bilinmiyorsa `null`.
-String? nativeLanguageName(String? code) {
-  final canonical = canonicalLanguageCode(code);
-  if (canonical == null) return null;
-  return _nativeLanguageNames[canonical] ?? _languageNames[canonical]?.$1;
-}
-
-/// Dil kodunun bilinen bir dil olup olmadığını söyler.
-bool isKnownLanguage(String? raw) => canonicalLanguageCode(raw) != null;
 
 String? trackDisplayCodec(String? raw) {
   final value = raw?.trim().toLowerCase();

@@ -209,23 +209,11 @@ abstract class AppLocalizations {
   /// **'On'**
   String get on;
 
-  /// No description provided for @off.
-  ///
-  /// In en, this message translates to:
-  /// **'Off'**
-  String get off;
-
   /// No description provided for @loading.
   ///
   /// In en, this message translates to:
   /// **'Loading…'**
   String get loading;
-
-  /// No description provided for @more.
-  ///
-  /// In en, this message translates to:
-  /// **'More'**
-  String get more;
 
   /// No description provided for @errorGeneric.
   ///
@@ -238,12 +226,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not connect. Check your connection and try again.'**
   String get errorNetwork;
-
-  /// No description provided for @notNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Not now'**
-  String get notNow;
 
   /// No description provided for @liveBadge.
   ///
@@ -467,12 +449,6 @@ abstract class AppLocalizations {
   /// **'Incorrect username or password.'**
   String get errorAuth;
 
-  /// No description provided for @errorServer.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not reach the server. Check the address.'**
-  String get errorServer;
-
   /// No description provided for @errorParse.
   ///
   /// In en, this message translates to:
@@ -581,30 +557,6 @@ abstract class AppLocalizations {
   /// **'Quick access'**
   String get quickAccess;
 
-  /// No description provided for @openGuide.
-  ///
-  /// In en, this message translates to:
-  /// **'TV guide'**
-  String get openGuide;
-
-  /// No description provided for @openSearch.
-  ///
-  /// In en, this message translates to:
-  /// **'Search all content'**
-  String get openSearch;
-
-  /// No description provided for @homeMoviesEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Movies will appear here'**
-  String get homeMoviesEmpty;
-
-  /// No description provided for @homeSeriesEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Series will appear here'**
-  String get homeSeriesEmpty;
-
   /// No description provided for @noSourcesTitle.
   ///
   /// In en, this message translates to:
@@ -623,12 +575,6 @@ abstract class AppLocalizations {
   /// **'Add source'**
   String get addSource;
 
-  /// No description provided for @summaryLive.
-  ///
-  /// In en, this message translates to:
-  /// **'Live channels'**
-  String get summaryLive;
-
   /// No description provided for @summaryMovies.
   ///
   /// In en, this message translates to:
@@ -640,12 +586,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Series'**
   String get summarySeries;
-
-  /// No description provided for @browseAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Browse'**
-  String get browseAll;
 
   /// No description provided for @seeAll.
   ///
@@ -676,12 +616,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Category'**
   String get categoryTitle;
-
-  /// No description provided for @searchIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Search in {section}'**
-  String searchIn(String section);
 
   /// No description provided for @searchHint.
   ///
@@ -784,12 +718,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Now'**
   String get now;
-
-  /// No description provided for @nextProgram.
-  ///
-  /// In en, this message translates to:
-  /// **'Next'**
-  String get nextProgram;
 
   /// No description provided for @addFavorite.
   ///
@@ -994,12 +922,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Watch channel'**
   String get watchChannel;
-
-  /// No description provided for @noChannelsForGuide.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a live source to see the guide.'**
-  String get noChannelsForGuide;
 
   /// No description provided for @playerLoading.
   ///
@@ -1229,12 +1151,6 @@ abstract class AppLocalizations {
   /// **'Sleep timer ended. Playback paused.'**
   String get sleepTimerEnded;
 
-  /// No description provided for @sleepTimerMinutesLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'Sleep timer: {minutes} min'**
-  String sleepTimerMinutesLeft(int minutes);
-
   /// No description provided for @pip.
   ///
   /// In en, this message translates to:
@@ -1246,12 +1162,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Picture-in-picture is not supported on this device.'**
   String get pipUnsupported;
-
-  /// No description provided for @upNext.
-  ///
-  /// In en, this message translates to:
-  /// **'Playing next: {title}'**
-  String upNext(String title);
 
   /// No description provided for @noStreamUrl.
   ///
@@ -1306,12 +1216,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get language;
-
-  /// No description provided for @languageSystem.
-  ///
-  /// In en, this message translates to:
-  /// **'System'**
-  String get languageSystem;
 
   /// No description provided for @languageDevice.
   ///
@@ -1643,12 +1547,6 @@ abstract class AppLocalizations {
   /// **'Follow the system prompt to install.'**
   String get updateInstallStarted;
 
-  /// No description provided for @updateNoAsset.
-  ///
-  /// In en, this message translates to:
-  /// **'This release has no APK to install.'**
-  String get updateNoAsset;
-
   /// No description provided for @updateInstallBlocked.
   ///
   /// In en, this message translates to:
@@ -1703,12 +1601,6 @@ abstract class AppLocalizations {
   /// **'Refresh'**
   String get refresh;
 
-  /// No description provided for @refreshSource.
-  ///
-  /// In en, this message translates to:
-  /// **'Refresh content and guide'**
-  String get refreshSource;
-
   /// No description provided for @editSource.
   ///
   /// In en, this message translates to:
@@ -1745,12 +1637,6 @@ abstract class AppLocalizations {
   /// **'{name} could not be updated'**
   String sourceRefreshFailed(String name);
 
-  /// No description provided for @addSourceSource.
-  ///
-  /// In en, this message translates to:
-  /// **'Add source'**
-  String get addSourceSource;
-
   /// No description provided for @epgUrlLabel.
   ///
   /// In en, this message translates to:
@@ -1774,12 +1660,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Credentials are stored only in the device\'s secure storage.'**
   String get credentialsNote;
-
-  /// No description provided for @changeCredentials.
-  ///
-  /// In en, this message translates to:
-  /// **'Change username or password'**
-  String get changeCredentials;
 
   /// No description provided for @credentialsUpdated.
   ///
@@ -2051,12 +1931,6 @@ abstract class AppLocalizations {
   /// **'No episodes found for this series.'**
   String get noEpisodes;
 
-  /// No description provided for @nowPlaying.
-  ///
-  /// In en, this message translates to:
-  /// **'Now on {channel}'**
-  String nowPlaying(String channel);
-
   /// No description provided for @channelsCount.
   ///
   /// In en, this message translates to:
@@ -2098,12 +1972,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Switch profile'**
   String get switchProfile;
-
-  /// No description provided for @releaseNotes.
-  ///
-  /// In en, this message translates to:
-  /// **'Release notes'**
-  String get releaseNotes;
 
   /// No description provided for @updateLater.
   ///
@@ -2212,12 +2080,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download started.'**
   String get downloadStarted;
-
-  /// No description provided for @leftOffAt.
-  ///
-  /// In en, this message translates to:
-  /// **'Left off at {time}'**
-  String leftOffAt(String time);
 
   /// No description provided for @fullscreen.
   ///
@@ -2356,12 +2218,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get pause;
-
-  /// No description provided for @downloadInProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloading…'**
-  String get downloadInProgress;
 
   /// No description provided for @themeSystemDesc.
   ///

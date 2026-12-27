@@ -48,6 +48,7 @@ public class VideoOutput implements TextureRegistry.SurfaceProducer.Callback {
     private final TextureRegistry.SurfaceProducer surfaceProducer;
 
     private final Object lock = new Object();
+    private boolean disposed = false;
 
     VideoOutput(TextureRegistry textureRegistryReference, TextureUpdateCallback textureUpdateCallback) {
         this.textureUpdateCallback = textureUpdateCallback;
@@ -58,6 +59,10 @@ public class VideoOutput implements TextureRegistry.SurfaceProducer.Callback {
 
     public void dispose() {
         synchronized (lock) {
+            if (disposed) {
+                return;
+            }
+            disposed = true;
             try {
                 surfaceProducer.getSurface().release();
             } catch (Throwable e) {
@@ -68,7 +73,7 @@ public class VideoOutput implements TextureRegistry.SurfaceProducer.Callback {
             } catch (Throwable e) {
                 Log.e(TAG, "dispose", e);
             }
-            onSurfaceCleanup();
+            cleanupSurface();
         }
     }
 
@@ -78,6 +83,9 @@ public class VideoOutput implements TextureRegistry.SurfaceProducer.Callback {
 
     private void setSurfaceSize(int width, int height, boolean force) {
         synchronized (lock) {
+            if (disposed) {
+                return;
+            }
             try {
                 if (!force && surfaceProducer.getWidth() == width && surfaceProducer.getHeight() == height) {
                     return;
@@ -93,6 +101,9 @@ public class VideoOutput implements TextureRegistry.SurfaceProducer.Callback {
     @Override
     public void onSurfaceAvailable() {
         synchronized (lock) {
+            if (disposed) {
+                return;
+            }
             Log.i(TAG, "onSurfaceAvailable");
             id = surfaceProducer.id();
             wid = newGlobalObjectRef(surfaceProducer.getSurface());
@@ -103,12 +114,22 @@ public class VideoOutput implements TextureRegistry.SurfaceProducer.Callback {
     @Override
     public void onSurfaceCleanup() {
         synchronized (lock) {
-            Log.i(TAG, "onSurfaceCleanup");
-            textureUpdateCallback.onTextureUpdate(id, 0, surfaceProducer.getWidth(), surfaceProducer.getHeight());
-            if (wid != 0) {
-                final long widReference = wid;
-                handler.postDelayed(() -> deleteGlobalObjectRef(widReference), 5000);
+            if (disposed) {
+                return;
             }
+            cleanupSurface();
+        }
+    }
+
+    private void cleanupSurface() {
+        Log.i(TAG, "onSurfaceCleanup");
+        textureUpdateCallback.onTextureUpdate(id, 0, surfaceProducer.getWidth(), surfaceProducer.getHeight());
+        if (wid != 0) {
+            final long widReference = wid;
+            wid = 0;
+            // HStream: mpv bağlamı kapatmadan önce 5 sn bekliyor; global
+            // referansı ondan sonra sil ki mpv hâlâ geçerli yüzey görsün.
+            handler.postDelayed(() -> deleteGlobalObjectRef(widReference), 8000);
         }
     }
 

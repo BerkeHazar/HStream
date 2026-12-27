@@ -55,13 +55,20 @@ class SyncProgress {
 
 typedef SyncProgressCallback = void Function(SyncProgress progress);
 
-/// Senkronizasyon iptali için iş birliğine dayalı bayrak.
+/// Senkronizasyon iptali için bayrak ve ağ isteği iptal belirteci.
 class SyncCancelToken {
   bool _cancelled = false;
+  final CancelToken _dio = CancelToken();
 
   bool get isCancelled => _cancelled;
 
-  void cancel() => _cancelled = true;
+  /// Süren HTTP isteklerini anında kesmek için Dio belirteci.
+  CancelToken get dio => _dio;
+
+  void cancel() {
+    _cancelled = true;
+    if (!_dio.isCancelled) _dio.cancel('İptal edildi');
+  }
 
   void throwIfCancelled() {
     if (_cancelled) {
@@ -327,6 +334,12 @@ class SourceSyncService {
     } on SourceSyncException {
       rethrow;
     } on XtreamException catch (error) {
+      if (cancelToken.isCancelled) {
+        throw const SourceSyncException(
+          SyncErrorKind.cancelled,
+          'İşlem iptal edildi.',
+        );
+      }
       throw _mapXtreamError(error);
     } on DioException catch (error) {
       throw _mapDioError(error);
@@ -367,7 +380,11 @@ class SourceSyncService {
       }
       content = decodeTextBytes(await file.readAsBytes());
     } else {
-      content = await _fetcher.getText(source.url, userAgent: source.userAgent);
+      content = await _fetcher.getText(
+        source.url,
+        userAgent: source.userAgent,
+        cancelToken: cancelToken.dio,
+      );
     }
     cancelToken.throwIfCancelled();
 
@@ -481,6 +498,7 @@ class SourceSyncService {
         username: creds.username,
         password: creds.password,
       ),
+      cancelToken: cancelToken.dio,
     );
 
     report(SyncStage.connecting, 0.05);
@@ -843,6 +861,7 @@ class SourceSyncService {
       onProgress?.call(SyncProgress(stage, fraction: fraction, detail: detail));
     }
 
+    final token = cancelToken ?? SyncCancelToken();
     try {
       if (source.kind == SourceKind.xtream) {
         final creds = await credentials.read(sourceId);
@@ -859,12 +878,13 @@ class SourceSyncService {
             username: creds.username,
             password: creds.password,
           ),
+          cancelToken: token.dio,
         );
         return await _downloadAndSaveEpg(
           source,
           xtreamClient: client,
           report: report,
-          cancelToken: cancelToken ?? SyncCancelToken(),
+          cancelToken: token,
         );
       }
       final epgUrl = source.epgUrl?.trim();
@@ -878,7 +898,7 @@ class SourceSyncService {
         source,
         epgUrlOverride: epgUrl,
         report: report,
-        cancelToken: cancelToken ?? SyncCancelToken(),
+        cancelToken: token,
       );
     } on SourceSyncException {
       rethrow;
@@ -908,7 +928,7 @@ class SourceSyncService {
     final List<int> bytes;
     final customUrl = epgUrlOverride ?? source.epgUrl?.trim();
     if (customUrl != null && customUrl.isNotEmpty) {
-      bytes = await _fetcher.getBytes(customUrl);
+      bytes = await _fetcher.getBytes(customUrl, cancelToken: cancelToken.dio);
     } else if (xtreamClient != null) {
       bytes = await xtreamClient.fetchXmltvBytes();
     } else {
@@ -1159,6 +1179,11 @@ class SourceSyncService {
       case DioExceptionType.unknown:
       case DioExceptionType.badCertificate:
       case DioExceptionType.cancel:
+        return SourceSyncException(
+          SyncErrorKind.cancelled,
+          'İşlem iptal edildi.',
+          error,
+        );
       case DioExceptionType.transformTimeout:
         return SourceSyncException(
           SyncErrorKind.network,

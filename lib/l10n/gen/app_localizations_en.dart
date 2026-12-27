@@ -67,13 +67,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get on => 'On';
 
   @override
-  String get off => 'Off';
-
-  @override
   String get loading => 'Loading…';
-
-  @override
-  String get more => 'More';
 
   @override
   String get errorGeneric => 'Something went wrong.';
@@ -81,9 +75,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorNetwork =>
       'Could not connect. Check your connection and try again.';
-
-  @override
-  String get notNow => 'Not now';
 
   @override
   String get liveBadge => 'LIVE';
@@ -198,9 +189,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorAuth => 'Incorrect username or password.';
 
   @override
-  String get errorServer => 'Could not reach the server. Check the address.';
-
-  @override
   String get errorParse => 'The server response could not be read.';
 
   @override
@@ -258,18 +246,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quickAccess => 'Quick access';
 
   @override
-  String get openGuide => 'TV guide';
-
-  @override
-  String get openSearch => 'Search all content';
-
-  @override
-  String get homeMoviesEmpty => 'Movies will appear here';
-
-  @override
-  String get homeSeriesEmpty => 'Series will appear here';
-
-  @override
   String get noSourcesTitle => 'No sources yet';
 
   @override
@@ -280,16 +256,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addSource => 'Add source';
 
   @override
-  String get summaryLive => 'Live channels';
-
-  @override
   String get summaryMovies => 'Movies';
 
   @override
   String get summarySeries => 'Series';
-
-  @override
-  String get browseAll => 'Browse';
 
   @override
   String get seeAll => 'See all';
@@ -305,11 +275,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryTitle => 'Category';
-
-  @override
-  String searchIn(String section) {
-    return 'Search in $section';
-  }
 
   @override
   String get searchHint => 'Channel, movie or series…';
@@ -363,9 +328,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get now => 'Now';
-
-  @override
-  String get nextProgram => 'Next';
 
   @override
   String get addFavorite => 'Add to favorites';
@@ -483,9 +445,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get watchChannel => 'Watch channel';
-
-  @override
-  String get noChannelsForGuide => 'Add a live source to see the guide.';
 
   @override
   String get playerLoading => 'Opening stream…';
@@ -609,21 +568,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sleepTimerEnded => 'Sleep timer ended. Playback paused.';
 
   @override
-  String sleepTimerMinutesLeft(int minutes) {
-    return 'Sleep timer: $minutes min';
-  }
-
-  @override
   String get pip => 'Picture in picture';
 
   @override
   String get pipUnsupported =>
       'Picture-in-picture is not supported on this device.';
-
-  @override
-  String upNext(String title) {
-    return 'Playing next: $title';
-  }
 
   @override
   String get noStreamUrl => 'No stream URL was found for this item.';
@@ -653,9 +602,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language => 'Language';
-
-  @override
-  String get languageSystem => 'System';
 
   @override
   String get languageDevice => 'Device language';
@@ -838,9 +784,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateInstallStarted => 'Follow the system prompt to install.';
 
   @override
-  String get updateNoAsset => 'This release has no APK to install.';
-
-  @override
   String get updateInstallBlocked => 'The installer could not be started.';
 
   @override
@@ -871,9 +814,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refresh => 'Refresh';
 
   @override
-  String get refreshSource => 'Refresh content and guide';
-
-  @override
   String get editSource => 'Edit source';
 
   @override
@@ -899,9 +839,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get addSourceSource => 'Add source';
-
-  @override
   String get epgUrlLabel => 'TV guide link (optional)';
 
   @override
@@ -913,9 +850,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get credentialsNote =>
       'Credentials are stored only in the device\'s secure storage.';
-
-  @override
-  String get changeCredentials => 'Change username or password';
 
   @override
   String get credentialsUpdated => 'Sign-in details updated.';
@@ -1065,11 +999,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noEpisodes => 'No episodes found for this series.';
 
   @override
-  String nowPlaying(String channel) {
-    return 'Now on $channel';
-  }
-
-  @override
   String channelsCount(int count) {
     return '$count channels';
   }
@@ -1095,9 +1024,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get switchProfile => 'Switch profile';
-
-  @override
-  String get releaseNotes => 'Release notes';
 
   @override
   String get updateLater => 'Later';
@@ -1154,11 +1080,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get downloadStarted => 'Download started.';
-
-  @override
-  String leftOffAt(String time) {
-    return 'Left off at $time';
-  }
 
   @override
   String get fullscreen => 'Full screen';
@@ -1231,9 +1152,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pause => 'Pause';
-
-  @override
-  String get downloadInProgress => 'Downloading…';
 
   @override
   String get themeSystemDesc => 'Follows your device theme.';
