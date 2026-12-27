@@ -73,7 +73,7 @@ jobs:
             printf 'storePassword=%s\n' "$STORE_PASSWORD"
             printf 'keyPassword=%s\n' "$KEY_PASSWORD"
             printf 'keyAlias=%s\n' "$KEY_ALIAS"
-            printf 'storeFile=hstream-release.jks\n'
+            echo "storeFile=$GITHUB_WORKSPACE/android/hstream-release.jks"
             printf 'storeType=pkcs12\n'
           } > android/key.properties
           chmod 600 android/key.properties android/hstream-release.jks

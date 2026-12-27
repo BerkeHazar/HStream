@@ -33,6 +33,9 @@ for (candidate in keystoreCandidates) {
         }
     }
     if (storeFile.exists()) {
+        // Göreli yolları her zaman mutlak yola çevir; Gradle göreli storeFile
+        // değerini app modülüne göre çözer ve imzalama bozulur.
+        keystoreProperties.setProperty("storeFile", storeFile.absolutePath)
         hasReleaseKeystore = true
         break
     }
