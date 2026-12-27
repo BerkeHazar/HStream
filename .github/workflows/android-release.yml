@@ -128,3 +128,23 @@ jobs:
             HStream.apk
             HStream.apk.sha256
           fail_on_unmatched_files: true
+
+      - name: Update README release badge
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.dry_run }}
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          VER="${TAG#v}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          git reset --hard origin/main
+          python3 tool/update_badge.py "$VER"
+          if git diff --quiet -- docs/assets/badge-release.svg; then
+            echo "Badge already at v$VER"
+            exit 0
+          fi
+          git add docs/assets/badge-release.svg
+          git commit -m "README: sürüm rozetini v$VER olarak güncelle"
+          git push origin main

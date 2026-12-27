@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/BerkeHazar/HStream/releases/latest"><img alt="Son sürüm: v2.0.4" src="docs/assets/badge-release.svg"></a>
+  <a href="https://github.com/BerkeHazar/HStream/releases/latest"><img alt="Son sürüm" src="docs/assets/badge-release.svg"></a>
   <a href="LICENSE"><img alt="Lisans" src="https://img.shields.io/badge/lisans-AGPL--3.0-blue"></a>
   <img alt="Flutter 3.50+" src="docs/assets/badge-flutter.svg">
   <img alt="Platform" src="https://img.shields.io/badge/Android-7%2B-3DDC84">
