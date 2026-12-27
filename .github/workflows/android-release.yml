@@ -96,8 +96,17 @@ jobs:
 
       - name: Verify release signature
         run: |
-          APKSIGNER="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
-          DIGEST="$("$APKSIGNER" verify --print-certs HStream.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1)"
+          # Yalnızca Unix apksigner betiğini seç (.bat dosyasını değil).
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)"
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner bulunamadı." >&2
+            exit 1
+          fi
+          echo "apksigner: $APKSIGNER"
+          "$APKSIGNER" --version || true
+          VERIFY_OUTPUT="$("$APKSIGNER" verify --verbose --print-certs HStream.apk 2>&1)" || true
+          echo "$VERIFY_OUTPUT"
+          DIGEST="$(printf '%s\n' "$VERIFY_OUTPUT" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -1 | tr -d '\r[:space:]')"
           echo "Signing certificate SHA-256: $DIGEST"
           echo "APK SHA-256: $(cut -d' ' -f1 HStream.apk.sha256)"
           if [ "$DIGEST" != "2faeb6d3a0c83da3d46e2ef8a456504161f896c71273b526db9d364331aa4fb9" ]; then
